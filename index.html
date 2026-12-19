@@ -78,7 +78,12 @@ html,body{margin:0;height:100%;font-family:Roboto,-apple-system,"Segoe UI","Noto
 .msg-media img,.msg-media video{display:block;width:100%;max-height:420px;object-fit:cover}
 .vid-dur{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.55);color:#fff;border-radius:10px;padding:1px 8px;font-size:13px;direction:ltr}
 .reactions{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;direction:ltr;justify-content:flex-start;align-content:flex-start;text-align:left}
-.pill{height:30px;border-radius:15px;background:#EAF2FB;border:0;display:flex;align-items:center;gap:4px;padding:0 9px;font-size:15px;line-height:1;color:#3390EC;cursor:pointer;font-family:inherit}
+.pill{height:30px;border-radius:15px;background:#EAF2FB;border:0;display:flex;align-items:center;gap:4px;padding:0 9px;font-size:15px;line-height:1;color:#3390EC;cursor:pointer;font-family:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent;position:relative;z-index:2}
+.pill.sel{background:#3390EC;color:#fff}
+.pill.sel .cnt{color:#fff}
+.pill .em,.pill .cnt{pointer-events:none}
+.bubble{-webkit-touch-callout:none}
+#reactionBar button img,#reactionGrid button img{pointer-events:none}
 .pill .em{font-size:20px;line-height:1;display:inline-flex}
 .pill .em img{width:20px;height:20px;display:block}
 #reactionBar button img{width:28px;height:28px;display:block}
@@ -95,12 +100,12 @@ html,body{margin:0;height:100%;font-family:Roboto,-apple-system,"Segoe UI","Noto
 .mute-ico svg{display:block}
 .mute-pill{flex:1;height:52px;border-radius:26px;background:#fff;border:0;box-shadow:0 1px 4px rgba(0,0,0,.18);font-size:17px;font-family:inherit;cursor:pointer;color:#333}
 #newPill{position:absolute;z-index:5;bottom:86px;right:16px;background:#3390ec;color:#fff;border:0;border-radius:20px;padding:9px 16px;font-size:15px;font-family:inherit;box-shadow:0 2px 8px rgba(0,0,0,.3);cursor:pointer;display:none}
-#reactionBar{position:absolute;z-index:9;background:#fff;border-radius:24px;box-shadow:0 2px 10px rgba(0,0,0,.18);padding:6px 8px;display:none;gap:2px;align-items:center}
-#reactionBar button{background:none;border:0;font-size:26px;cursor:pointer;padding:2px;border-radius:50%}
+#reactionBar{position:absolute;z-index:60;touch-action:manipulation;background:#fff;border-radius:24px;box-shadow:0 2px 10px rgba(0,0,0,.18);padding:6px 8px;display:none;gap:2px;align-items:center}
+#reactionBar button{background:none;border:0;font-size:26px;cursor:pointer;padding:4px;border-radius:50%;min-width:40px;min-height:40px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #reactionBar button:active{transform:scale(1.25)}
-#reactionGrid{position:absolute;z-index:9;background:#fff;border-radius:16px;box-shadow:0 4px 18px rgba(0,0,0,.3);padding:10px;display:none;grid-template-columns:repeat(7,40px);gap:2px}
+#reactionGrid{position:absolute;z-index:61;touch-action:manipulation;background:#fff;border-radius:16px;box-shadow:0 4px 18px rgba(0,0,0,.3);padding:10px;display:none;grid-template-columns:repeat(7,40px);gap:2px}
 #reactionGrid button{background:none;border:0;font-size:24px;cursor:pointer;padding:5px;border-radius:10px}
-#toast{position:absolute;z-index:20;bottom:96px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.78);color:#fff;border-radius:18px;padding:9px 18px;font-size:15px;display:none;white-space:nowrap}
+#toast{position:absolute;z-index:70;pointer-events:none;bottom:96px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.78);color:#fff;border-radius:18px;padding:9px 18px;font-size:15px;display:none;white-space:nowrap}
 /* info */
 .info-head{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 12px 6px}
 .info-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
@@ -411,14 +416,23 @@ function renderList(){
   document.querySelectorAll("[data-open]").forEach(r=>r.onclick=()=>openChannel(r.dataset.open));
   document.querySelectorAll("[data-search-open]").forEach(r=>r.onclick=()=>openSearchUsername(r.dataset.searchOpen));
 }
+function normEmoji(e){ return String(e||"").replace(/\uFE0F/g,""); }
 function reactionPills(ch,p){
-  // Exactly the channel's own reactions: same emoji, order and counts as
-  // parsed from Telegram. Nothing added, removed, reordered or incremented;
-  // a star pill appears only if Telegram itself lists a star reaction.
+  // Channel reactions keep their emoji, order and counts. The visitor's own
+  // tap is local only: the matching pill is filled blue; a chosen emoji the
+  // channel does not list yet gets a local pill so the tap is visible.
+  const mine = (myReactions[ch.username+"/"+p.id]||[]).map(normEmoji);
   let h = "";
+  const seen = new Set();
   for(const r of (p.reactions||[])){
     const star = (r.e==="⭐"||r.e==="🌟") ? " star" : "";
-    h += `<button class="pill${star}" data-react="${p.id}" data-emoji="${esc(r.e)}"><span class="em">${emojiImg(r.e)}</span>${r.c?`<span class="cnt">${esc(r.c)}</span>`:""}</button>`;
+    const sel = mine.includes(normEmoji(r.e)) ? " sel" : "";
+    seen.add(normEmoji(r.e));
+    h += `<button type="button" class="pill${star}${sel}" data-react="${p.id}" data-emoji="${esc(r.e)}" aria-pressed="${sel?"true":"false"}"><span class="em">${emojiImg(r.e)}</span>${r.c?`<span class="cnt">${esc(r.c)}</span>`:""}</button>`;
+  }
+  for(const e of (myReactions[ch.username+"/"+p.id]||[])){
+    if(seen.has(normEmoji(e))) continue;
+    h += `<button type="button" class="pill sel" data-react="${p.id}" data-emoji="${esc(e)}" aria-pressed="true"><span class="em">${emojiImg(e)}</span><span class="cnt">1</span></button>`;
   }
   return h;
 }
@@ -485,7 +499,7 @@ function renderFeed(keepScroll, restorePos){
     </div><button class="share-btn" data-share="${p.id}" aria-label="مشاركة">↗</button></div>`;
   }
   feed.innerHTML = h || `<div class="empty">لا توجد منشورات</div>`;
-  feed.querySelectorAll("[data-react]").forEach(b=>b.onclick=e=>{e.stopPropagation();toggleReaction(+b.dataset.react,b.dataset.emoji);});
+  feed.querySelectorAll("[data-react]").forEach(b=>b.onclick=e=>{e.preventDefault();e.stopPropagation();const pid=+b.dataset.react,em=b.dataset.emoji;b.classList.toggle("sel");b.setAttribute("aria-pressed",b.classList.contains("sel")?"true":"false");toggleReaction(pid,em);const nb=[...feed.querySelectorAll("[data-react]")].find(x=>+x.dataset.react===pid&&x.dataset.emoji===em)||feed.querySelector(`[data-bubble="${pid}"]`);showBar(pid,nb||b);});
   feed.querySelectorAll("[data-star]").forEach(b=>b.onclick=e=>{e.stopPropagation();showBar(+b.dataset.star,b);});
   feed.querySelectorAll("[data-share]").forEach(b=>b.onclick=async()=>{
     const p=ch.posts.find(x=>x.id===+b.dataset.share);
@@ -508,13 +522,20 @@ function renderFeed(keepScroll, restorePos){
   });
   feed.querySelectorAll("[data-author]").forEach(a=>a.onclick=e=>{e.stopPropagation();openInfo();});
   feed.querySelectorAll("[data-bubble]").forEach(b=>{
-    let timer=null;
+    let timer=null, longPressed=false;
     b.addEventListener("click",e=>{
-      if(e.target.closest("button,video,img,.author")) return;
+      if(longPressed){ longPressed=false; return; }
+      if(e.target.closest("button,video,.author")) return;
       showBar(+b.dataset.bubble,b);
     });
-    b.addEventListener("touchstart",()=>{ timer=setTimeout(()=>showBar(+b.dataset.bubble,b),450); },{passive:true});
+    b.addEventListener("contextmenu",e=>e.preventDefault());
+    b.addEventListener("touchstart",e=>{
+      if(e.target.closest("button,video,.author")) return;
+      longPressed=false;
+      timer=setTimeout(()=>{ longPressed=true; showBar(+b.dataset.bubble,b); },450);
+    },{passive:true});
     b.addEventListener("touchend",()=>clearTimeout(timer));
+    b.addEventListener("touchcancel",()=>clearTimeout(timer));
     b.addEventListener("touchmove",()=>clearTimeout(timer),{passive:true});
   });
   if(restorePos && readPos[current]){
@@ -558,7 +579,7 @@ function openChannel(username){
 function toggleReaction(postId,emoji){
   const key = current+"/"+postId;
   const arr = myReactions[key] || (myReactions[key]=[]);
-  const i = arr.indexOf(emoji);
+  const i = arr.findIndex(e=>normEmoji(e)===normEmoji(emoji));
   if(i>=0) arr.splice(i,1); else arr.push(emoji);
   try{ localStorage.setItem("myReactions",JSON.stringify(myReactions)); }catch(e){}
   renderFeed(true);
@@ -568,18 +589,21 @@ function showBar(postId,anchor){
   barPostId = postId;
   const bar=$("reactionBar"), grid=$("reactionGrid");
   grid.style.display="none";
-  bar.innerHTML = REACTION_SET.slice(0,8).map(e=>`<button data-bar="${e}">${emojiImg(e)}</button>`).join("") + `<button data-expand="1">⌄</button>`;
+  bar.innerHTML = REACTION_SET.slice(0,8).map(e=>`<button type="button" data-bar="${e}">${emojiImg(e)}</button>`).join("") + `<button type="button" data-expand="1">⌄</button>`;
   bar.style.display="flex";
   const app=$("app").getBoundingClientRect(), r=anchor.getBoundingClientRect();
-  bar.style.left = Math.max(8, Math.min(r.left-app.left, app.width-330))+"px";
+  const bw = bar.offsetWidth || 330;
+  bar.style.left = Math.max(8, Math.min(r.left-app.left, Math.max(8, app.width-bw-8)))+"px";
   bar.style.top = Math.max(70, r.top-app.top-56)+"px";
-  bar.querySelectorAll("[data-bar]").forEach(b=>b.onclick=()=>{ toggleReaction(postId,b.dataset.bar); hideBar(); });
-  bar.querySelector("[data-expand]").onclick=()=>{
-    grid.innerHTML = REACTION_SET.map(e=>`<button data-grid="${e}">${emojiImg(e)}</button>`).join("");
+  bar.querySelectorAll("[data-bar]").forEach(b=>b.onclick=e=>{ e.preventDefault(); e.stopPropagation(); toggleReaction(postId,b.dataset.bar); hideBar(); });
+  bar.querySelector("[data-expand]").onclick=e=>{
+    e.preventDefault(); e.stopPropagation();
+    grid.innerHTML = REACTION_SET.map(e2=>`<button type="button" data-grid="${e2}">${emojiImg(e2)}</button>`).join("");
     grid.style.display="grid";
-    grid.style.left = bar.style.left;
+    const gw = grid.offsetWidth || 300;
+    grid.style.left = Math.max(8, Math.min(parseFloat(bar.style.left)||8, Math.max(8, app.width-gw-8)))+"px";
     grid.style.top = (parseFloat(bar.style.top)+54)+"px";
-    grid.querySelectorAll("[data-grid]").forEach(b=>b.onclick=()=>{ toggleReaction(postId,b.dataset.grid); hideBar(); });
+    grid.querySelectorAll("[data-grid]").forEach(b=>b.onclick=ev=>{ ev.preventDefault(); ev.stopPropagation(); toggleReaction(postId,b.dataset.grid); hideBar(); });
   };
 }
 function hideBarUI(){ $("reactionBar").style.display="none"; $("reactionGrid").style.display="none"; barPostId=null; }
@@ -595,7 +619,7 @@ function hideBar(){
   }
 }
 document.addEventListener("click",e=>{
-  if(barPostId!==null && !e.target.closest("#reactionBar,#reactionGrid,[data-bubble],[data-star]")) hideBar();
+  if(barPostId!==null && !e.target.closest("#reactionBar,#reactionGrid,[data-bubble],[data-star],[data-react]")) hideBar();
 });
 function openInfo(){
   const ch=channels[current]; if(!ch || screen==="info") return;
