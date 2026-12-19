@@ -133,18 +133,29 @@ body.searching .list-head,body.searching .install-banner,body.searching #bottomN
 .set-row{display:flex;align-items:center;gap:12px;padding:14px 18px;cursor:pointer;font-size:16px}
 .set-row .set-sub{font-size:13px;color:#8a9ba5}
 .set-row:active{background:#f4f4f5}
-#reactionBar{position:absolute;z-index:90;max-width:calc(100% - 16px);overflow-x:auto;scrollbar-width:none;animation:barPop .16s ease;touch-action:manipulation;background:#fff;border-radius:26px;box-shadow:0 2px 12px rgba(0,0,0,.22);padding:4px 6px;display:none;gap:1px;align-items:center;height:52px}
-#reactionBar button{background:none;border:0;font-size:26px;cursor:pointer;padding:0;border-radius:50%;width:44px;height:44px;display:flex;align-items:center;justify-content:center;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#reactionBar{position:absolute;z-index:90;max-width:calc(100% - 16px);overflow-x:auto;scrollbar-width:none;animation:barPop .25s cubic-bezier(.22,1,.36,1) both;will-change:transform,opacity;transform-origin:50% 100%;backface-visibility:hidden;-webkit-backface-visibility:hidden;touch-action:manipulation;background:#fff;border-radius:26px;box-shadow:0 2px 12px rgba(0,0,0,.22);padding:4px 6px;display:none;gap:1px;align-items:center;height:52px}
+#reactionBar button{background:none;border:0;font-size:26px;cursor:pointer;padding:0;border-radius:50%;width:44px;height:44px;display:flex;align-items:center;justify-content:center;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .18s cubic-bezier(.22,1,.36,1)}
 #reactionBar button:active{transform:scale(1.25)}
 #reactionBar button.sel,#reactionGrid button.sel{background:#DEEEFB}
 #reactionBar button[data-expand]{background:#F0F2F5;color:#707579;font-size:20px;width:36px;height:36px;margin-inline-start:2px}
-#reactionGrid{position:absolute;z-index:91;max-width:calc(100% - 16px);animation:barPop .16s ease;touch-action:manipulation;background:#fff;border-radius:16px;box-shadow:0 4px 18px rgba(0,0,0,.3);padding:10px;display:none;grid-template-columns:repeat(7,40px);gap:2px}
+#reactionGrid{position:absolute;z-index:91;max-width:calc(100% - 16px);animation:barPop .25s cubic-bezier(.22,1,.36,1) both;will-change:transform,opacity;transform-origin:50% 0;backface-visibility:hidden;-webkit-backface-visibility:hidden;touch-action:manipulation;background:#fff;border-radius:16px;box-shadow:0 4px 18px rgba(0,0,0,.3);padding:10px;display:none;grid-template-columns:repeat(7,40px);gap:2px}
 #reactionGrid button{background:none;border:0;font-size:24px;cursor:pointer;padding:5px;border-radius:10px}
-@keyframes barPop{from{opacity:0;transform:translateY(8px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes barPop{from{opacity:0;transform:translate3d(0,10px,0) scale(.92)}60%{opacity:1}to{opacity:1;transform:translate3d(0,0,0) scale(1)}}
+/* Telegram cascade: each emoji springs in, staggered left-to-right.
+   Applied to the <img> so the button :active scale still works. */
+#reactionBar button img{animation:barEmoji .2s cubic-bezier(.34,1.56,.64,1) both;will-change:transform,opacity}
+#reactionBar button:nth-child(2) img{animation-delay:15ms}
+#reactionBar button:nth-child(3) img{animation-delay:30ms}
+#reactionBar button:nth-child(4) img{animation-delay:45ms}
+#reactionBar button:nth-child(5) img{animation-delay:60ms}
+#reactionBar button:nth-child(6) img{animation-delay:75ms}
+#reactionBar button:nth-child(7) img{animation-delay:90ms}
+@keyframes barEmoji{from{opacity:0;transform:translate3d(0,8px,0) scale(.55)}to{opacity:1;transform:translate3d(0,0,0) scale(1)}}
+@media (prefers-reduced-motion:reduce){#reactionBar,#reactionGrid,#postMenu,#reactionBar button img{animation:none}}
 .bubble{cursor:pointer}
 .author,.meta,.reactions{-webkit-user-select:none;user-select:none}
 /* Long-press post menu (Telegram-style): reactions bar + copy options */
-#postMenu{position:absolute;z-index:92;width:min(360px,calc(100% - 24px));background:#fff;border-radius:22px;box-shadow:0 8px 34px rgba(0,0,0,.30);overflow:hidden;display:none;animation:barPop .16s ease;padding:8px 0}
+#postMenu{position:absolute;z-index:92;width:min(360px,calc(100% - 24px));background:#fff;border-radius:22px;box-shadow:0 8px 34px rgba(0,0,0,.30);overflow:hidden;display:none;animation:barPop .25s cubic-bezier(.22,1,.36,1) both;will-change:transform,opacity;transform-origin:50% 0;padding:8px 0}
 #postMenu.open{display:block}
 #postMenu button{display:flex;align-items:center;gap:22px;width:100%;border:0;background:#fff;font-family:inherit;font-size:20px;line-height:1.2;padding:17px 26px;cursor:pointer;text-align:right;color:#000;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #postMenu button:active{background:#f1f1f2}
@@ -2235,6 +2246,7 @@ function buildBarOnce(){
   const bar=$("reactionBar"), grid=$("reactionGrid");
   bar.innerHTML = `<button type="button" class="bar-star" data-bar="⭐">${emojiImg("⭐")}</button>` + ["❤️","😭","🥰","🔥","😁","👏"].map(e=>`<button type="button" data-bar="${e}">${emojiImg(e)}</button>`).join("") + `<button type="button" data-expand="1">⌄</button>`;
   grid.innerHTML = REACTION_SET.map(e=>`<button type="button" data-grid="${e}">${emojiImg(e)}</button>`).join("");
+  bar.querySelectorAll("img").forEach(im=>{ im.loading="eager"; im.decoding="async"; });
   bar.querySelectorAll("[data-bar]").forEach(b=>b.onclick=e=>{
     e.preventDefault(); e.stopPropagation();
     const pid = barPostId; hideBar(); if(pid!==null) toggleReaction(pid,b.dataset.bar);
@@ -2964,6 +2976,8 @@ $("installClose").onclick = ()=>{
 updateInstallBanner();
 try{ history.replaceState({depth:0},""); }catch(e){}
 renderList();
+if(window.requestIdleCallback) requestIdleCallback(()=>buildBarOnce(),{timeout:2000});
+else setTimeout(buildBarOnce,800);
 setInterval(poll,25000);
 setTimeout(poll,1500);
 </script>
