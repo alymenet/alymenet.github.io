@@ -592,6 +592,25 @@ body.dark .quick-reactions button{background:#202b36}
 .pinned{min-height:52px}
 mark.search-mark{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
 .post-hit-row .row-prev{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* ===== v51 emoji everywhere + long-post fade/divider ===== */
+html,body,button,input,textarea,select{font-family:Roboto,"Noto Sans Arabic","Noto Naskh Arabic",-apple-system,"Segoe UI",Arial,"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji","Noto Sans Symbols 2","Noto Sans Symbols",sans-serif}
+.inline-emoji{display:inline-block}
+.custom-emoji{display:inline-flex;width:1.3em;height:1.3em;vertical-align:-.32em;position:relative;flex:none}
+.custom-emoji>img,.custom-emoji>video,.custom-emoji>svg,.custom-emoji>canvas,.custom-emoji>.ce-anim{width:100%;height:100%;object-fit:contain;display:block}
+.custom-emoji .ce-fallback{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.custom-emoji .ce-fallback .inline-emoji{width:100%;height:100%}
+body.big-emoji .custom-emoji{width:1.7em;height:1.7em}
+.pill .em .custom-emoji{width:22px;height:22px;vertical-align:0}
+body.big-emoji .pill .em .custom-emoji{width:26px;height:26px}
+.msg-text-wrap{position:relative}
+.msg-text.long-post{cursor:pointer}
+.msg-text-wrap.is-collapsed::after{content:"";position:absolute;left:0;right:0;bottom:26px;height:66px;background:linear-gradient(180deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.82) 62%,#fff 96%);pointer-events:none;z-index:2}
+body.dark .msg-text-wrap.is-collapsed::after{background:linear-gradient(180deg,rgba(24,37,51,0) 0%,rgba(24,37,51,.85) 62%,#182533 96%)}
+.more-divider{display:flex;align-items:center;gap:8px;margin:5px 0 2px;color:#3390ec;cursor:pointer;position:relative;z-index:3;-webkit-tap-highlight-color:transparent}
+.more-divider::before,.more-divider::after{content:"";flex:1;height:1px;background:rgba(51,144,236,.38)}
+.more-divider .chev{width:23px;height:23px;flex:none;border-radius:50%;background:rgba(51,144,236,.13);display:flex;align-items:center;justify-content:center;font-size:17px;line-height:1;transition:transform .25s cubic-bezier(.22,1,.36,1)}
+.msg-text-wrap.is-expanded .more-divider .chev{transform:rotate(180deg)}
+@media (prefers-reduced-motion:reduce){.more-divider .chev{transition:none}}
 </style>
 </head>
 <body class="notranslate">
@@ -910,26 +929,164 @@ function dirAvatar(username){
   return e ? (e[4]||"") : "";
 }
 // Glossy Apple-style emoji images (closest to Telegram's own set),
-// falling back to Twemoji, then to the phone font.
+// falling back to Twemoji, then to the phone font. Filenames differ
+// per set (Apple keeps U+FE0F in many names, Twemoji strips it in
+// most but not all), so every emoji carries a chain of candidate
+// URLs and only a total failure falls back to text -- never a
+// broken-image box.
 function emojiCode(e,keepFe0f){ return [...String(e||"")].map(c=>c.codePointAt(0).toString(16)).filter(cp=>keepFe0f||cp!=="fe0f").join("-"); }
-function emojiImg(e){
+function emojiSrcs(e){
+  const style=(typeof uiPrefs!=="undefined"&&uiPrefs.emojiStyle)||"apple";
+  const kept=emojiCode(e,true), stripped=emojiCode(e,false);
+  if(!kept) return [];
+  const apple=c=>"https://cdn.jsdelivr.net/gh/iamcal/emoji-data@master/img-apple-64/"+c+".png";
+  const tw=c=>"https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/72x72/"+c+".png";
+  const list=style==="twemoji"
+    ? [tw(stripped),tw(kept),apple(kept),apple(stripped)]
+    : [apple(kept),apple(stripped),tw(stripped),tw(kept)];
+  return [...new Set(list)];
+}
+function emojiImg(e,cls){
   const style=(typeof uiPrefs!=="undefined"&&uiPrefs.emojiStyle)||"apple";
   if(style==="system") return esc(e);
-  const code=emojiCode(e); if(!code) return esc(e);
-  const src=style==="twemoji"
-    ? "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/"+code+".png"
-    : "https://cdn.jsdelivr.net/npm/emoji-datasource-apple@15.1.2/img/apple/64/"+code+".png";
-  return `<img src="${src}" alt="${esc(e)}" data-e="${esc(e)}" loading="lazy" onerror="emojiFallback(this)">`;
+  const srcs=emojiSrcs(e); if(!srcs.length) return esc(e);
+  return `<img ${cls?`class="${cls}" `:""}src="${srcs[0]}" alt="${esc(e)}" data-e="${esc(e)}" data-srcs="${esc(JSON.stringify(srcs.slice(1)))}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="emojiFallback(this)">`;
 }
 function emojiFallback(img){
-  if(!img.dataset.stage){
-    img.dataset.stage="1";
-    img.src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/"+emojiCode(img.dataset.e||img.alt)+".png";
+  let rest=[];
+  try{ rest=JSON.parse(img.dataset.srcs||"[]"); }catch(e){}
+  if(rest.length){
+    img.dataset.srcs=JSON.stringify(rest.slice(1));
+    img.src=rest[0];
     return;
   }
   const span=document.createElement("span");
   span.className="em"; span.textContent=img.dataset.e||img.alt||"";
   img.replaceWith(span);
+}
+/* Premium (custom) emoji: the public preview carries
+   <tg-emoji emoji-id="..."> with only a standard fallback glyph.
+   The real artwork is public at t.me/i/emoji/<id>.json (animated
+   .tgs / .webm plus a thumbnail); fetch it through the same CORS
+   proxies as channel data, cache it on this device, and swap the
+   fallback for the actual premium shape -- animated like Telegram
+   when animations are on, the thumbnail otherwise. Any failure
+   keeps the fallback emoji, never a missing box. */
+function customEmojiHtml(id,fallback){
+  const fb=String(fallback||"").trim();
+  if(!/^\d+$/.test(String(id||""))) return emojiInline(esc(fb));
+  return `<span class="custom-emoji" data-custom-emoji="${id}" role="img" aria-label="${esc(fb)}"><span class="ce-fallback">${emojiInline(esc(fb))}</span></span>`;
+}
+let customEmojiCache={};
+try{ customEmojiCache=JSON.parse(localStorage.getItem("customEmojiCache")||"{}")||{}; }catch(e){ customEmojiCache={}; }
+const customEmojiInflight=new Map();
+function saveCustomEmojiCache(){
+  try{
+    const keys=Object.keys(customEmojiCache);
+    if(keys.length>300) keys.slice(0,keys.length-300).forEach(k=>delete customEmojiCache[k]);
+    localStorage.setItem("customEmojiCache",JSON.stringify(customEmojiCache));
+  }catch(e){}
+}
+async function fetchCustomEmoji(id){
+  const hit=customEmojiCache[id];
+  if(hit && Date.now()-(hit.ts||0)<6*3600*1000) return hit;
+  if(customEmojiInflight.has(id)) return customEmojiInflight.get(id);
+  const target="https://t.me/i/emoji/"+id+".json";
+  const job=(async()=>{
+    const attempts=PROXIES.map(async make=>{
+      const res=await fetchWithTimeout(make(target),8000);
+      if(!res.ok) throw new Error("bad");
+      const d=await res.json();
+      const ok=u=>typeof u==="string"&&/^https:\/\/([a-z0-9-]+\.)?telesco\.pe\//i.test(u);
+      if(!d||(!ok(d.thumb)&&!ok(d.emoji))) throw new Error("shape");
+      return {type:String(d.type||""),emoji:ok(d.emoji)?d.emoji:"",thumb:ok(d.thumb)?d.thumb:"",ts:Date.now()};
+    });
+    try{
+      const data=await Promise.any(attempts);
+      customEmojiCache[id]=data; saveCustomEmojiCache();
+      return data;
+    }catch(e){ return hit||null; }
+    finally{ customEmojiInflight.delete(id); }
+  })();
+  customEmojiInflight.set(id,job);
+  return job;
+}
+let lottiePromise=null;
+function loadScriptOnce(src){
+  return new Promise((resolve,reject)=>{
+    const sc=document.createElement("script");
+    sc.src=src; sc.onload=resolve; sc.onerror=reject;
+    document.head.appendChild(sc);
+  });
+}
+function loadLottie(){
+  if(window.lottie&&window.pako) return Promise.resolve();
+  if(!lottiePromise) lottiePromise=Promise.all([
+    loadScriptOnce("https://cdn.jsdelivr.net/npm/pako@2.1.0/dist/pako.min.js"),
+    loadScriptOnce("https://cdn.jsdelivr.net/npm/lottie-web@5.12.2/build/player/lottie.min.js")
+  ]).catch(e=>{ lottiePromise=null; throw e; });
+  return lottiePromise;
+}
+async function loadCustomEmoji(el){
+  const id=el.dataset.customEmoji;
+  const data=await fetchCustomEmoji(id);
+  if(!data||!el.isConnected) return;
+  const prefs=(typeof uiPrefs!=="undefined")?uiPrefs:{};
+  const animate=prefs.animations!==false&&!prefs.dataSaver
+    &&!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const showThumb=()=>{
+    if(!data.thumb||!el.isConnected) return;
+    const img=document.createElement("img");
+    img.src=data.thumb; img.alt=el.getAttribute("aria-label")||"";
+    img.loading="lazy"; img.decoding="async"; img.referrerPolicy="no-referrer";
+    img.onerror=()=>{ delete customEmojiCache[id]; saveCustomEmojiCache(); };
+    img.onload=()=>{ if(el.isConnected) el.replaceChildren(img); };
+  };
+  if(animate&&data.type==="webm"&&data.emoji){
+    const v=document.createElement("video");
+    v.src=data.emoji; v.autoplay=true; v.loop=true; v.muted=true; v.playsInline=true;
+    v.setAttribute("playsinline",""); if(data.thumb) v.poster=data.thumb;
+    v.onerror=showThumb;
+    v.oncanplay=()=>{ if(el.isConnected) el.replaceChildren(v); };
+    return;
+  }
+  if(animate&&data.type==="tgs"&&data.emoji){
+    try{
+      const [buf]=await Promise.all([
+        fetchWithTimeout(data.emoji,10000).then(r=>{ if(!r.ok) throw new Error("tgs"); return r.arrayBuffer(); }),
+        loadLottie()
+      ]);
+      if(!el.isConnected) return;
+      if(buf.byteLength>400000) throw new Error("big");
+      const json=JSON.parse(window.pako.ungzip(new Uint8Array(buf),{to:"string"}));
+      const box=document.createElement("span"); box.className="ce-anim";
+      el.replaceChildren(box);
+      window.lottie.loadAnimation({container:box,renderer:"svg",loop:true,autoplay:true,animationData:json});
+      return;
+    }catch(e){ showThumb(); return; }
+  }
+  if(data.type!=="tgs"&&data.type!=="webm"&&data.emoji){
+    const img=document.createElement("img");
+    img.src=data.emoji; img.alt=el.getAttribute("aria-label")||"";
+    img.loading="lazy"; img.decoding="async"; img.referrerPolicy="no-referrer";
+    img.onerror=showThumb;
+    img.onload=()=>{ if(el.isConnected) el.replaceChildren(img); };
+    return;
+  }
+  showThumb();
+}
+function hydrateCustomEmoji(scope){
+  (scope||document).querySelectorAll("[data-custom-emoji]:not([data-ce-done])").forEach(el=>{
+    el.dataset.ceDone="1";
+    loadCustomEmoji(el);
+  });
+}
+if(window.MutationObserver&&document.body){
+  let ceQueued=false;
+  new MutationObserver(()=>{
+    if(ceQueued) return; ceQueued=true;
+    requestAnimationFrame(()=>{ ceQueued=false; hydrateCustomEmoji(document); });
+  }).observe(document.body,{childList:true,subtree:true});
 }
 function fmtTime(iso){ if(!iso) return ""; const d=new Date(iso); if(isNaN(d)) return "";
   const parts=new Intl.DateTimeFormat("en-US",{hour:"numeric",minute:"2-digit",hour12:true,timeZone:"Asia/Riyadh"}).formatToParts(d);
@@ -1003,13 +1160,17 @@ function formatPostText(text){
   return emojiInline(out+esc(src.slice(last)));
 }
 function emojiInline(html){
-  return String(html).replace(/\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic}\uFE0F?)*/gu,m=>{
-    const code=emojiCode(m); if(!code) return m;
-    const style=(typeof uiPrefs!=="undefined"&&uiPrefs.emojiStyle)||"apple";
-    if(style==="system") return m;
-    const src=style==="twemoji"?"https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/"+code+".png":"https://cdn.jsdelivr.net/gh/iamcal/emoji-data@master/img-apple-64/"+code+".png";
-    return `<img class="inline-emoji" alt="${esc(m)}" data-e="${esc(m)}" src="${src}" onerror="emojiFallback(this)">`;
-  });
+  const style=(typeof uiPrefs!=="undefined"&&uiPrefs.emojiStyle)||"apple";
+  if(style==="system") return String(html);
+  /* Full emoji sequences, not single code points: flags (regional
+     indicator pairs), keycaps, subdivision flags, skin tones and
+     ZWJ chains (families, professions, heart-on-fire...) must stay
+     one image. Extended_Pictographic covers the symbol ranges too
+     (© ® ™ ♀ ♂ ⚠ ✔ ⭕ ...), so no missing boxes. */
+  const skin="\\u{1F3FB}|\\u{1F3FC}|\\u{1F3FD}|\\u{1F3FE}|\\u{1F3FF}";
+  const core="\\p{Extended_Pictographic}(?:\\uFE0F|"+skin+")*";
+  const re=new RegExp("(?:\\p{Regional_Indicator}\\p{Regional_Indicator}|[#*0-9]\\uFE0F?\\u20E3|\\u{1F3F4}[\\u{E0062}-\\u{E007A}]+\\u{E007F}|"+core+"(?:\\u200D"+core+")*)","gu");
+  return String(html).replace(re,m=>emojiImg(m,"inline-emoji"));
 }
 function postLinkHref(token){
   const t=String(token||"").trim();
@@ -1228,7 +1389,7 @@ function settingsPageHtml(page){
         ${sRow("help","مساعدة",{page:"set-help"})}
         ${sRow("plane","ميزات تيليجرام",{page:"set-features"})}
       </div>
-      <div class="set-footer" data-set-action="visitors">نافذة قناة اليمن نت • الإصدار 50<br><span id="visitorCountSub">${visitorCountText()}</span></div>
+      <div class="set-footer" data-set-action="visitors">نافذة قناة اليمن نت • الإصدار 51<br><span id="visitorCountSub">${visitorCountText()}</span></div>
     </div>`;
   }
   if(page==="set-notify"){
@@ -1378,7 +1539,7 @@ function settingsPageHtml(page){
       <div class="set-card">
         ${sRow("plane","ميزات تيليجرام",{page:"set-features"})}
         ${sRow("download","تثبيت التطبيق",{action:"install"})}
-        ${sRow("info","حول",{action:"about",value:"الإصدار 50"})}
+        ${sRow("info","حول",{action:"about",value:"الإصدار 51"})}
         ${sRow("users","عدد الزوار",{action:"visitors",sub:'<span id="visitorCountSub">'+visitorCountText()+"</span>"})}
       </div>
     </div>`;
@@ -1444,7 +1605,7 @@ function bindSettingsPage(rows){
     if(a.startsWith("folder:")){ chatFolder=a.slice(7); try{localStorage.setItem("chatFolder",chatFolder);}catch(e){} show("list"); renderList(); return; }
     if(a==="install"){ const b=$("installBtn"); if(b) b.click(); else toast("من قائمة المتصفح اختر: إضافة إلى الشاشة الرئيسية"); return; }
     if(a==="visitors"){ initVisitorCounter(); toast(visitorCountText()); return; }
-    if(a==="about"){ toast("نافذة لقراءة القنوات العامة في تيليجرام • الإصدار 50"); return; }
+    if(a==="about"){ toast("نافذة لقراءة القنوات العامة في تيليجرام • الإصدار 51"); return; }
     if(a==="storage"){ (async()=>{
       let txt="غير متاح";
       try{ if(navigator.storage&&navigator.storage.estimate){ const e=await navigator.storage.estimate(); txt=((e.usage||0)/1048576).toFixed(2)+" MB مستخدمة"; } }catch(e){}
@@ -1528,14 +1689,43 @@ function isLongPost(p){
 function togglePostExpand(postId){
   if(!current || !postId) return;
   const key=current+"/"+postId;
-  if(expandedPosts.has(key)) return;
-  const bubble=document.querySelector(`#feed [data-bubble="${postId}"]`);
-  const textEl=bubble&&bubble.querySelector(".msg-text.collapsed");
+  const feed=$("feed");
+  const bubble=feed&&feed.querySelector(`[data-bubble="${postId}"]`);
+  const wrap=bubble&&bubble.querySelector(".msg-text-wrap");
+  const textEl=wrap&&wrap.querySelector(".msg-text.long-post");
   if(!textEl) return;
   if(typeof cancelAnchorLock==="function") cancelAnchorLock();
-  expandedPosts.add(key);
-  textEl.classList.remove("collapsed");
+  const expanding=!expandedPosts.has(key);
+  /* Same place: remember where the post top sits in the viewport.
+     Expanding grows downward from there; collapsing restores the
+     post top to the exact same offset (or, if its top had scrolled
+     above the viewport while reading the long text, lands back on
+     the collapsed post itself instead of jumping to later posts). */
+  const row=bubble.closest("[data-post-row]")||bubble;
+  const topBefore=rowTopInFeed(feed,row)-feed.scrollTop;
+  if(expanding){
+    expandedPosts.add(key);
+    textEl.classList.remove("collapsed");
+    wrap.classList.remove("is-collapsed"); wrap.classList.add("is-expanded");
+    textEl.setAttribute("aria-expanded","true");
+  }else{
+    expandedPosts.delete(key);
+    textEl.classList.add("collapsed");
+    wrap.classList.add("is-collapsed"); wrap.classList.remove("is-expanded");
+    textEl.setAttribute("aria-expanded","false");
+  }
+  const divider=wrap.querySelector(".more-divider");
+  if(divider) divider.setAttribute("aria-label",expanding?"طي المنشور":"عرض المنشور كاملًا");
+  const topAfter=rowTopInFeed(feed,row)-feed.scrollTop;
+  if(expanding){
+    if(Math.abs(topAfter-topBefore)>1) feed.scrollTop+=topAfter-topBefore;
+  }else if(topBefore>=-8){
+    feed.scrollTop+=topAfter-topBefore;
+  }else{
+    feed.scrollTop=Math.max(0,rowTopInFeed(feed,row)-70);
+  }
   if(typeof scheduleSaveReadPos==="function") scheduleSaveReadPos();
+  if(typeof updateFab==="function") updateFab();
 }
 function updateSelectBar(){
   document.body.classList.toggle("selecting",selectMode);
@@ -1576,7 +1766,7 @@ function renderSimple(nav){
       ...searchHistory.filter(h=>!isPinned(h.username)).map(h=>({username:h.username,name:h.name,avatarImg:h.avatarImg,avatar:h.avatar,color:h.color}))];
     rows.innerHTML=`<div class="search-count">القنوات وجهات الاتصال</div>`+(items.length?items.map(ch=>`<div class="row" data-search-open="${esc(ch.username)}">
       ${avatarHtml(ch.avatarImg||dirAvatar(ch.username),ch.avatar||ch.name.slice(0,2),ch.color)}
-      <div class="row-main"><div class="row-top"><div class="row-name">${esc(ch.name)}</div></div>
+      <div class="row-main"><div class="row-top"><div class="row-name">${emojiInline(esc(ch.name))}</div></div>
       <div class="row-bot"><div class="row-prev">@${esc(ch.username)}</div></div></div></div>`).join("")
       :`<div class="empty">لا توجد جهات اتصال</div>`);
     bindSearchRows(rows);
@@ -2801,8 +2991,8 @@ function renderList(){
     return `<div class="row" data-open="${esc(ch.username)}">
       ${avatarHtml(ch.avatarImg||dirAvatar(ch.username),ch.avatar,ch.color)}
       <div class="row-main">
-        <div class="row-top"><div class="row-name">${esc(ch.name)}${chatPrefs[ch.username]&&chatPrefs[ch.username].pinned?'<span class="pin-ico">📌</span>':""}${muted[ch.username]?bellIcon(true)+'<span class="mute-word">مكتومة</span>':""}</div><div class="row-time">${esc(fmtListTime(p&&p.time))}</div></div>
-        <div class="row-bot"><div class="row-prev">${esc(postPreview(p))}</div>
+        <div class="row-top"><div class="row-name">${emojiInline(esc(ch.name))}${chatPrefs[ch.username]&&chatPrefs[ch.username].pinned?'<span class="pin-ico">📌</span>':""}${muted[ch.username]?bellIcon(true)+'<span class="mute-word">مكتومة</span>':""}</div><div class="row-time">${esc(fmtListTime(p&&p.time))}</div></div>
+        <div class="row-bot"><div class="row-prev">${emojiInline(esc(postPreview(p)))}</div>
         ${unreadCount(ch)?`<div class="badge${muted[ch.username]?"":" new"}">${unreadCount(ch)}</div>`:""}</div>
       </div></div>`;
   }).join("");
@@ -2815,7 +3005,7 @@ function renderList(){
       return `<div class="row" data-search-open="${esc(username)}">
       ${avatarHtml(img,letters,color)}
       <div class="row-main">
-        <div class="row-top"><div class="row-name">${esc(name)}</div></div>
+        <div class="row-top"><div class="row-name">${emojiInline(esc(name))}</div></div>
         <div class="row-bot"><div class="row-prev">@${esc(username)}${enName?" • "+esc(enName):""}</div></div>
       </div></div>`;}).join("");
   if(showOpenRow && !dirMatches.some(([,u])=>u.toLowerCase()===uname.toLowerCase())){
@@ -2829,7 +3019,7 @@ function renderList(){
   if(liveItems.length){
     h += `<div class="search-count">نتائج مباشرة من تيليجرام</div>` + liveItems.map(ch=>`<div class="row" data-search-open="${esc(ch.username)}">
       ${avatarHtml(ch.avatarImg,ch.avatar,ch.color)}
-      <div class="row-main"><div class="row-top"><div class="row-name">${esc(ch.name)}</div></div>
+      <div class="row-main"><div class="row-top"><div class="row-name">${emojiInline(esc(ch.name))}</div></div>
       <div class="row-bot"><div class="row-prev">@${esc(ch.username)}${ch.subs?" • "+esc(ch.subs)+" مشترك":""}</div></div></div></div>`).join("");
   }
   if(liveLoading) h += `<div class="live-note">جارٍ البحث المباشر في تيليجرام…</div>`;
@@ -2837,8 +3027,8 @@ function renderList(){
     h += `<div class="search-count">المنشورات (${postHits.length})</div>` + postHits.map(({ch,p})=>`<div class="row post-hit-row" data-post-open="${esc(ch.username)}/${p.id}">
       ${avatarHtml(ch.avatarImg||dirAvatar(ch.username),ch.avatar,ch.color)}
       <div class="row-main">
-        <div class="row-top"><div class="row-name">${esc(ch.name)}</div><div class="row-time">${esc(fmtListTime(p.time))}</div></div>
-        <div class="row-bot"><div class="row-prev">${esc(searchSnippet(p,rawQ))}</div></div>
+        <div class="row-top"><div class="row-name">${emojiInline(esc(ch.name))}</div><div class="row-time">${esc(fmtListTime(p.time))}</div></div>
+        <div class="row-bot"><div class="row-prev">${emojiInline(esc(searchSnippet(p,rawQ)))}</div></div>
       </div></div>`).join("");
   }
   if(searching && rawQ) h = `<div class="search-count">القنوات (${dirMatches.length + visibleList.length + liveItems.length})</div><div class="search-hint">أي قناة عامة: اكتب اسمها أو @اسم المستخدم واضغط عليها</div>` + h;
@@ -2872,7 +3062,7 @@ function reactionPills(ch,p){
     seen.add(normEmoji(r.e));
     let cnt = r.c;
     if(sel && /^\d+$/.test(String(cnt||""))) cnt = String(parseInt(cnt,10)+1);
-    h += `<button type="button" class="pill${star}${sel}" data-react="${p.id}" data-emoji="${esc(r.e)}" aria-pressed="${sel?"true":"false"}"><span class="em">${emojiImg(r.e)}</span>${cnt?`<span class="cnt">${esc(cnt)}</span>`:""}</button>`;
+    h += `<button type="button" class="pill${star}${sel}" data-react="${p.id}" data-emoji="${esc(r.e)}" aria-pressed="${sel?"true":"false"}"><span class="em">${r.custom?customEmojiHtml(r.custom,r.e):emojiImg(r.e)}</span>${cnt?`<span class="cnt">${esc(cnt)}</span>`:""}</button>`;
   }
   for(const e of (myReactions[ch.username+"/"+p.id]||[]).slice(-1)){
     if(seen.has(normEmoji(e))) continue;
@@ -3071,7 +3261,7 @@ function renderFeed(keepScroll, restorePos){
   const prevAnchor = keepScroll ? captureAnchor(feed) : null;
   updatePinnedBar(ch); /* before scroll restore: showing/hiding it resizes the feed */
   $("headPill").innerHTML = `${avatarHtml(ch.avatarImg||dirAvatar(ch.username),ch.avatar,ch.color)}
-    <div style="min-width:0"><div class="head-name">${esc(ch.name)}${ch.verified?'<span class="verified">✔</span>':""}${bellIcon(!!muted[ch.username])}</div>
+    <div style="min-width:0"><div class="head-name">${emojiInline(esc(ch.name))}${ch.verified?'<span class="verified">✔</span>':""}${bellIcon(!!muted[ch.username])}</div>
     <div class="head-subs">${esc(ch.subs)} مشترك${muted[ch.username]?" • 🔕 مكتومة":""}</div></div>`;
   let h="", lastDay="";
   if(!filterText && olderSt(current).done && ch.posts.length) h += `<div class="older-end">بداية القناة</div>`;
@@ -3089,17 +3279,19 @@ function renderFeed(keepScroll, restorePos){
     const longPost=!filterText && isLongPost(p);
     const expandedPost=longPost && expandedPosts.has(ch.username+"/"+p.id);
     h += `<div class="msg-row${selectedPosts.has(p.id)?" selected":""}" data-post-row="${p.id}"><span class="select-check">✓</span><div class="bubble" data-bubble="${p.id}">
-      <div class="author" data-author="1">${esc(ch.name.replace(/^📹\s*/,""))}</div>
-      ${p.forwardedFrom?`<div class="forwarded">تمت إعادة توجيهها من <b>${esc(p.forwardedFrom)}</b></div>`:""}
-      ${p.replyText?`<div class="reply-quote"><b>${esc(ch.name.replace(/^📹\s*/,""))}</b><br>${esc(p.replyText)}</div>`:""}
+      <div class="author" data-author="1">${emojiInline(esc(ch.name.replace(/^📹\s*/,"")))}</div>
+      ${p.forwardedFrom?`<div class="forwarded">تمت إعادة توجيهها من <b>${emojiInline(esc(p.forwardedFrom))}</b></div>`:""}
+      ${p.replyText?`<div class="reply-quote"><b>${emojiInline(esc(ch.name.replace(/^📹\s*/,"")))}</b><br>${emojiInline(esc(p.replyText))}</div>`:""}
       ${media}
       ${p.document?`<div class="doc-card" ${p.docUrl?`data-doc-url="${esc(p.docUrl)}" role="button" tabindex="0"`:""}><span class="doc-ico">📄</span><span class="doc-main"><span class="doc-name">${esc(p.document)}</span><br><span class="doc-sub">${esc(p.docSize||"ملف")}</span></span></div>`:""}
       ${p.audio?`<div class="audio-card"><button type="button" class="audio-play" data-audio-play="${p.id}" aria-label="تشغيل الصوت">▶</button><span class="audio-main"><span class="audio-name">${esc(p.audio)}</span><span class="audio-track" style="display:block"><span class="audio-fill" style="display:block"></span></span></span>${p.audioUrl?`<audio preload="none" src="${esc(p.audioUrl)}"></audio>`:""}</div>`:""}
       ${p.stickerImg?`<img class="sticker-img" src="${esc(p.stickerImg)}" alt="${esc(p.sticker||"ملصق")}" loading="lazy">`:p.sticker?`<div style="font-size:64px;line-height:1.1">${esc(p.sticker)}</div>`:""}
       ${p.poll?pollHtml(ch,p):""}
-      ${p.text?`<div class="msg-text${longPost&&!expandedPost?" collapsed":""}"${longPost&&!expandedPost?` aria-expanded="false"`:""}>${p.html||formatPostText(p.text)}</div>`:""}
-      ${p.linkPreview?`<div class="link-preview" data-post-link="${esc(p.linkPreview.url||((p.text||"").match(/https?:\/\/\S+/)||[""])[0])}">${p.linkPreview.site?`<div class="lp-site">${esc(p.linkPreview.site)}</div>`:""}${p.linkPreview.title?`<div class="lp-title">${esc(p.linkPreview.title)}</div>`:""}${p.linkPreview.desc?`<div class="lp-desc">${esc(p.linkPreview.desc)}</div>`:""}${p.linkPreview.img&&okMedia(p.linkPreview.img)?`<img src="${esc(p.linkPreview.img)}" loading="lazy" alt="">`:""}</div>`:""}
-      ${p.inlineButtons&&p.inlineButtons.length?`<div class="inline-btns">${p.inlineButtons.map(b=>{const t=typeof b==="string"?b:(b.text||""),u=typeof b==="string"?"":(b.url||"");return `<button type="button" class="inline-btn" data-inline-btn="${esc(t)}" data-inline-url="${esc(u)}">${esc(t)}</button>`;}).join("")}</div>`:""}
+      ${p.text?(longPost
+        ? `<div class="msg-text-wrap ${expandedPost?"is-expanded":"is-collapsed"}"><div class="msg-text long-post${expandedPost?"":" collapsed"}" aria-expanded="${expandedPost?"true":"false"}">${p.html||formatPostText(p.text)}</div><div class="more-divider" data-more-divider="${p.id}" role="button" aria-label="${expandedPost?"طي المنشور":"عرض المنشور كاملًا"}"><span class="chev">⌄</span></div></div>`
+        : `<div class="msg-text">${p.html||formatPostText(p.text)}</div>`):""}
+      ${p.linkPreview?`<div class="link-preview" data-post-link="${esc(p.linkPreview.url||((p.text||"").match(/https?:\/\/\S+/)||[""])[0])}">${p.linkPreview.site?`<div class="lp-site">${emojiInline(esc(p.linkPreview.site))}</div>`:""}${p.linkPreview.title?`<div class="lp-title">${emojiInline(esc(p.linkPreview.title))}</div>`:""}${p.linkPreview.desc?`<div class="lp-desc">${emojiInline(esc(p.linkPreview.desc))}</div>`:""}${p.linkPreview.img&&okMedia(p.linkPreview.img)?`<img src="${esc(p.linkPreview.img)}" loading="lazy" alt="">`:""}</div>`:""}
+      ${p.inlineButtons&&p.inlineButtons.length?`<div class="inline-btns">${p.inlineButtons.map(b=>{const t=typeof b==="string"?b:(b.text||""),u=typeof b==="string"?"":(b.url||"");return `<button type="button" class="inline-btn" data-inline-btn="${esc(t)}" data-inline-url="${esc(u)}">${emojiInline(esc(t))}</button>`;}).join("")}</div>`:""}
       <div class="reactions" dir="ltr">${reactionPills(ch,p)}</div>
       <div class="meta" data-meta="${p.id}" title="تفاصيل المنشور"><svg width="18" height="14" viewBox="0 0 24 18" fill="none" stroke="#8a9ba5" stroke-width="1.7"><path d="M1.5 9S5 2.8 12 2.8 22.5 9 22.5 9 19 15.2 12 15.2 1.5 9 1.5 9z"/><circle cx="12" cy="9" r="3"/></svg><span>${esc(p.views)}</span><span>${esc(fmtTime(p.time))}</span>${p.edited?`<span>معدلة</span>`:""}</div>
     </div><button class="share-btn" data-share="${p.id}" aria-label="مشاركة"><svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M3 11.5L21 3l-6.5 18-3.2-7.3L3 11.5zm8.9.6l1.9 4.3 3.7-10.2-5.6 5.9z"/></svg></button></div>`;
@@ -3161,12 +3353,51 @@ function renderFeed(keepScroll, restorePos){
 }
 
 /* Floating scroll-to-bottom button with unread badge (every channel) */
+let fabStage=0, fabTargetId=null;
+function firstUnreadPost(ch){
+  const pos=readPos[ch.username]||{};
+  const seenAhead=new Set((pos.seenIds||[]).map(Number).filter(Boolean));
+  if(unreadDivider[ch.username]){
+    const p=ch.posts.find(x=>x.id===unreadDivider[ch.username]);
+    if(p) return p;
+  }
+  return ch.posts.find(p=>p.id>(pos.lastSeenId||0)&&!seenAhead.has(p.id))||null;
+}
+function fabTap(){
+  if(screen!=="channel"||!current||!channels[current]) return;
+  const feed=$("feed"), ch=channels[current];
+  cancelAnchorLock();
+  const dist=feed.scrollHeight-feed.scrollTop-feed.clientHeight;
+  const first=unreadCount(ch)>0?firstUnreadPost(ch):null;
+  const row=first?feed.querySelector(`[data-post-row="${first.id}"]`):null;
+  const divider=feed.querySelector("#unreadDivider");
+  const targetEl=divider||row;
+  const targetTop=targetEl?rowTopInFeed(feed,targetEl)-70:null;
+  /* First tap: go to the first new/unread message. Second tap
+     (or no unread, or already past it): go to the very bottom. */
+  if(fabStage===0&&first&&targetTop!==null&&targetTop>feed.scrollTop+40){
+    fabStage=1; fabTargetId=first.id;
+    feed.scrollTo({top:Math.max(0,targetTop),behavior:"smooth"});
+    setTimeout(()=>{
+      if(fabStage!==1||current!==ch.username) return;
+      const a=captureAnchor(feed);
+      if(a) lockFeedAnchor(current,a.anchorId,a.anchorOffset,3000);
+      updateReadPos(); updateFab();
+    },750);
+    return;
+  }
+  fabStage=0; fabTargetId=null;
+  feed.scrollTo({top:feed.scrollHeight,behavior:"smooth"});
+  setTimeout(()=>{ updateReadPos(); updateFab(); },750);
+}
 function updateFab(){
   const pill=$("newPill"); if(!pill) return;
   if(screen!=="channel"){ pill.style.display="none"; return; }
   const f=$("feed");
   const dist=f.scrollHeight-f.scrollTop-f.clientHeight;
-  if(dist>320){
+  if(dist<=48){ fabStage=0; fabTargetId=null; }
+  pill.setAttribute("aria-label",fabStage===1?"النزول لآخر رسالة":"النزول لأول رسالة جديدة");
+  if(dist>320||(fabUnread>0&&dist>48)||(fabStage===1&&dist>48)){
     pill.style.display="flex";
     const badge=$("fabBadge");
     if(fabUnread>0){ badge.textContent=String(fabUnread); badge.style.display="flex"; }
@@ -3322,6 +3553,7 @@ function openChannel(username){
   if(!pos) cancelAnchorLock();
   show("channel"); renderFeed(false, true);
   fabUnread=unreadCount(channels[username]);
+  fabStage=0; fabTargetId=null;
   updateFab();
   scheduleSaveReadPos();
   const ost=olderSt(username); ost.armed=false; ost.peakScrollTop=null;
@@ -3334,11 +3566,11 @@ let suppressBubbleClickUntil=0;
 function pollHtml(ch,p){
   const key=ch.username+"/"+p.id, voted=pollVotes[key];
   const total=p.poll.options.reduce((n,o)=>n+(o.votes||0),0)+(voted!=null?1:0);
-  return `<div class="poll"><div class="poll-q">${esc(p.poll.question)}</div><div class="poll-sub">${p.poll.quiz?"اختبار":p.poll.multiple?"استطلاع • اختيارات متعددة":"استطلاع مجهول"}${total?" • "+total+" صوت":""}</div>`+
+  return `<div class="poll"><div class="poll-q">${emojiInline(esc(p.poll.question))}</div><div class="poll-sub">${p.poll.quiz?"اختبار":p.poll.multiple?"استطلاع • اختيارات متعددة":"استطلاع مجهول"}${total?" • "+total+" صوت":""}</div>`+
     p.poll.options.map((o,i)=>{
       const votes=(o.votes||0)+(voted===i?1:0);
       const pct=total?Math.round(votes/total*100):0;
-      return `<button type="button" class="poll-opt${voted===i?" voted":""}" data-poll="${p.id}" data-poll-opt="${i}"><span class="poll-row"><span>${voted===i?"✓ ":""}${esc(o.text)}</span><span>${voted!=null||total?pct+"%":""}</span></span><span class="poll-bar" style="display:block"><span class="poll-fill" style="display:block;width:${voted!=null||total?pct:0}%"></span></span></button>`;
+      return `<button type="button" class="poll-opt${voted===i?" voted":""}" data-poll="${p.id}" data-poll-opt="${i}"><span class="poll-row"><span>${voted===i?"✓ ":""}${emojiInline(esc(o.text))}</span><span>${voted!=null||total?pct+"%":""}</span></span><span class="poll-bar" style="display:block"><span class="poll-fill" style="display:block;width:${voted!=null||total?pct:0}%"></span></span></button>`;
     }).join("")+`</div>`;
 }
 function bindRichContent(feed,ch){
@@ -3438,9 +3670,10 @@ function bindBubbleGestures(feed){
     const b=e.target.closest && e.target.closest("[data-bubble]");
     if(!b) return;
     e.preventDefault(); e.stopPropagation();
-    /* Tapping a collapsed long post expands it in full, like Telegram,
-       instead of opening the reaction bar. */
-    if(e.target.closest && e.target.closest(".msg-text.collapsed")){
+    /* Tapping a long post (or its fade divider) expands it in full;
+       tapping it again collapses it back to the same place. Links,
+       spoilers, media and selection are excluded above. */
+    if(e.target.closest && e.target.closest(".msg-text.long-post,.more-divider")){
       togglePostExpand(+b.dataset.bubble);
       return;
     }
@@ -3703,7 +3936,7 @@ function renderInfo(){
   else tabHtml = `<div class="empty">لا توجد ملفات</div>`;
   $("infoBody").innerHTML = `
     <div class="info-top" id="infoTop" title="عرض الصورة">${avatarHtml(ch.avatarImg||dirAvatar(ch.username),ch.avatar,ch.color,'data-avatar-view="1" role="button" aria-label="عرض صورة القناة"')}
-    <div class="info-name">${esc(ch.name)}</div><div class="info-subs">${esc(ch.subs)} مشترك${muted[ch.username]?" • 🔕 مكتومة":" • 🔔 الإشعارات مفعّلة"}</div></div>
+    <div class="info-name">${emojiInline(esc(ch.name))}</div><div class="info-subs">${esc(ch.subs)} مشترك${muted[ch.username]?" • 🔕 مكتومة":" • 🔔 الإشعارات مفعّلة"}</div></div>
     <div class="info-actions">
       <button class="info-action" id="infoSearch"><span>🔎</span>بحث</button>
       <button class="info-action" id="infoMute"><span>${muted[ch.username]?"🔔":"🔕"}</span>${muted[ch.username]?"إلغاء الكتم":"كتم"}</button>
@@ -4090,7 +4323,7 @@ $("giftBtn").onclick=openGiftPicker;
 $("giftClose").onclick=closeGiftPicker;
 $("giftOverlay").addEventListener("click",e=>{ if(e.target===$("giftOverlay")) closeGiftPicker(); });
 $("chanSearchBtn").onclick=openChannelSearch;
-["touchstart","wheel","pointerdown","keydown"].forEach(ev=>$("feed").addEventListener(ev,cancelAnchorLock,{passive:true}));
+["touchstart","wheel","pointerdown","keydown"].forEach(ev=>$("feed").addEventListener(ev,()=>{ cancelAnchorLock(); fabStage=0; fabTargetId=null; },{passive:true}));
 $("feed").addEventListener("scroll",()=>{
   const f=$("feed");
   if(barPostId!==null && Math.abs(f.scrollTop-barScrollTop)>2) hideBar();
@@ -4100,7 +4333,7 @@ $("feed").addEventListener("scroll",()=>{
 },{passive:true});
 document.addEventListener("visibilitychange",()=>{ if(document.hidden){ updateReadPos(); persistReadPos(); } });
 window.addEventListener("pagehide",()=>{ updateReadPos(); persistReadPos(); });
-$("newPill").onclick=()=>{ cancelAnchorLock(); const f=$("feed"); f.scrollTo({top:f.scrollHeight,behavior:"smooth"}); };
+$("newPill").onclick=fabTap;
 let searchActive = false;
 $("searchInput").addEventListener("input",()=>{ renderList(); scheduleLiveSearch($("searchInput").value); });
 $("searchInput").addEventListener("focus",()=>{ searchActive = true; renderList(); fitViewport(); });
@@ -4135,29 +4368,78 @@ $("searchInput").addEventListener("keydown",e=>{
 
 function sanitizePostHtml(textEl){
   const allowed={B:"b",STRONG:"strong",I:"i",EM:"em",U:"u",S:"s",STRIKE:"s",DEL:"s",CODE:"code",PRE:"pre",BLOCKQUOTE:"blockquote",BR:"br"};
-  function walk(node){
+  function walk(node,inLink){
     let out="";
     node.childNodes.forEach(n=>{
-      if(n.nodeType===3){ out+=formatPostText(n.textContent); return; }
+      if(n.nodeType===3){ out+=inLink?emojiInline(esc(n.textContent)):formatPostText(n.textContent); return; }
       if(n.nodeType!==1) return;
       const tag=n.tagName;
       if(tag==="BR"){ out+="<br>"; return; }
+      if(tag==="TG-EMOJI"){
+        const img=n.querySelector("img");
+        out+=customEmojiHtml(n.getAttribute("emoji-id")||"",(n.textContent||"").trim()||(img?(img.getAttribute("alt")||"").trim():""));
+        return;
+      }
+      if(tag==="I"&&(n.className||"").toString().split(/\s+/).includes("emoji")){
+        out+=emojiInline(esc((n.textContent||"").trim()));
+        return;
+      }
+      if(tag==="IMG"){
+        const src=n.getAttribute("src")||"", alt=(n.getAttribute("alt")||"").trim();
+        if(okMedia(src)) out+=`<img class="inline-emoji" src="${esc(src)}" alt="${esc(alt)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.replaceWith(document.createTextNode(this.alt||''))">`;
+        else if(alt) out+=emojiInline(esc(alt));
+        return;
+      }
       if(tag==="A"){
-        const label=n.textContent||"";
         const href=n.getAttribute("href")||"";
-        if(href) out+=`<span class="post-link" role="link" tabindex="0" data-post-link="${esc(href)}">${emojiInline(esc(label))}</span>`;
-        else out+=formatPostText(label);
+        if(href) out+=`<span class="post-link" role="link" tabindex="0" data-post-link="${esc(href)}">${walk(n,true)}</span>`;
+        else out+=walk(n,inLink);
         return;
       }
       if((n.className||"").toString().includes("spoiler")){
-        out+=`<span class="spoiler" title="اضغط للإظهار">${walk(n)}</span>`; return;
+        out+=`<span class="spoiler" title="اضغط للإظهار">${walk(n,inLink)}</span>`; return;
       }
-      if(allowed[tag]){ const t=allowed[tag]; out+=`<${t}>${walk(n)}</${t}>`; return; }
-      out+=walk(n);
+      if(allowed[tag]){ const t=allowed[tag]; out+=`<${t}>${walk(n,inLink)}</${t}>`; return; }
+      out+=walk(n,inLink);
     });
     return out;
   }
   return walk(textEl).replace(/(<br>\s*){3,}/g,"<br><br>");
+}
+/* Strip the subscribe footer from the rich HTML itself instead of
+   discarding the HTML: discarding it also threw away premium
+   (custom) emoji and formatting in every post that carries the
+   footer, which is most Yemen Net posts. */
+function stripPostFooter(root){
+  const texts=[];
+  const walker=document.createTreeWalker(root,4);
+  let node;
+  while((node=walker.nextNode())) texts.push(node);
+  for(const t of texts){
+    const m=t.nodeValue.match(/للاشتراك بقناة|لمتابعة التحديث|شاهد وسائط/);
+    if(!m) continue;
+    t.nodeValue=t.nodeValue.slice(0,m.index);
+    let n=t;
+    while(n&&n!==root){
+      while(n.nextSibling) n.nextSibling.remove();
+      n=n.parentNode;
+    }
+    break;
+  }
+  const rest=[];
+  const w2=document.createTreeWalker(root,4);
+  while((node=w2.nextNode())) rest.push(node);
+  for(let i=rest.length-1;i>=0;i--){
+    const v=rest[i].nodeValue;
+    if(!v.trim()) continue;
+    if(/[ـ\-_]{5,}/.test(v)){
+      const nv=v.replace(/[\sـ\-_]*[ـ\-_]{5,}[\sـ\-_]*$/,"");
+      rest[i].nodeValue=nv;
+      if(!nv.trim()) continue;
+    }
+    break;
+  }
+  return root;
 }
 function parseChannelHtml(username,htmlText){
   const doc=new DOMParser().parseFromString(htmlText,"text/html");
@@ -4173,19 +4455,26 @@ function parseChannelHtml(username,htmlText){
     const textEl=el.querySelector(".tgme_widget_message_text");
     let text="", html="";
     if(textEl){
-      const clone=textEl.cloneNode(true); clone.querySelectorAll("br").forEach(br=>br.replaceWith("\n")); text=cleanText(clone.textContent||"");
-      html=sanitizePostHtml(textEl);
-      if(cleanText(textEl.textContent||"")!==text) html=""; // footer stripped: plain text is exact
+      const clone=stripPostFooter(textEl.cloneNode(true));
+      const textClone=clone.cloneNode(true);
+      textClone.querySelectorAll("br").forEach(br=>br.replaceWith("\n"));
+      text=cleanText(textClone.textContent||"");
+      html=sanitizePostHtml(clone);
+      if(cleanText(clone.textContent||"").replace(/\s+/g,"")!==text.replace(/\s+/g,"")) html=""; // mismatch: plain text is exact
     }
     const views=(el.querySelector(".tgme_widget_message_views")||{}).textContent||""; const edited=/edited/.test((el.querySelector(".tgme_widget_message_meta")||{}).textContent||"");
     const timeEl=el.querySelector("time[datetime]");
     const reactions=[];
     const rWrap=el.querySelector(".tgme_widget_message_reactions");
     if(rWrap) rWrap.querySelectorAll(".tgme_reaction").forEach(r=>{
-      const b=r.querySelector("b"); if(!b) return;
+      const tg=r.querySelector("tg-emoji");
+      const b=r.querySelector("b");
+      const e=b?b.textContent.trim():"";
+      if(!e&&!tg) return;
       const clone=r.cloneNode(true);
-      clone.querySelectorAll("b,i").forEach(n=>n.remove());
-      reactions.push({e:b.textContent.trim(),c:clone.textContent.trim()});
+      clone.querySelectorAll("b,i,tg-emoji").forEach(n=>n.remove());
+      reactions.push({e:e||"⭐",c:clone.textContent.trim(),
+        custom:tg?(tg.getAttribute("emoji-id")||""):""});
     });
     let photo=null,video=null,poster=null,duration=null,mediaRatio=null;
     const ratioOf=elm=>{
