@@ -97,8 +97,11 @@ body.searching .list-head,body.searching .install-banner,body.searching #bottomN
 .msg-media{margin:2px -4px 6px;border-radius:12px;overflow:hidden;position:relative;background:#000}
 .msg-media img,.msg-media video{display:block;width:100%;max-height:420px;object-fit:cover}
 .vid-dur{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.55);color:#fff;border-radius:10px;padding:1px 8px;font-size:13px;direction:ltr}
-.reactions{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px;direction:ltr;justify-content:flex-start;align-content:flex-start;text-align:left}
-.pill{height:30px;border-radius:15px;background:#DEEEFB;border:0;display:flex;align-items:center;gap:5px;padding:0 9px;font-size:15px;line-height:1;color:#3390EC;cursor:pointer;font-family:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent;position:relative;z-index:2}
+.reactions{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px;direction:ltr;justify-content:flex-start;align-content:flex-start;text-align:left;position:relative;z-index:4;pointer-events:auto}
+.pill{height:34px;min-width:58px;border-radius:17px;background:#DEEEFB;border:0;display:flex;align-items:center;justify-content:center;gap:5px;padding:0 11px;font-size:15px;line-height:1;color:#3390EC;cursor:pointer;font-family:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent;position:relative;z-index:5;pointer-events:auto}
+.pill::after{content:"";position:absolute;inset:-8px -4px}
+.pill:active{transform:scale(.96)}
+.pill *{pointer-events:none!important}
 .pill.sel{background:#3390EC;color:#fff}
 .pill.sel .cnt{color:#fff}
 .pill .em,.pill .cnt{pointer-events:none}
@@ -1906,7 +1909,7 @@ function renderFeed(keepScroll, restorePos){
     },true);
     b.addEventListener("contextmenu",e=>e.preventDefault());
     b.addEventListener("touchstart",e=>{
-      if(e.target.closest("video,.author,.msg-media,[data-post-link]")) return;
+      if(e.target.closest("button,video,.author,.msg-media,[data-post-link],[data-react]")) return;
       longPressed=false;
       timer=setTimeout(()=>{ longPressed=true; if(navigator.vibrate) navigator.vibrate(10); showBar(+b.dataset.bubble,b); },380);
     },{passive:true});
@@ -2112,48 +2115,21 @@ function openChannel(username){
   const ost=olderSt(username); ost.armed=false; ost.peakScrollTop=null;
   requestAnimationFrame(()=>{ prefetchOlder(username); });
 }
-let pillTimer=null, pillLong=false, pillHandledAt=0;
 function bindReactionPills(scope){
-  /* Delegated once on the feed, so re-renders never lose the handler.
-     Short tap on a pill toggles it (+1 / highlight) on pointerup;
-     long-press on a pill (or the post) opens the reaction bar and the
-     following click is suppressed so it does not also toggle. */
+  /* Simple, robust tap handling for Android / WhatsApp webview:
+     ONE delegated click listener on the feed. No pointerup/touch
+     timers on pills (those conflicted with the bubble long-press
+     and swallowed taps). Long-press on the bubble text still opens
+     the reaction bar; tapping a pill always toggles it. */
   if(!scope || scope._reactBound) return;
   scope._reactBound=true;
-  scope.addEventListener("touchstart",e=>{
-    if(e.target.closest && e.target.closest("[data-react]")) e.stopPropagation();
-  },{passive:true,capture:true});
-  scope.addEventListener("pointerdown",e=>{
-    const b=e.target.closest && e.target.closest("[data-react]");
-    if(!b) return;
-    pillLong=false;
-    clearTimeout(pillTimer);
-    pillTimer=setTimeout(()=>{
-      pillLong=true;
-      if(navigator.vibrate) navigator.vibrate(10);
-      const bubble=b.closest("[data-bubble]")||b;
-      showBar(+b.dataset.react,bubble);
-    },450);
-  });
-  scope.addEventListener("pointerup",e=>{
-    const b=e.target.closest && e.target.closest("[data-react]");
-    clearTimeout(pillTimer);
+  scope.addEventListener("click",function(e){
+    var b=e.target.closest ? e.target.closest("[data-react]") : null;
     if(!b) return;
     e.preventDefault(); e.stopPropagation();
-    pillHandledAt=Date.now();
-    if(pillLong){ pillLong=false; return; }
     if(barPostId!==null) hideBar();
     toggleReaction(+b.dataset.react, b.dataset.emoji);
   });
-  scope.addEventListener("pointercancel",()=>clearTimeout(pillTimer));
-  scope.addEventListener("click",e=>{
-    const b=e.target.closest && e.target.closest("[data-react]");
-    if(!b) return;
-    e.preventDefault(); e.stopPropagation();
-    if(Date.now()-pillHandledAt<600) return; /* already handled on pointerup */
-    if(barPostId!==null) hideBar();
-    toggleReaction(+b.dataset.react, b.dataset.emoji);
-  },true);
 }
 function updateReactionPills(postId){
   const ch = channels[current]; if(!ch) return;
