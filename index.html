@@ -361,6 +361,15 @@ function discardTempChannel(username){
 }
 let current = null, screen = "list", muted = {}, unread = {}, myReactions = {}, barPostId = null, infoTab = "media", filterText = "";
 try { myReactions = JSON.parse(localStorage.getItem("myReactions") || "{}"); } catch(e) {}
+/* One reaction per post only: clean any older saved state that may
+   hold several emojis for the same post, keeping the last chosen. */
+if(!myReactions || typeof myReactions!=="object" || Array.isArray(myReactions)) myReactions = {};
+for(const k of Object.keys(myReactions)){
+  const v = myReactions[k];
+  const arr = (Array.isArray(v) ? v : [v]).filter(e=>typeof e==="string" && e);
+  if(arr.length) myReactions[k] = [arr[arr.length-1]]; else delete myReactions[k];
+}
+try{ localStorage.setItem("myReactions",JSON.stringify(myReactions)); }catch(e){}
 /* Per-channel mute state, saved on this visitor's device only.
    Default is unmuted (normal); only muted channels are stored. */
 try { muted = JSON.parse(localStorage.getItem("channelMuted") || "{}") || {}; } catch(e) { muted = {}; }
@@ -1749,7 +1758,7 @@ function reactionPills(ch,p){
   // Channel reactions keep their emoji, order and counts. The visitor's own
   // tap is local only: the matching pill is filled blue; a chosen emoji the
   // channel does not list yet gets a local pill so the tap is visible.
-  const mine = (myReactions[ch.username+"/"+p.id]||[]).map(normEmoji);
+  const mine = (myReactions[ch.username+"/"+p.id]||[]).slice(-1).map(normEmoji);
   let h = "";
   const seen = new Set();
   for(const r of (p.reactions||[])){
@@ -1760,7 +1769,7 @@ function reactionPills(ch,p){
     if(sel && /^\d+$/.test(String(cnt||""))) cnt = String(parseInt(cnt,10)+1);
     h += `<button type="button" class="pill${star}${sel}" data-react="${p.id}" data-emoji="${esc(r.e)}" aria-pressed="${sel?"true":"false"}"><span class="em">${emojiImg(r.e)}</span>${cnt?`<span class="cnt">${esc(cnt)}</span>`:""}</button>`;
   }
-  for(const e of (myReactions[ch.username+"/"+p.id]||[])){
+  for(const e of (myReactions[ch.username+"/"+p.id]||[]).slice(-1)){
     if(seen.has(normEmoji(e))) continue;
     h += `<button type="button" class="pill sel" data-react="${p.id}" data-emoji="${esc(e)}" aria-pressed="true"><span class="em">${emojiImg(e)}</span><span class="cnt">1</span></button>`;
   }
@@ -2168,10 +2177,12 @@ function updateReactionPills(postId){
 function toggleReaction(postId,emoji){
   if(!current || !postId || !emoji) return;
   const key = current+"/"+postId;
-  if(!Array.isArray(myReactions[key])) myReactions[key]=[];
-  const arr = myReactions[key];
-  const i = arr.findIndex(e=>normEmoji(e)===normEmoji(emoji));
-  if(i>=0) arr.splice(i,1); else arr.push(emoji);
+  /* Exactly one reaction per post, like Telegram: choosing a
+     different emoji replaces the previous one; tapping the same
+     emoji again removes it. */
+  const prev = (Array.isArray(myReactions[key]) ? myReactions[key] : []).slice(-1)[0];
+  if(prev && normEmoji(prev)===normEmoji(emoji)) delete myReactions[key];
+  else myReactions[key] = [emoji];
   try{ localStorage.setItem("myReactions",JSON.stringify(myReactions)); }catch(e){}
   if(navigator.vibrate) navigator.vibrate(8);
   updateReactionPills(postId);
@@ -2206,7 +2217,7 @@ function showBar(postId,anchor){
   buildBarOnce();
   if(barPostId === null && !barEntry){ barEntry = true; pushNav({bar:true}); }
   barPostId = postId; barOpenedAt = Date.now(); barScrollTop = $("feed").scrollTop;
-  const mine = (myReactions[current+"/"+postId]||[]).map(normEmoji);
+  const mine = (myReactions[current+"/"+postId]||[]).slice(-1).map(normEmoji);
   document.querySelectorAll("[data-bar],[data-grid]").forEach(btn=>{
     btn.classList.toggle("sel", mine.includes(normEmoji(btn.dataset.bar||btn.dataset.grid)));
   });
