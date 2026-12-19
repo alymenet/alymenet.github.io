@@ -3,7 +3,7 @@
    so HTML/assets are never stale when online. Cache is only an
    offline fallback. Cross-origin requests (channel data, media)
    always go straight to the network. */
-const CACHE = "alymenet-v46";
+const CACHE = "alymenet-v47";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg"];
 
 self.addEventListener("install", (event) => {
@@ -58,5 +58,19 @@ self.addEventListener("fetch", (event) => {
         caches.match(event.request, { ignoreSearch: true })
           .then((cached) => cached || (isPage ? caches.match("./index.html") : Response.error()))
       )
+  );
+});
+
+// Browser notification tap: focus the page if open, else open it.
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const url = (event.notification.data && event.notification.data.url) || "./";
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+      for (const client of list) {
+        if ("focus" in client) return client.focus();
+      }
+      if (self.clients.openWindow) return self.clients.openWindow(url);
+    })
   );
 });
