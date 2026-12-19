@@ -97,15 +97,13 @@ body.searching .list-head,body.searching .install-banner,body.searching #bottomN
 .msg-media{margin:2px -4px 6px;border-radius:12px;overflow:hidden;position:relative;background:#000}
 .msg-media img,.msg-media video{display:block;width:100%;max-height:420px;object-fit:cover}
 .vid-dur{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.55);color:#fff;border-radius:10px;padding:1px 8px;font-size:13px;direction:ltr}
+.reactions:empty{display:none}
 .reactions{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px;direction:ltr;justify-content:flex-start;align-content:flex-start;text-align:left;position:relative;z-index:4;pointer-events:auto}
 .pill{height:34px;min-width:58px;border-radius:17px;background:#DEEEFB;border:0;display:flex;align-items:center;justify-content:center;gap:5px;padding:0 11px;font-size:15px;line-height:1;color:#3390EC;cursor:pointer;font-family:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent;position:relative;z-index:5;pointer-events:auto}
 .pill::after{content:"";position:absolute;inset:-8px -4px}
 .pill:active{transform:scale(.96)}
 .pill *{pointer-events:none!important}
 .pill.sel{background:#3390EC;color:#fff}
-.pill.add-react{min-width:52px;padding:0 9px;background:#F0F2F5;color:#707579}
-.pill.add-react .add-plus{font-size:16px;font-weight:700;line-height:1;margin-inline-start:-3px}
-.pill.add-react:active{background:#DEEEFB}
 .pill.sel .cnt{color:#fff}
 .pill .em,.pill .cnt{pointer-events:none}
 .bubble{-webkit-touch-callout:none}
@@ -1786,11 +1784,9 @@ function reactionPills(ch,p){
     if(seen.has(normEmoji(e))) continue;
     h += `<button type="button" class="pill sel" data-react="${p.id}" data-emoji="${esc(e)}" aria-pressed="true"><span class="em">${emojiImg(e)}</span><span class="cnt">1</span></button>`;
   }
-  /* Always show an add-reaction button on EVERY post — new, old,
-     live-arrived, and posts with no existing reactions (which
-     otherwise render no pill at all, leaving nothing to tap,
-     especially on media-only posts where tapping opens the viewer). */
-  h += `<button type="button" class="pill add-react" data-add-react="${p.id}" aria-label="إضافة تفاعل"><span class="em">${emojiImg("🙂")}</span><span class="add-plus">+</span></button>`;
+  /* No add button inside the post: reaction bar opens only
+     by tapping / long-pressing the post (bindBubbleGestures).
+     Existing pills stay tappable. */
   return h;
 }
 function rowTopInFeed(feed,row){
@@ -2178,12 +2174,6 @@ function bindReactionPills(scope){
   if(!scope || scope._reactBound) return;
   scope._reactBound=true;
   scope.addEventListener("click",function(e){
-    var add=e.target.closest ? e.target.closest("[data-add-react]") : null;
-    if(add){
-      e.preventDefault(); e.stopPropagation();
-      toggleBar(+add.dataset.addReact, add.closest("[data-bubble]")||add);
-      return;
-    }
     var b=e.target.closest ? e.target.closest("[data-react]") : null;
     if(!b) return;
     e.preventDefault(); e.stopPropagation();
@@ -2271,7 +2261,7 @@ function hideBar(){
   }
 }
 function closeBarOnOutside(e){
-  if(barPostId!==null && !e.target.closest("#reactionBar,#reactionGrid,[data-bubble],[data-star],[data-react],[data-add-react]")) hideBar();
+  if(barPostId!==null && !e.target.closest("#reactionBar,#reactionGrid,[data-bubble],[data-star],[data-react]")) hideBar();
 }
 document.addEventListener("pointerdown",closeBarOnOutside);
 document.addEventListener("click",closeBarOnOutside);
