@@ -819,12 +819,12 @@ function pruneUnread(key){
 }
 function unreadCount(ch){
   const seen = lastSeenOf(ch.username);
+  const seenAhead = new Set((((readPos[ch.username]||{}).seenIds)||[]).map(Number).filter(Boolean));
   if(!isPinned(ch.username)){
-    if(!seen) return ch.posts.length;
-    return ch.posts.filter(p=>p.id > seen).length;
+    return ch.posts.filter(p=>p.id > seen && !seenAhead.has(p.id)).length;
   }
-  const set = new Set(unreadMetaFor(ch.username).ids.filter(id=>id>seen));
-  for(const p of ch.posts) if(p.id > seen) set.add(p.id);
+  const set = new Set(unreadMetaFor(ch.username).ids.filter(id=>id>seen && !seenAhead.has(id)));
+  for(const p of ch.posts) if(p.id > seen && !seenAhead.has(p.id)) set.add(p.id);
   return set.size;
 }
 function refreshUnread(key){ const ch=channels[key]; if(ch) unread[key]=unreadCount(ch); }
@@ -1133,7 +1133,7 @@ function settingsPageHtml(page){
         ${sRow("help","مساعدة",{page:"set-help"})}
         ${sRow("plane","ميزات تيليجرام",{page:"set-features"})}
       </div>
-      <div class="set-footer" data-set-action="visitors">نافذة قناة اليمن نت • الإصدار 42<br><span id="visitorCountSub">${visitorCountText()}</span></div>
+      <div class="set-footer" data-set-action="visitors">نافذة قناة اليمن نت • الإصدار 43<br><span id="visitorCountSub">${visitorCountText()}</span></div>
     </div>`;
   }
   if(page==="set-notify"){
@@ -1276,7 +1276,7 @@ function settingsPageHtml(page){
       <div class="set-card">
         ${sRow("plane","ميزات تيليجرام",{page:"set-features"})}
         ${sRow("download","تثبيت التطبيق",{action:"install"})}
-        ${sRow("info","حول",{action:"about",value:"الإصدار 42"})}
+        ${sRow("info","حول",{action:"about",value:"الإصدار 43"})}
         ${sRow("users","عدد الزوار",{action:"visitors",sub:'<span id="visitorCountSub">'+visitorCountText()+"</span>"})}
       </div>
     </div>`;
@@ -1341,7 +1341,7 @@ function bindSettingsPage(rows){
     if(a.startsWith("folder:")){ chatFolder=a.slice(7); try{localStorage.setItem("chatFolder",chatFolder);}catch(e){} show("list"); renderList(); return; }
     if(a==="install"){ const b=$("installBtn"); if(b) b.click(); else toast("من قائمة المتصفح اختر: إضافة إلى الشاشة الرئيسية"); return; }
     if(a==="visitors"){ initVisitorCounter(); toast(visitorCountText()); return; }
-    if(a==="about"){ toast("نافذة لقراءة القنوات العامة في تيليجرام • الإصدار 42"); return; }
+    if(a==="about"){ toast("نافذة لقراءة القنوات العامة في تيليجرام • الإصدار 43"); return; }
     if(a==="storage"){ (async()=>{
       let txt="غير متاح";
       try{ if(navigator.storage&&navigator.storage.estimate){ const e=await navigator.storage.estimate(); txt=((e.usage||0)/1048576).toFixed(2)+" MB مستخدمة"; } }catch(e){}
@@ -2790,13 +2790,32 @@ function updateReadPos(){
     if(row.offsetTop < viewBottom - 24 && row.offsetTop + row.offsetHeight > viewTop) seen.add(+row.dataset.postRow);
   }
   let watermark = prev.lastSeenId || 0;
+  const loadedIds = new Set(ch.posts.map(x=>x.id));
+  const maxLoadedId = ch.posts.reduce((m,x)=>Math.max(m,x.id),0);
+  const maxSeenId = seen.size ? Math.max(...seen) : 0;
   const sequence = [...new Set([
     ...(isPinned(current) ? unreadMetaFor(current).ids : []),
     ...ch.posts.map(x=>x.id)
   ])].filter(id=>id>watermark).sort((a,b)=>a-b);
   for(const id of sequence){
-    if(!seen.has(id)) break;
-    watermark = id;
+    if(seen.has(id)){ watermark = id; continue; }
+    /* An id with no loaded row (gap/deleted/not yet caught up) can
+       never enter the viewport; once a later post has been seen it
+       must not block the watermark — and the badge — forever. */
+    if(!loadedIds.has(id) && id < maxSeenId){ watermark = id; continue; }
+    break;
+  }
+  /* Reaching the bottom means everything loaded has been read, even
+     posts a fast fling carried past between scroll samples. Clear
+     the whole unread set permanently: badge 0, divider gone. */
+  const rows = feed.querySelectorAll("[data-post-row]");
+  const lastRow = rows.length ? rows[rows.length-1] : null;
+  const atBottom = !!lastRow
+    && feed.scrollHeight - viewBottom <= 32
+    && lastRow.offsetTop < viewBottom;
+  if(atBottom){
+    watermark = Math.max(watermark, maxLoadedId);
+    unreadDivider[current] = null;
   }
   const seenIds = [...seen].filter(id=>id>watermark).sort((a,b)=>a-b).slice(-5000);
   /* If a restore/re-render lock is holding the exact spot, do not let
@@ -2817,7 +2836,9 @@ function updateReadPos(){
   });
   pruneUnread(current);
   syncUnreadUI();
-  if(isPinned(current)) schedulePersistReadPos();
+  /* Persist at once when the bottom cleared everything, so leaving
+     and returning (or reloading) can never resurrect the badge. */
+  if(isPinned(current)){ if(atBottom) persistReadPos(); else schedulePersistReadPos(); }
 }
 let fabUnread=0;
 let savePosRaf=false;
@@ -3071,10 +3092,11 @@ function openChannel(username){
   hideBar();
   current = username; filterText="";
   const pos = readPos[username];
+  const seenAhead = new Set(((pos&&pos.seenIds)||[]).map(Number).filter(Boolean));
   const firstUnread = (pos && pos.lastSeenId)
-    ? channels[username].posts.find(p=>p.id > pos.lastSeenId)
-    : channels[username].posts[0];
-  unreadDivider[username] = firstUnread ? firstUnread.id : null;
+    ? channels[username].posts.find(p=>p.id > pos.lastSeenId && !seenAhead.has(p.id))
+    : channels[username].posts.find(p=>!seenAhead.has(p.id));
+  unreadDivider[username] = (firstUnread && unreadCount(channels[username])>0) ? firstUnread.id : null;
   pushNav({screen:"channel", channel:username,
     fromSearch: searchActive || !!$("searchInput").value.trim(),
     searchQuery: $("searchInput").value});
@@ -4109,7 +4131,8 @@ async function poll(){
         hideBar();
         if(!atBottom && !unreadDivider[key]){
           const seen=(readPos[key]&&readPos[key].lastSeenId)||prevMax;
-          const firstNew=ch.posts.find(x=>x.id>seen);
+          const seenAhead=new Set((((readPos[key]||{}).seenIds)||[]).map(Number).filter(Boolean));
+          const firstNew=ch.posts.find(x=>x.id>seen && !seenAhead.has(x.id));
           if(firstNew) unreadDivider[key]=firstNew.id;
         }
         if(!render){ syncUnreadUI(); return; }
