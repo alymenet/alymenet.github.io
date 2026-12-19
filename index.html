@@ -556,6 +556,26 @@ body.dark .set-faq{background:#17212b;color:#aebac3}
 body.big-emoji .inline-emoji{width:1.65em;height:1.65em}
 body.big-emoji .pill .em img{width:26px;height:26px}
 .set-page input[type=range].tg-range{width:132px}
+
+/* ===== v44 full audit: exact Telegram metrics, settings search ===== */
+:root{--bubble-radius:18px}
+html,body,button,input,textarea,select{font-family:Roboto,"Noto Sans Arabic","Noto Naskh Arabic",-apple-system,"Segoe UI",Arial,sans-serif}
+.list-head h1{font-weight:500;letter-spacing:0}
+.row-name,.head-name,.author,.set-profile-name{font-weight:500}
+.row-prev{font-weight:400}
+.bubble{border-radius:var(--bubble-radius) var(--bubble-radius) var(--bubble-radius) 6px}
+.set-ico svg{stroke-width:1.7}
+.set-search{margin:12px 12px 12px;background:#e9e9eb;border-radius:12px;display:flex;align-items:center;gap:8px;padding:0 12px;min-height:44px}
+body.dark .set-search{background:#242f3d}
+.set-search input{flex:1;min-width:0;border:0;background:none;outline:0;height:44px;font-size:16px;font-family:inherit;color:inherit}
+.set-search svg{flex:none;color:#8a9ba5}
+.set-search-results{display:none}
+.set-search-results.open{display:block}
+.quick-reactions{display:flex;gap:6px;padding:4px 0}
+.quick-reactions button{width:44px;height:44px;border:0;border-radius:50%;background:#f1f1f2;cursor:pointer;display:flex;align-items:center;justify-content:center}
+body.dark .quick-reactions button{background:#202b36}
+.quick-reactions button.on{background:#deeeff;box-shadow:inset 0 0 0 2px #3390ec}
+.quick-reactions img{width:28px;height:28px;pointer-events:none}
 </style>
 </head>
 <body class="notranslate">
@@ -1095,7 +1115,7 @@ function sToggle(icon,label,key,sub){
   return `<div class="set-row" data-set-toggle="${key}">${icon?sIco(icon):""}<div class="set-main">${label}${sub?`<div class="set-sub">${sub}</div>`:""}</div>${switchHtml(on)}</div>`;
 }
 function sRadio(label,group,value,sub){
-  const cur=group==="lang"?uiPrefs.lang:group==="themeMode"?(uiPrefs.themeMode||(uiPrefs.dark?"dark":"light")):group==="emojiStyle"?(uiPrefs.emojiStyle||"apple"):group==="chatFolder"?chatFolder:"";
+  const cur=group==="lang"?uiPrefs.lang:group==="themeMode"?(uiPrefs.themeMode||(uiPrefs.dark?"dark":"light")):group==="emojiStyle"?(uiPrefs.emojiStyle||"apple"):group==="cachePeriod"?(uiPrefs.cachePeriod||"never"):group==="chatFolder"?chatFolder:"";
   return `<div class="set-row" data-set-radio="${group}:${value}"><div class="set-main">${label}${sub?`<div class="set-sub">${sub}</div>`:""}</div><span class="set-radio${cur===value?" on":""}"></span></div>`;
 }
 function openSettingsPage(page){
@@ -1106,6 +1126,8 @@ function settingsPageHtml(page){
   const allMuted=PINNED_CHANNELS.every(k=>muted[k]);
   if(page==="settings"){
     return `<div class="set-page">
+      <div class="set-search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="setSearchInput" type="search" placeholder="بحث في الإعدادات" autocomplete="off"></div>
+      <div class="set-card set-search-results" id="setSearchResults"></div>
       <div class="set-profile" data-set-action="profile">
         <div class="avatar" style="background:linear-gradient(180deg,#72d5fd,#2a9ef1)">👤</div>
         <div class="set-main"><div class="set-profile-name">حسابي</div>
@@ -1133,7 +1155,7 @@ function settingsPageHtml(page){
         ${sRow("help","مساعدة",{page:"set-help"})}
         ${sRow("plane","ميزات تيليجرام",{page:"set-features"})}
       </div>
-      <div class="set-footer" data-set-action="visitors">نافذة قناة اليمن نت • الإصدار 43<br><span id="visitorCountSub">${visitorCountText()}</span></div>
+      <div class="set-footer" data-set-action="visitors">نافذة قناة اليمن نت • الإصدار 44<br><span id="visitorCountSub">${visitorCountText()}</span></div>
     </div>`;
   }
   if(page==="set-notify"){
@@ -1144,6 +1166,7 @@ function settingsPageHtml(page){
         ${sToggle("sound","الصوت","notifySound","صوت عند وصول منشور جديد")}
         ${sToggle("vibrate","الاهتزاز","vibrate","عند الإشعار والتفاعل والضغط المطوّل")}
         ${sToggle("eye","معاينة الرسالة","notifyPreview","إظهار عدد المنشورات في الإشعار")}
+        ${sToggle("bell","إشعارات داخل التطبيق","inAppNotify","تنبيه داخل الصفحة عند وصول منشور جديد")}
       </div>
       <div class="set-card"><div class="set-section">القنوات</div>${chanRows}
         ${sToggle("bell","كتم كل القنوات","muteAll","القنوات المثبتة على هذا الجهاز")}
@@ -1178,6 +1201,9 @@ function settingsPageHtml(page){
       <div class="set-card"><div class="set-section">استخدام التخزين</div>
         ${sRow("storage","استخدام التخزين",{action:"storage",sub:'<span id="storageSub">اضغط للحساب</span>'})}
         ${sRow("trash","مسح ذاكرة التخزين المؤقت",{action:"clearCache",sub:"لا يحذف موضع القراءة أو التفاعلات"})}
+        ${sRadio("مسح الكاش تلقائيًا: أبدًا","cachePeriod","never")}
+        ${sRadio("مسح الكاش تلقائيًا: أسبوعيًا","cachePeriod","week")}
+        ${sRadio("مسح الكاش تلقائيًا: شهريًا","cachePeriod","month")}
       </div>
       <div class="set-card"><div class="set-section">التنزيل التلقائي للوسائط</div>
         ${sToggle("download","تنزيل الصور تلقائيًا","autoDownload","إيقافه يحمّل الصور عند الضغط عليها")}
@@ -1201,6 +1227,7 @@ function settingsPageHtml(page){
         <div class="set-preview"><div class="bubble"><div class="author">قناة اليمن نت</div><div class="msg-text">هكذا يظهر نص الرسالة داخل القناة ❤️</div></div></div>
         <div class="set-row">${sIco("text")}<div class="set-main">حجم النص<div class="set-sub" id="fontSizeSub">${uiPrefs.fontSize}</div></div><input class="tg-range" id="setFontSize" type="range" min="14" max="20" step="1" value="${uiPrefs.fontSize}" aria-label="حجم نص الرسائل"></div>
         ${sToggle("emoji","الرسوم المتحركة","animations","حركات الواجهة والتفاعلات")}
+        <div class="set-row">${sIco("appearance")}<div class="set-main">زوايا الرسائل<div class="set-sub" id="cornerSub">${uiPrefs.bubbleRadius||18}</div></div><input class="tg-range" id="setCorners" type="range" min="4" max="24" step="1" value="${uiPrefs.bubbleRadius||18}" aria-label="زوايا الرسائل"></div>
       </div>
       <div class="set-card"><div class="set-section">خلفية المحادثة</div>
         <div class="set-row"><div class="set-main">لون خلفية القناة<div class="wall-swatches">${[["green","linear-gradient(135deg,#c5cd91,#91b587)"],["blue","linear-gradient(135deg,#cfe4f7,#9fc7ec)"],["pink","linear-gradient(135deg,#f7d9e3,#eeb3c8)"],["sand","linear-gradient(135deg,#f3e5c3,#e0c48f)"]].map(([k,bg])=>`<button type="button" class="wall-swatch${(uiPrefs.wallpaper||"green")===k?" on":""}" data-wall="${k}" style="background:${bg}" aria-label="خلفية ${k}"></button>`).join("")}</div></div></div>
@@ -1225,6 +1252,7 @@ function settingsPageHtml(page){
       <div class="set-card"><div class="set-section">معاينة</div>
         <div class="set-row"><div class="set-main" style="font-size:24px">${emojiImg("❤️")} ${emojiImg("🔥")} ${emojiImg("😭")} ${emojiImg("🥰")} ${emojiImg("👏")}</div></div>
         ${sToggle("emoji","إيموجي كبير","bigEmoji","تكبير الإيموجي داخل المنشورات والتفاعلات")}
+        <div class="set-row"><div class="set-main">التفاعل السريع<div class="set-sub">بالضغط مرتين على المنشور</div><div class="quick-reactions">${["❤️","🔥","👍","😭","🥰","👏"].map(e=>`<button type="button" data-quick="${e}" class="${(uiPrefs.quickReaction||"❤️")===e?"on":""}" aria-label="تفاعل سريع ${e}">${emojiImg(e)}</button>`).join("")}</div></div></div>
         ${sToggle("emoji","الرسوم المتحركة","animations","قفزة واحدة صغيرة عند التفاعل")}
       </div>
       <div class="set-card"><div class="set-note">التفاعل واحد فقط على كل منشور، والضغط على إيموجي آخر يستبدله. التفاعل محلي على جهازك ولا يصل إلى تيليجرام.</div></div>
@@ -1276,7 +1304,7 @@ function settingsPageHtml(page){
       <div class="set-card">
         ${sRow("plane","ميزات تيليجرام",{page:"set-features"})}
         ${sRow("download","تثبيت التطبيق",{action:"install"})}
-        ${sRow("info","حول",{action:"about",value:"الإصدار 43"})}
+        ${sRow("info","حول",{action:"about",value:"الإصدار 44"})}
         ${sRow("users","عدد الزوار",{action:"visitors",sub:'<span id="visitorCountSub">'+visitorCountText()+"</span>"})}
       </div>
     </div>`;
@@ -1341,7 +1369,7 @@ function bindSettingsPage(rows){
     if(a.startsWith("folder:")){ chatFolder=a.slice(7); try{localStorage.setItem("chatFolder",chatFolder);}catch(e){} show("list"); renderList(); return; }
     if(a==="install"){ const b=$("installBtn"); if(b) b.click(); else toast("من قائمة المتصفح اختر: إضافة إلى الشاشة الرئيسية"); return; }
     if(a==="visitors"){ initVisitorCounter(); toast(visitorCountText()); return; }
-    if(a==="about"){ toast("نافذة لقراءة القنوات العامة في تيليجرام • الإصدار 43"); return; }
+    if(a==="about"){ toast("نافذة لقراءة القنوات العامة في تيليجرام • الإصدار 44"); return; }
     if(a==="storage"){ (async()=>{
       let txt="غير متاح";
       try{ if(navigator.storage&&navigator.storage.estimate){ const e=await navigator.storage.estimate(); txt=((e.usage||0)/1048576).toFixed(2)+" MB مستخدمة"; } }catch(e){}
@@ -1372,6 +1400,25 @@ function bindSettingsPage(rows){
   });
   const sf=$("setFontSize");
   if(sf) sf.oninput=()=>{ uiPrefs.fontSize=+sf.value; saveUiPrefs(); applyUiPrefs(); const x=$("fontSizeSub"); if(x) x.textContent=uiPrefs.fontSize; };
+  const sc=$("setCorners");
+  if(sc) sc.oninput=()=>{ uiPrefs.bubbleRadius=+sc.value; saveUiPrefs(); applyUiPrefs(); const x=$("cornerSub"); if(x) x.textContent=uiPrefs.bubbleRadius; };
+  rows.querySelectorAll("[data-quick]").forEach(b=>b.onclick=()=>{ uiPrefs.quickReaction=b.dataset.quick; saveUiPrefs(); rerenderSettings(); toast("تم اختيار التفاعل السريع"); });
+  const ssi=$("setSearchInput"), ssr=$("setSearchResults");
+  if(ssi&&ssr){
+    const idx=[["الإشعارات والأصوات","set-notify"],["الخصوصية والأمان","set-privacy"],["البيانات والتخزين","set-data"],["المظهر","set-appearance"],["اللغة","set-language"],["الملصقات والإيموجي","set-emoji"],["مجلدات المحادثات","set-folders"],["الأجهزة","set-devices"],["الرسائل المحفوظة","saved"],["مساعدة","set-help"],["ميزات تيليجرام","set-features"],["حجم نص الرسائل","set-appearance"],["زوايا الرسائل","set-appearance"],["الوضع الليلي","set-appearance"],["خلفية المحادثة","set-appearance"],["التفاعل السريع","set-emoji"],["مسح ذاكرة التخزين المؤقت","set-data"],["حذف كل البيانات المحلية","set-privacy"],["عدد الزوار","set-devices"],["تثبيت التطبيق","settings"]];
+    ssi.oninput=()=>{
+      const q=ssi.value.trim();
+      if(!q){ ssr.classList.remove("open"); ssr.innerHTML=""; return; }
+      const hits=idx.filter(([t])=>t.includes(q));
+      ssr.innerHTML=hits.length?hits.map(([t,pg])=>`<div class="set-row" data-set-search-page="${pg}"><div class="set-main">${t}</div><span class="set-val">›</span></div>`).join(""):`<div class="set-note">لا توجد نتائج</div>`;
+      ssr.classList.add("open");
+      ssr.querySelectorAll("[data-set-search-page]").forEach(r=>r.onclick=()=>{
+        const pg=r.dataset.setSearchPage;
+        if(pg==="saved"){ pushNav({screen:"simple",nav:"saved",label:"الرسائل المحفوظة"}); renderSimple("saved"); }
+        else if(pg!=="settings") openSettingsPage(pg);
+      });
+    };
+  }
   rows.querySelectorAll("[data-wall]").forEach(b=>b.onclick=()=>{uiPrefs.wallpaper=b.dataset.wall;saveUiPrefs();applyUiPrefs();rerenderSettings();});
 }
 function playNotifySound(){
@@ -2444,8 +2491,9 @@ function liveGuesses(raw){
   const squashed=String(raw||"").trim().replace(/\s+/g,"").replace(/[^A-Za-z0-9_]/g,"");
   const b=base||squashed;
   if(!/^[A-Za-z][A-Za-z0-9_]{2,}$/.test(b)) return [];
-  const out=[b,b+"news",b+"_news",b+"tv",b+"_tv",b+"official",b+"_official",b+"channel",b+"_channel","the"+b,b+"arabic",b+"_arabic",b+"live",b+"_live",b+"24",b+"_24",b+"media",b+"_media",b+"arab",b+"_arab"];
-  return [...new Set(out.map(x=>x.toLowerCase()))].filter(x=>x.length<=32).slice(0,14);
+  const spaced=String(raw||"").trim().toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_+|_+$/g,"");
+  const out=[b,spaced,b+"news",b+"_news",b+"tv",b+"_tv",b+"official",b+"_official",b+"channel",b+"_channel","the"+b,"al"+b,"al_"+b,b+"arabic",b+"_arabic",b+"live",b+"_live",b+"24",b+"_24",b+"media",b+"_media",b+"arab",b+"_arab",b+"_channel_official"];
+  return [...new Set(out.map(x=>x.toLowerCase()))].filter(x=>/^[a-z][a-z0-9_]{2,31}$/.test(x)).slice(0,16);
 }
 async function fetchWithTimeout(url,ms){
   const ctl=new AbortController();
@@ -3178,7 +3226,7 @@ function bindBubbleGestures(feed){
   feed.addEventListener("dblclick",e=>{
     if(selectMode||excluded(e))return;
     const b=e.target.closest&&e.target.closest("[data-bubble]"); if(!b)return;
-    e.preventDefault(); toggleReaction(+b.dataset.bubble,"❤",b);
+    e.preventDefault(); toggleReaction(+b.dataset.bubble,(typeof uiPrefs!=="undefined"&&uiPrefs.quickReaction)||"❤",b);
   });
   let timer=null,startX=0,startY=0,pressBubble=null;
   const clear=()=>{ if(timer) clearTimeout(timer); timer=null; pressBubble=null; };
@@ -4172,6 +4220,10 @@ async function poll(){
     if(added && prevMax && uiPrefs.notify && !muted[key] && document.hidden && "Notification" in window && Notification.permission==="granted"){
       try{ new Notification(ch.name,{body:uiPrefs.notifyPreview===false?"منشور جديد":added+" منشور جديد",tag:"alymenet-"+key,silent:uiPrefs.notifySound===false}); if(uiPrefs.notifySound!==false&&typeof playNotifySound==="function") playNotifySound(); }catch(e){}
     }
+    if(added && prevMax && uiPrefs.inAppNotify!==false && !muted[key] && !document.hidden && !(screen==="channel"&&current===key)){
+      toast(ch.name+": "+added+" منشور جديد");
+      if(uiPrefs.notifySound!==false&&typeof playNotifySound==="function") playNotifySound();
+    }
     if(!added){
       if(screen==="channel" && current===key){
         for(const id of changed) updateReactionPills(id);
@@ -4223,7 +4275,7 @@ $("installClose").onclick = ()=>{
 /* ===== Telegram Android completeness pass: menus, folders, search,
    appearance, autoplay. Everything is local to this visitor/device;
    no account, identity, or extra outward link is introduced. ===== */
-let uiPrefs={dark:false,themeMode:"light",animations:true,autoplay:true,fontSize:17,wallpaper:"green",lang:"ar",notify:false,notifySound:true,notifyPreview:true,vibrate:true,dataSaver:false,emojiStyle:"apple",bigEmoji:false};
+let uiPrefs={dark:false,themeMode:"light",animations:true,autoplay:true,fontSize:17,wallpaper:"green",lang:"ar",notify:false,notifySound:true,notifyPreview:true,vibrate:true,dataSaver:false,emojiStyle:"apple",bigEmoji:false,inAppNotify:true,bubbleRadius:18,quickReaction:"❤️",cachePeriod:"never"};
 try{ uiPrefs={...uiPrefs,...(JSON.parse(localStorage.getItem("uiPrefs")||"{}")||{})}; }catch(e){}
 uiPrefs.fontSize=Math.min(20,Math.max(14,+uiPrefs.fontSize||17));
 function saveUiPrefs(){ try{localStorage.setItem("uiPrefs",JSON.stringify(uiPrefs));}catch(e){} }
@@ -4237,6 +4289,7 @@ function applyUiPrefs(){
   document.body.classList.remove("wall-blue","wall-pink","wall-sand");
   if(uiPrefs.wallpaper&&uiPrefs.wallpaper!=="green") document.body.classList.add("wall-"+uiPrefs.wallpaper);
   document.documentElement.style.setProperty("--msg-font-size",uiPrefs.fontSize+"px");
+  document.documentElement.style.setProperty("--bubble-radius",(Math.min(24,Math.max(4,+uiPrefs.bubbleRadius||18)))+"px");
   document.body.classList.toggle("data-saver",!!uiPrefs.dataSaver);
   if(navigator.vibrate && !navigator._vibrateOrig) navigator._vibrateOrig=navigator.vibrate.bind(navigator);
   if(navigator._vibrateOrig) navigator.vibrate=(...a)=>uiPrefs.vibrate===false?false:navigator._vibrateOrig(...a);
@@ -4494,6 +4547,13 @@ if(feedVideoObserver){
   });
 })();
 applyUiPrefs();
+(function(){try{
+  const period=uiPrefs.cachePeriod||"never"; if(period==="never"||!window.caches) return;
+  const span=period==="week"?7*864e5:30*864e5;
+  const last=+localStorage.getItem("cacheAutoClearAt")||0;
+  if(!last){ localStorage.setItem("cacheAutoClearAt",String(Date.now())); return; }
+  if(Date.now()-last>=span){ caches.keys().then(keys=>Promise.all(keys.map(k=>caches.delete(k)))).then(()=>localStorage.setItem("cacheAutoClearAt",String(Date.now()))).catch(()=>{}); }
+}catch(e){}})();
 
 updateInstallBanner();
 try{ history.replaceState({depth:0},""); }catch(e){}
