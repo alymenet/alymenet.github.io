@@ -21,7 +21,7 @@ html,body{margin:0;height:100%;font-family:Roboto,-apple-system,"Segoe UI","Noto
 @keyframes slide{from{transform:translateX(-24px);opacity:.4}to{transform:none;opacity:1}}
 /* chat list */
 .list-head{padding:14px 16px 8px;display:flex;align-items:center;justify-content:space-between}
-.list-head h1{margin:0;font-size:24px;color:#3390ec;font-weight:700;direction:ltr}
+.list-head h1{margin:0;font-size:26px;letter-spacing:.2px;color:#3390ec;font-weight:700;direction:ltr}
 .dots{font-size:22px;color:#707579;background:none;border:0;cursor:pointer}
 .search{margin:4px 12px 10px;background:#f1f1f2;border-radius:22px;display:flex;align-items:center;padding:0 14px;gap:8px}
 .search input{flex:1;border:0;background:none;outline:0;height:42px;font-size:16px;font-family:inherit}
@@ -40,7 +40,7 @@ html,body{margin:0;height:100%;font-family:Roboto,-apple-system,"Segoe UI","Noto
 .badge.new{background:#3390ec}
 .bottom-nav{display:flex;border-top:1px solid #e6e6e6;background:#fff;padding:6px 0 calc(6px + env(safe-area-inset-bottom))}
 .nav-item{flex:1;text-align:center;font-size:11px;color:#8a8a8e;background:none;border:0;cursor:pointer;font-family:inherit;padding:2px 0}
-.nav-item .ic{font-size:22px;display:block;line-height:1.2}
+.nav-item .ic{display:flex;justify-content:center;line-height:1.2;margin-bottom:2px}.nav-item .ic svg{display:block}
 .nav-item.on{color:#3390ec}
 .empty{padding:40px 20px;text-align:center;color:#707579;font-size:16px}
 /* install banner */
@@ -55,24 +55,24 @@ html,body{margin:0;height:100%;font-family:Roboto,-apple-system,"Segoe UI","Noto
 #channelScreen{background:linear-gradient(135deg,#C5CD91 0%,#B2C6A1 55%,#91B587 100%)}
 #channelScreen::before{content:"";position:absolute;inset:0;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27140%27%20height%3D%27140%27%20viewBox%3D%270%200%20140%20140%27%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27rgba%2890%2C120%2C70%2C.18%29%27%20stroke-width%3D%271.4%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M18%208l2.2%204.8%205.3.6-3.9%203.6%201%205.2-4.6-2.6-4.6%202.6%201-5.2-3.9-3.6%205.3-.6z%27%2F%3E%3Cpath%20d%3D%27M46%2016h13l-1.6%2011h-9.8z%27%2F%3E%3Cpath%20d%3D%27M59%2019c4-1%206%202%204.6%205-1%202.2-3.6%202.6-5.4%202%27%2F%3E%3Cpath%20d%3D%27M50%2012c0-2%202-2%202-4M55%2012c0-2%202-2%202-4%27%2F%3E%3Crect%20x%3D%2784%27%20y%3D%2714%27%20width%3D%2718%27%20height%3D%2713%27%20rx%3D%273%27%2F%3E%3Ccircle%20cx%3D%2793%27%20cy%3D%2720.5%27%20r%3D%273.6%27%2F%3E%3Cpath%20d%3D%27M89%2014l1.6-3h4.8L97%2014%27%2F%3E%3Cpath%20d%3D%27M124%208c4%203.4%205.4%208.4%204.6%2014l-9.2.4c-.6-5.8%201-10.8%204.6-14z%27%2F%3E%3Ccircle%20cx%3D%27124%27%20cy%3D%2716%27%20r%3D%272.4%27%2F%3E%3Cpath%20d%3D%27M119.6%2021l-3.6%204.4%204.4-.8M128.4%2021.6l3.4%204.2-4.2-1%27%2F%3E%3Cpath%20d%3D%27M122%2025c.4%202.4%201.2%204%202.4%205.4%201-1.6%201.6-3.2%201.8-5.2%27%2F%3E%3Cpath%20d%3D%27M24%2052c-4.6-3.4-7-6.2-7-9.4%200-2.6%202-4.4%204.4-4.4%201.8%200%203.2%201%204%202.4.8-1.4%202.2-2.4%204-2.4%202.4%200%204.4%201.8%204.4%204.4%200%203.2-2.4%206-7%209.4l-1.4%201z%27%2F%3E%3Cpath%20d%3D%27M54%2040l18%204-11%2015z%27%2F%3E%3Cpath%20d%3D%27M54%2040c5.6-2.4%2012.4-1.8%2018%204%27%2F%3E%3Ccircle%20cx%3D%2763%27%20cy%3D%2747%27%20r%3D%271.6%27%2F%3E%3Ccircle%20cx%3D%2760%27%20cy%3D%2752%27%20r%3D%271.3%27%2F%3E%3Cpath%20d%3D%27M92%2052a11%2011%200%200%201%2022%200c-2.4-1.8-5-1.8-7.4%200-2.2-1.8-5-1.8-7.2%200-2.4-1.8-5-1.8-7.4%200z%27%2F%3E%3Cpath%20d%3D%27M103%2041v17a3.4%203.4%200%200%200%206.8%200%27%2F%3E%3Ccircle%20cx%3D%2720%27%20cy%3D%2784%27%20r%3D%279%27%2F%3E%3Cpath%20d%3D%27M20%2079v5l3.6%202.4%27%2F%3E%3Cpath%20d%3D%27M46%2092l20-8-6%2016-4.4-6.4z%27%2F%3E%3Cpath%20d%3D%27M55.6%2093.6L66%2084%27%2F%3E%3Cpath%20d%3D%27M92%2096V82l11-2.6V94%27%2F%3E%3Ccircle%20cx%3D%2788.6%27%20cy%3D%2796%27%20r%3D%273.4%27%2F%3E%3Ccircle%20cx%3D%2799.6%27%20cy%3D%2794%27%20r%3D%273.4%27%2F%3E%3Crect%20x%3D%27118%27%20y%3D%2784%27%20width%3D%2715%27%20height%3D%2713%27%20rx%3D%271.6%27%2F%3E%3Cpath%20d%3D%27M118%2089h15M125.5%2084v13%27%2F%3E%3Cpath%20d%3D%27M125.5%2084c-4%200-6-2-5.4-4.2.6-2.2%204-2%205.4%201.4%201.4-3.4%204.8-3.6%205.4-1.4.6%202.2-1.4%204.2-5.4%204.2z%27%2F%3E%3Cellipse%20cx%3D%2724%27%20cy%3D%27118%27%20rx%3D%277%27%20ry%3D%278.6%27%2F%3E%3Cpath%20d%3D%27M24%20126.6l-1.6%202.4h3.2zM24%20129c-1%202.4%201.4%203.4.4%206%27%2F%3E%3Cpath%20d%3D%27M56%20128c0-8%205-13%2013-14-.6%208.4-5%2013.4-13%2014z%27%2F%3E%3Cpath%20d%3D%27M56%20128c2.6-4.6%206-8.4%2010.4-11%27%2F%3E%3Ccircle%20cx%3D%27104%27%20cy%3D%27122%27%20r%3D%276%27%2F%3E%3Cpath%20d%3D%27M104%20111v3M104%20130v3M93%20122h3M112%20122h3M96.4%20114.4l2%202M109.6%20127.6l2%202M111.6%20114.4l-2%202M98.4%20127.6l-2%202%27%2F%3E%3Cpath%20d%3D%27M40%2066l1%202.6%202.6%201-2.6%201-1%202.6-1-2.6-2.6-1%202.6-1z%27%2F%3E%3Cpath%20d%3D%27M78%2066l.9%202.2%202.2.9-2.2.9-.9%202.2-.9-2.2-2.2-.9%202.2-.9z%27%2F%3E%3Ccircle%20cx%3D%27132%27%20cy%3D%2762%27%20r%3D%271.4%27%2F%3E%3Ccircle%20cx%3D%278%27%20cy%3D%27104%27%20r%3D%271.4%27%2F%3E%3Ccircle%20cx%3D%2776%27%20cy%3D%2730%27%20r%3D%271.4%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");background-size:140px 140px}
 .chan-head{position:relative;z-index:3;display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 10px 6px}
-.circle-btn{width:52px;height:52px;border-radius:50%;background:#fff;border:0;box-shadow:0 1px 4px rgba(0,0,0,.18);font-size:24px;cursor:pointer;flex:none;display:flex;align-items:center;justify-content:center;color:#000}
-.head-pill{flex:1;background:rgba(255,255,255,.97);border-radius:27px;box-shadow:0 1px 3px rgba(0,0,0,.16);display:flex;align-items:center;gap:9px;padding:5px 14px 5px 7px;cursor:pointer;min-width:0;height:54px}
+.circle-btn{width:54px;height:54px;border-radius:50%;background:#fff;border:0;box-shadow:0 1px 4px rgba(0,0,0,.18);font-size:24px;cursor:pointer;flex:none;display:flex;align-items:center;justify-content:center;color:#000}
+.head-pill{flex:1;background:rgba(255,255,255,.98);border-radius:28px;box-shadow:0 1px 3px rgba(0,0,0,.16);display:flex;align-items:center;gap:9px;padding:5px 14px 5px 7px;cursor:pointer;min-width:0;height:56px}
 .head-pill .avatar{width:44px;height:44px;font-size:17px}
 .head-name{font-size:17px;font-weight:600;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .head-subs{font-size:13.5px;color:#707579;line-height:1.25}
-.pinned{position:relative;z-index:3;margin:2px 10px 4px;background:rgba(255,255,255,.97);border-radius:15px;box-shadow:0 1px 3px rgba(0,0,0,.14);padding:6px 12px;display:flex;gap:9px;align-items:center;cursor:pointer}
+.pinned{position:relative;z-index:3;margin:2px 8px 4px;background:rgba(255,255,255,.98);border-radius:18px;box-shadow:0 1px 3px rgba(0,0,0,.14);padding:6px 12px;display:flex;gap:9px;align-items:center;cursor:pointer}
 .pinned-bar{width:3px;align-self:stretch;border-radius:2px;background:linear-gradient(180deg,#a8d4f5 35%,#3390ec 35%)}
 .pinned-txt{flex:1;min-width:0}
 .pinned-title{color:#3390EC;font-size:14.5px;font-weight:600;line-height:1.3}
 .pinned-prev{color:#707579;font-size:14.5px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .feed{position:relative;z-index:2;flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;scroll-behavior:smooth;padding:8px 8px 14px}
-.date-pill{width:max-content;margin:12px auto 8px;background:rgba(84,124,72,.48);color:#fff;border-radius:15px;padding:4px 13px;font-size:14px;font-weight:600;line-height:1.25}
+.date-pill{width:max-content;margin:12px auto 8px;background:rgba(90,140,80,.55);color:#fff;border-radius:15px;padding:4px 13px;font-size:14px;font-weight:600;line-height:1.25}
 .unread-divider{display:flex;align-items:center;gap:10px;margin:14px 2px 8px;color:#fff;font-size:13.5px;font-weight:600}
 .unread-divider::before,.unread-divider::after{content:"";flex:1;height:1px;background:rgba(255,255,255,.55)}
 .unread-divider span{background:rgba(84,124,72,.55);border-radius:13px;padding:3px 12px;line-height:1.3}
 .msg-row{display:flex;align-items:flex-end;gap:6px;margin:6px 0;direction:ltr}
 .bubble{background:#fff;border-radius:18px 18px 18px 5px;box-shadow:0 1px 2px rgba(0,0,0,.13);padding:8px 11px;max-width:min(92%,calc(100% - 52px));width:fit-content;min-width:180px;direction:rtl;position:relative}
-.author{color:#3390EC;font-size:15px;font-weight:600;line-height:1.3;text-align:left;direction:ltr;margin-bottom:1px;cursor:pointer}
+.author{color:#3390EC;font-size:15px;font-weight:600;line-height:1.3;text-align:right;direction:rtl;margin-bottom:1px;cursor:pointer}
 .msg-text{color:#111;font-weight:400;font-size:17px;line-height:1.35;letter-spacing:0;white-space:pre-wrap;word-break:break-word}
 .msg-media{margin:2px -4px 6px;border-radius:12px;overflow:hidden;position:relative;background:#000}
 .msg-media img,.msg-media video{display:block;width:100%;max-height:420px;object-fit:cover}
@@ -94,7 +94,7 @@ html,body{margin:0;height:100%;font-family:Roboto,-apple-system,"Segoe UI","Noto
 .pill.star::after{content:"✦";position:absolute;bottom:-6px;left:3px;font-size:8px;color:#E8B93C;line-height:1}
 .meta{display:flex;justify-content:flex-end;align-items:center;gap:4px;color:#8A9BA5;font-size:13px;line-height:1.2;margin-top:3px;direction:ltr}
 .meta svg{flex:none;display:block}
-.share-btn{width:44px;height:44px;border-radius:50%;border:0;background:#6dbe45;color:#fff;font-size:20px;cursor:pointer;flex:none;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.share-btn{width:46px;height:46px;border-radius:50%;border:0;background:#63b95a;display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px;cursor:pointer;flex:none;box-shadow:0 1px 3px rgba(0,0,0,.2)}
 .chan-bottom{position:relative;z-index:3;display:flex;align-items:center;gap:10px;padding:6px 12px calc(10px + env(safe-area-inset-bottom))}
 .mute-ico{display:inline-flex;vertical-align:-3px;margin-inline-start:5px;color:#8a9ba5}
 .mute-ico svg{display:block}
@@ -145,9 +145,9 @@ html,body{margin:0;height:100%;font-family:Roboto,-apple-system,"Segoe UI","Noto
 
   <section class="screen" id="channelScreen">
     <div class="chan-head">
-      <button class="circle-btn" id="backBtn" aria-label="رجوع">←</button>
+      <button class="circle-btn" id="backBtn" aria-label="رجوع"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></button>
       <div class="head-pill" id="headPill"></div>
-      <button class="circle-btn" id="infoBtn" aria-label="معلومات">⋮</button>
+      <button class="circle-btn" id="infoBtn" aria-label="معلومات"><svg width="24" height="24" viewBox="0 0 24 24" fill="#000"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
     </div>
     <div class="pinned" id="pinnedBar">
       <div class="pinned-bar"></div>
@@ -160,15 +160,15 @@ html,body{margin:0;height:100%;font-family:Roboto,-apple-system,"Segoe UI","Noto
     <div class="feed" id="feed"></div>
     <button id="newPill"></button>
     <div class="chan-bottom">
-      <button class="circle-btn" id="chanSearchBtn" aria-label="بحث">🔍</button>
+      <button class="circle-btn" id="chanSearchBtn" aria-label="بحث"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#707579" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
       <button class="mute-pill" id="muteBtn">كتم الصوت</button>
-      <button class="circle-btn" id="giftBtn" aria-label="هدية">🎁</button>
+      <button class="circle-btn" id="giftBtn" aria-label="هدية"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#707579" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4"/><path d="M5 12v8h14v-8M12 8v12M12 8s-4.5.2-4.5-2.2C7.5 3.6 12 3.8 12 8zm0 0s4.5.2 4.5-2.2C16.5 3.6 12 3.8 12 8z"/></svg></button>
     </div>
   </section>
 
   <section class="screen" id="infoScreen">
     <div class="info-head">
-      <button class="circle-btn" id="infoBackBtn" aria-label="رجوع">←</button>
+      <button class="circle-btn" id="infoBackBtn" aria-label="رجوع"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></button>
       <div style="font-size:19px;font-weight:700">معلومات القناة</div>
     </div>
     <div class="info-body" id="infoBody"></div>
@@ -290,7 +290,8 @@ window.addEventListener("popstate", e=>{
   while(navDepth > d && navStack.length > 1){ navDepth--; stepBack(); }
 });
 function renderNav(active){
-  const items=[["chats","💬","المحادثات"],["contacts","👤","جهات الاتصال"],["settings","⚙️","الإعدادات"],["profile","🙂","الملف الشخصي"]];
+  const ic=(d)=>`<svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+  const items=[["chats",ic('<path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/><circle cx="8.5" cy="12" r=".6" fill="currentColor"/><circle cx="12.5" cy="12" r=".6" fill="currentColor"/><circle cx="16.5" cy="12" r=".6" fill="currentColor"/>'),"المحادثات"],["contacts",ic('<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/>'),"جهات الاتصال"],["settings",ic('<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/>'),"الإعدادات"],["profile",ic('<circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r=".7" fill="currentColor"/><circle cx="15" cy="10" r=".7" fill="currentColor"/><path d="M8 15c1 1.4 2.4 2 4 2s3-.6 4-2"/>'),"الملف الشخصي"]];
   $("bottomNav").innerHTML = items.map(([k,ic,label]) =>
     `<button class="nav-item ${k===active?"on":""}" data-nav="${k}"><span class="ic">${ic}</span>${label}</button>`).join("");
   document.querySelectorAll("[data-nav]").forEach(b=>b.onclick=()=>{
@@ -305,51 +306,110 @@ function cleanUsername(raw){
    Only usernames verified to have a public t.me/s preview with posts
    (checked 2026-12-19); uncertain/unverifiable ones are omitted. */
 const DIRECTORY = [
-  ["قناة اليمن نت","ALYMENET","اليمن نت الرسمية"],
-  ["وسائط قناة اليمن نت","ALYEMENNET","وسائط اليمن نت"],
-  ["العربية","AlArabiya","قناة العربية"],
-  ["الحدث","AlHadath","قناة الحدث"],
-  ["عاجل العربية","AlArabiya_Brk","العربية عاجل"],
-  ["الميادين","almayadeen","قناة الميادين"],
-  ["المنار","almanarnews","قناة المنار"],
-  ["المسيرة مباشر","almasirah_live","المسيرة"],
-  ["وكالة سبأ","sabaagency","سبأ الأنباء اليمنية"],
-  ["المشهد اليمني","almashhadalyemeni","المشهد"],
-  ["عدن الغد","adenalghad_news","صحيفة عدن الغد"],
-  ["عدن تايم","aden_time","عدن"],
-  ["المصدر أونلاين","almasdaronline","المصدر"],
-  ["المساء برس","almasapress","المساء"],
-  ["قناة بلقيس","belqees_tv","بلقيس"],
-  ["قناة سهيل","suhailtv","سهيل"],
-  ["الحديدة نت","hodeidah","الحديدة"],
-  ["بي بي سي عربي","bbcarabic","BBC عربي"],
-  ["فرانس 24","france24_arabic","فرانس24"],
-  ["قناة العربي","alaraby_tv","العربي"],
-  ["يورونيوز عربي","euronews_arabic","يورونيوز"],
-  ["تي آر تي عربي","trtarabi","TRT عربي"],
-  ["وكالة الأناضول","aa_arabic","الأناضول"],
-  ["صحيفة الشرق","alsharqnews","الشرق"],
-  ["الشرق نيوز","alsharq_news","الشرق"],
-  ["صحيفة سبق","sabqorg","سبق"],
-  ["صحيفة المرصد","almarsdnews","المرصد"],
-  ["المركز الفلسطيني للإعلام","palinfo","فلسطين المركز الفلسطيني"],
-  ["وكالة صفا","safaps","صفا فلسطين"],
-  ["وكالة معا","maannews","معا فلسطين"],
-  ["شبكة قدس الإخبارية","qudsn","قدس فلسطين"],
-  ["رووداو عربية","rudawarabic","رووداو"],
-  ["قناة السومرية","alsumariatv","السومرية العراق"],
-  ["قناة الجديد","aljadeed_news","الجديد لبنان"],
-  ["إل بي سي آي","lbci_lebanon","LBCI لبنان"],
-  ["جريدة الأخبار","alakhbar_news","الأخبار لبنان"],
-  ["كويت نيوز","kuwaitnews","الكويت"],
-  ["خرطوم نيوز","khartoumnews","الخرطوم السودان"],
-  ["أخبار الإمارات","uaenews","الإمارات"],
-  ["البصرة","basranews","البصرة العراق"],
-  ["دمشق","damascus","دمشق سوريا"],
-  ["قرآن","quran","القرآن الكريم"],
-  ["الجزيرة الوثائقية","aljazeeradocumentary","الجزيرة وثائقية"],
-  ["البيان","albayannews","صحيفة البيان"],
-  ["النهار","annahar","صحيفة النهار لبنان"]
+  ["قناة اليمن نت","ALYMENET","اليمن نت الرسمية","Yemen Net"],
+  ["وسائط قناة اليمن نت","ALYEMENNET","وسائط اليمن نت","Yemen Net Media"],
+  ["العربية","AlArabiya","قناة العربية","Al Arabiya"],
+  ["الحدث","AlHadath","قناة الحدث","Al Hadath"],
+  ["عاجل العربية","AlArabiya_Brk","العربية عاجل","Al Arabiya Breaking"],
+  ["الميادين","almayadeen","قناة الميادين","Al Mayadeen"],
+  ["المنار","almanarnews","قناة المنار","Al Manar"],
+  ["المسيرة مباشر","almasirah_live","المسيرة","Al Masirah Live"],
+  ["وكالة سبأ","sabaagency","سبأ الأنباء اليمنية","Saba News Agency Yemen"],
+  ["المشهد اليمني","almashhadalyemeni","المشهد","Al Mashhad Al Yemeni"],
+  ["عدن الغد","adenalghad_news","صحيفة عدن الغد","Aden Al Ghad"],
+  ["عدن تايم","aden_time","عدن","Aden Time"],
+  ["المصدر أونلاين","almasdaronline","المصدر","Al Masdar Online"],
+  ["المساء برس","almasapress","المساء","Al Masa Press"],
+  ["قناة بلقيس","belqees_tv","بلقيس","Belqees TV Yemen"],
+  ["قناة سهيل","suhailtv","سهيل","Suhail TV Yemen"],
+  ["الحديدة نت","hodeidah","الحديدة","Hodeidah Net Yemen"],
+  ["بي بي سي عربي","bbcarabic","BBC عربي","BBC Arabic"],
+  ["فرانس 24","france24_arabic","فرانس24","France 24 Arabic"],
+  ["قناة العربي","alaraby_tv","العربي","Al Araby TV"],
+  ["يورونيوز عربي","euronews_arabic","يورونيوز","Euronews Arabic"],
+  ["تي آر تي عربي","trtarabi","TRT عربي","TRT Arabic"],
+  ["وكالة الأناضول","aa_arabic","الأناضول","Anadolu Agency Arabic"],
+  ["صحيفة الشرق","alsharqnews","الشرق","Al Sharq Newspaper"],
+  ["الشرق نيوز","alsharq_news","الشرق","Al Sharq News"],
+  ["صحيفة سبق","sabqorg","سبق","Sabq Saudi"],
+  ["صحيفة المرصد","almarsdnews","المرصد","Al Marsd Saudi"],
+  ["المركز الفلسطيني للإعلام","palinfo","فلسطين المركز الفلسطيني","Palestinian Information Center"],
+  ["وكالة صفا","safaps","صفا فلسطين","Safa News Agency Palestine"],
+  ["وكالة معا","maannews","معا فلسطين","Maan News Palestine"],
+  ["شبكة قدس الإخبارية","qudsn","قدس فلسطين","Quds News Network Palestine"],
+  ["رووداو عربية","rudawarabic","رووداو","Rudaw Arabic Kurdistan"],
+  ["قناة السومرية","alsumariatv","السومرية العراق","Al Sumaria Iraq"],
+  ["قناة الجديد","aljadeed_news","الجديد لبنان","Al Jadeed Lebanon"],
+  ["إل بي سي آي","lbci_lebanon","LBCI لبنان","LBCI Lebanon"],
+  ["جريدة الأخبار","alakhbar_news","الأخبار لبنان","Al Akhbar Lebanon"],
+  ["كويت نيوز","kuwaitnews","الكويت","Kuwait News"],
+  ["خرطوم نيوز","khartoumnews","الخرطوم السودان","Khartoum News Sudan"],
+  ["أخبار الإمارات","uaenews","الإمارات","UAE News Emirates"],
+  ["البصرة","basranews","البصرة العراق","Basra News Iraq"],
+  ["دمشق","damascus","دمشق سوريا","Damascus Syria"],
+  ["قرآن","quran","القرآن الكريم","Quran"],
+  ["الجزيرة الوثائقية","aljazeeradocumentary","الجزيرة وثائقية","Al Jazeera Documentary"],
+  ["البيان","albayannews","صحيفة البيان","Al Bayan UAE"],
+  ["النهار","annahar","صحيفة النهار لبنان","An Nahar Lebanon"],
+  ["قناة المملكة","almamlakatv","المملكة السعودية","Al Mamlaka Saudi"],
+  ["صحيفة الخليج","alkhaleej","الخليج الإمارات","Al Khaleej UAE"],
+  ["الإمارات اليوم","emaratalyoum","الإمارات","Emarat Al Youm UAE"],
+  ["جريدة القبس","alqabas","القبس الكويت","Al Qabas Kuwait"],
+  ["جريدة الراي","alrai","الراي الكويت","Al Rai Kuwait"],
+  ["جريدة الجريدة","aljarida","الجريدة الكويت","Al Jarida Kuwait"],
+  ["أخبار الخليج","akhbaralkhaleej","الخليج البحرين","Akhbar Al Khaleej Bahrain"],
+  ["هسبريس","hespress","المغرب","Hespress Morocco"],
+  ["القاهرة الإخبارية","alqaheranews","القاهرة مصر","Al Qahera News Egypt"],
+  ["نادي النصر","alnassr","النصر السعودي","Al Nassr Saudi"],
+  ["ليفربول","liverpool","نادي ليفربول","Liverpool FC"],
+  ["البوابة العربية للأخبار التقنية","aitnews","تقنية أخبار التقنية","Arabic Tech News aitnews"],
+  ["أخبار السعودية","saudinews","السعودية","Saudi News"],
+  ["وكالة الأنباء السعودية","spa_news","واس السعودية","Saudi Press Agency SPA"],
+  ["ذمار اليوم","dhamar","ذمار اليمن","Dhamar Yemen"],
+  ["حجة","hajjah","حجة اليمن","Hajjah Yemen"],
+  ["أربيل","erbil","أربيل العراق كردستان","Erbil Iraq Kurdistan"],
+  ["كركوك","kirkuk","كركوك العراق","Kirkuk Iraq"],
+  ["بغداد","baghdad","بغداد العراق","Baghdad Iraq"],
+  ["عمان","amman","عمان الأردن","Amman Jordan"],
+  ["لبنان","lebanon","لبنان","Lebanon"],
+  ["الجزائر","algeria","الجزائر","Algeria"],
+  ["المنامة","manama","المنامة البحرين","Manama Bahrain"],
+  ["الشارقة","sharjah","الشارقة الإمارات","Sharjah UAE"],
+  ["رام الله","ramallah","رام الله فلسطين","Ramallah Palestine"],
+  ["المدينة المنورة","madinah","المدينة السعودية","Madinah Saudi"],
+  ["مصر","egypt","مصر","Egypt"],
+  ["دبي","dubai","دبي الإمارات","Dubai UAE"],
+  ["قطر","qatar","قطر","Qatar"],
+  ["السعودية","saudiarabia","المملكة العربية السعودية","Saudi Arabia"],
+  ["حديث","hadith","الحديث النبوي","Hadith"],
+  ["إسلام","islam","الإسلام","Islam"],
+  ["وكالة أسوشيتد برس","apnews","أسوشيتد برس أمريكا","Associated Press AP"],
+  ["بلومبرغ","bloomberg","بلومبرغ اقتصاد","Bloomberg"],
+  ["الغارديان","guardian","غارديان بريطانيا","The Guardian"],
+  ["نيويورك تايمز","nytimes","نيويورك تايمز أمريكا","New York Times NYT"],
+  ["واشنطن بوست","washingtonpost","واشنطن بوست أمريكا","Washington Post"],
+  ["سكاي نيوز","skynews","سكاي نيوز بريطانيا","Sky News"],
+  ["فرانس 24 الإنجليزية","france24","فرانس24","France 24 English"],
+  ["سي إن إن","cnnnews","سي ان ان أمريكا","CNN News"],
+  ["سبيس إكس","spacex","سبيس اكس فضاء","SpaceX"],
+  ["غوغل","google","جوجل تقنية","Google"],
+  ["مايكروسوفت","microsoft","مايكروسوفت تقنية","Microsoft"],
+  ["تيليجرام","telegram","تيليغرام أخبار","Telegram News"],
+  ["بافيل دوروف","durov","دوروف مؤسس تيليجرام","Pavel Durov"],
+  ["بيتكوين","bitcoin","بيتكوين عملات رقمية","Bitcoin Crypto"],
+  ["عملات رقمية","crypto","كريبتو بيتكوين","Crypto"],
+  ["تشات جي بي تي","chatgpt_official","ذكاء اصطناعي شات","ChatGPT AI"],
+  ["أخبار العالم","worldnews","العالم عاجل","World News Breaking"],
+  ["إي إس بي إن","footballnews","كرة قدم رياضة","ESPN FC Football"],
+  ["ناشيونال جيوغرافيك","natgeo_official","ناشيونال جيوغرافيك طبيعة","National Geographic NatGeo"],
+  ["اقتباسات","quotesdaily","اقتباسات حكم","Quotes Daily"],
+  ["تقنية","technology","تقنية شركات ناشئة","Technology Startups"],
+  ["سفر","travel","سفر سياحة","Travel"],
+  ["صحة","health","صحة طب","Health Doctor"],
+  ["كتب","books","كتب قراءة","Books"],
+  ["خلفيات","wallpapers","خلفيات صور","Wallpapers"],
+  ["علوم","science","علوم","Science"],
+  ["طبيعة","nature","طبيعة","Nature"]
 ];
 function normArabic(t){
   return String(t||"").toLowerCase()
@@ -357,15 +417,58 @@ function normArabic(t){
     .replace(/[إأآا]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/ؤ/g,"و").replace(/ئ/g,"ي")
     .replace(/\s+/g," ").trim();
 }
+function normLatin(t){
+  return String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+    .replace(/[^a-z0-9]+/g," ").trim();
+}
+function lev(a,b){
+  if(Math.abs(a.length-b.length)>2) return 99;
+  const dp=Array.from({length:b.length+1},(_,i)=>i);
+  for(let i=1;i<=a.length;i++){ let prev=dp[0]; dp[0]=i;
+    for(let j=1;j<=b.length;j++){ const t=dp[j];
+      dp[j]=Math.min(dp[j]+1,dp[j-1]+1,prev+(a[i-1]===b[j-1]?0:1)); prev=t; } }
+  return dp[b.length];
+}
+function fuzzyScore(q,hay){
+  // 0 = no match; higher = better. Substring > prefix > token > typo (edit distance) > subsequence.
+  if(!q||!hay) return 0;
+  if(hay===q) return 100;
+  if(hay.startsWith(q)) return 90;
+  if(hay.includes(q)) return 80;
+  const qt=q.split(" ").filter(Boolean), ht=hay.split(" ").filter(Boolean);
+  let score=0;
+  for(const w of qt){
+    let best=0;
+    for(const h of ht){
+      if(h===w) best=Math.max(best,30);
+      else if(h.startsWith(w)||(h.length>=3&&w.startsWith(h))) best=Math.max(best,24);
+      else if(h.includes(w)) best=Math.max(best,20);
+      else if(w.length>=4 && w[0]===h[0] && lev(w,h)<=(w.length>=7?2:1)) best=Math.max(best,16);
+      else if(w.length>=4 && h.length<=w.length+2){ let i=0; for(const c of h){ if(c===w[i]) i++; } if(i===w.length) best=Math.max(best,10); }
+    }
+    if(!best) return 0;
+    score+=best;
+  }
+  return score;
+}
 function directoryMatches(rawQ){
-  const q = normArabic(rawQ);
-  if(!q) return [];
-  const tokens = q.split(" ").filter(w=>w && w!=="قناه" && w!=="قناة");
-  return DIRECTORY.filter(([name,username,alias])=>{
-    if(order.some(k=>k.toLowerCase()===username.toLowerCase())) return false;
-    const hay = normArabic(name+" "+(alias||"")+" "+username);
-    return hay.includes(q) || (tokens.length && tokens.every(w=>hay.includes(w)));
-  });
+  const raw=String(rawQ||"").trim();
+  if(!raw) return [];
+  const qAr=normArabic(raw).split(" ").filter(w=>w&&w!=="قناه").join(" ");
+  const qEn=normLatin(cleanUsername(raw).replace(/_/g," "))||normLatin(raw);
+  const scored=[];
+  for(const entry of DIRECTORY){
+    const [name,username,alias,enName]=entry;
+    if(order.some(k=>k.toLowerCase()===username.toLowerCase())) continue;
+    const hayAr=normArabic(name+" "+(alias||"")).split(" ").filter(w=>w&&w!=="قناه").join(" ");
+    const hayEn=normLatin((enName||"")+" "+username.replace(/_/g," "));
+    let score=Math.max(qAr?fuzzyScore(qAr,hayAr):0, qEn?fuzzyScore(qEn,hayEn):0);
+    if(score && qEn && normLatin(enName||'').split(' ').includes(qEn)) score+=5;
+    if(score && qAr && normArabic(name).split(' ').includes(qAr)) score+=5;
+    if(score>0) scored.push([score,entry]);
+  }
+  scored.sort((a,b)=>b[0]-a[0]);
+  return scored.slice(0,30).map(x=>x[1]);
 }
 async function openSearchUsername(raw){
   const username = cleanUsername(raw);
@@ -384,7 +487,7 @@ function renderList(){
   const rawQ = $("searchInput").value.trim();
   const q = rawQ.toLowerCase();
   const uname = cleanUsername(rawQ);
-  const list = order.map(k=>channels[k]).filter(ch=>!q || ch.name.toLowerCase().includes(q) || ch.username.toLowerCase().includes(uname.toLowerCase()));
+  const list = order.map(k=>channels[k]).filter(ch=>!q || fuzzyScore(normArabic(rawQ),normArabic(ch.name))>0 || fuzzyScore(normLatin(rawQ),normLatin(ch.name+" "+ch.username.replace(/_/g," ")))>0);
   const showOpenRow = /^[A-Za-z0-9_]{3,}$/.test(uname) && !order.some(k=>k.toLowerCase()===uname.toLowerCase());
   const dirMatches = directoryMatches(rawQ);
   if(!list.length && !showOpenRow && !dirMatches.length){ $("rows").innerHTML = `<div class="empty">لا توجد نتائج<br><small>اكتب اسم قناة بالعربي أو اسم مستخدم قناة عامة</small></div>`; return; }
@@ -398,11 +501,11 @@ function renderList(){
         ${unreadCount(ch)?`<div class="badge${muted[ch.username]?"":" new"}">${unreadCount(ch)}</div>`:""}</div>
       </div></div>`;
   }).join("");
-  h += dirMatches.map(([name,username])=>`<div class="row" data-search-open="${esc(username)}">
+  h += dirMatches.map(([name,username,alias,enName])=>`<div class="row" data-search-open="${esc(username)}">
       <div class="avatar" style="background:linear-gradient(180deg,#72d5fd,#2a9ef1)">${esc(name.replace(/^قناة\s+/,"").slice(0,2))}</div>
       <div class="row-main">
         <div class="row-top"><div class="row-name">${esc(name)}</div></div>
-        <div class="row-bot"><div class="row-prev">@${esc(username)} • قناة عامة في تيليجرام</div></div>
+        <div class="row-bot"><div class="row-prev">@${esc(username)}${enName?" • "+esc(enName):""}</div></div>
       </div></div>`).join("");
   if(showOpenRow && !dirMatches.some(([,u])=>u.toLowerCase()===uname.toLowerCase())){
     h += `<div class="row" data-search-open="${esc(uname)}">
@@ -496,11 +599,11 @@ function renderFeed(keepScroll, restorePos){
       ${p.text?`<div class="msg-text">${esc(p.text)}</div>`:""}
       <div class="reactions" dir="ltr">${reactionPills(ch,p)}</div>
       <div class="meta"><svg width="17" height="13" viewBox="0 0 24 18" fill="none" stroke="#8A9BA5" stroke-width="1.7"><path d="M1.5 9S5 2.8 12 2.8 22.5 9 22.5 9 19 15.2 12 15.2 1.5 9 1.5 9z"/><circle cx="12" cy="9" r="3"/></svg><span>${esc(p.views)}</span><span>${esc(fmtTime(p.time))}</span></div>
-    </div><button class="share-btn" data-share="${p.id}" aria-label="مشاركة">↗</button></div>`;
+    </div><button class="share-btn" data-share="${p.id}" aria-label="مشاركة"><svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M3 11.5L21 3l-6.5 18-3.2-7.3L3 11.5zm8.9.6l1.9 4.3 3.7-10.2-5.6 5.9z"/></svg></button></div>`;
   }
   feed.innerHTML = h || `<div class="empty">لا توجد منشورات</div>`;
-  feed.querySelectorAll("[data-react]").forEach(b=>b.onclick=e=>{e.preventDefault();e.stopPropagation();const pid=+b.dataset.react,em=b.dataset.emoji;b.classList.toggle("sel");b.setAttribute("aria-pressed",b.classList.contains("sel")?"true":"false");toggleReaction(pid,em);const nb=[...feed.querySelectorAll("[data-react]")].find(x=>+x.dataset.react===pid&&x.dataset.emoji===em)||feed.querySelector(`[data-bubble="${pid}"]`);showBar(pid,nb||b);});
-  feed.querySelectorAll("[data-star]").forEach(b=>b.onclick=e=>{e.stopPropagation();showBar(+b.dataset.star,b);});
+  feed.querySelectorAll("[data-react]").forEach(b=>b.onclick=e=>{e.preventDefault();e.stopPropagation();const pid=+b.dataset.react,em=b.dataset.emoji;if(barPostId===pid){hideBar();return;}b.classList.toggle("sel");b.setAttribute("aria-pressed",b.classList.contains("sel")?"true":"false");toggleReaction(pid,em);const nb=[...feed.querySelectorAll("[data-react]")].find(x=>+x.dataset.react===pid&&x.dataset.emoji===em)||feed.querySelector(`[data-bubble="${pid}"]`);showBar(pid,nb||b);});
+  feed.querySelectorAll("[data-star]").forEach(b=>b.onclick=e=>{e.stopPropagation();toggleBar(+b.dataset.star,b);});
   feed.querySelectorAll("[data-share]").forEach(b=>b.onclick=async()=>{
     const p=ch.posts.find(x=>x.id===+b.dataset.share);
     const title=ch.name.replace(/^📹\s*/,"");
@@ -526,13 +629,13 @@ function renderFeed(keepScroll, restorePos){
     b.addEventListener("click",e=>{
       if(longPressed){ longPressed=false; return; }
       if(e.target.closest("button,video,.author")) return;
-      showBar(+b.dataset.bubble,b);
+      toggleBar(+b.dataset.bubble,b);
     });
     b.addEventListener("contextmenu",e=>e.preventDefault());
     b.addEventListener("touchstart",e=>{
       if(e.target.closest("button,video,.author")) return;
       longPressed=false;
-      timer=setTimeout(()=>{ longPressed=true; showBar(+b.dataset.bubble,b); },450);
+      timer=setTimeout(()=>{ longPressed=true; toggleBar(+b.dataset.bubble,b); },450);
     },{passive:true});
     b.addEventListener("touchend",()=>clearTimeout(timer));
     b.addEventListener("touchcancel",()=>clearTimeout(timer));
@@ -584,9 +687,11 @@ function toggleReaction(postId,emoji){
   try{ localStorage.setItem("myReactions",JSON.stringify(myReactions)); }catch(e){}
   renderFeed(true);
 }
+let barOpenedAt=0, barScrollTop=0;
+function toggleBar(postId,anchor){ if(barPostId===postId){ hideBar(); return; } showBar(postId,anchor); }
 function showBar(postId,anchor){
   if(barPostId === null && !barEntry){ barEntry = true; pushNav({bar:true}); }
-  barPostId = postId;
+  barPostId = postId; barOpenedAt = Date.now(); barScrollTop = $("feed").scrollTop;
   const bar=$("reactionBar"), grid=$("reactionGrid");
   grid.style.display="none";
   bar.innerHTML = REACTION_SET.slice(0,8).map(e=>`<button type="button" data-bar="${e}">${emojiImg(e)}</button>`).join("") + `<button type="button" data-expand="1">⌄</button>`;
@@ -595,15 +700,16 @@ function showBar(postId,anchor){
   const bw = bar.offsetWidth || 330;
   bar.style.left = Math.max(8, Math.min(r.left-app.left, Math.max(8, app.width-bw-8)))+"px";
   bar.style.top = Math.max(70, r.top-app.top-56)+"px";
-  bar.querySelectorAll("[data-bar]").forEach(b=>b.onclick=e=>{ e.preventDefault(); e.stopPropagation(); toggleReaction(postId,b.dataset.bar); hideBar(); });
+  bar.querySelectorAll("[data-bar]").forEach(b=>b.onclick=e=>{ e.preventDefault(); e.stopPropagation(); hideBar(); toggleReaction(postId,b.dataset.bar); });
   bar.querySelector("[data-expand]").onclick=e=>{
     e.preventDefault(); e.stopPropagation();
+    if(grid.style.display==="grid"){ grid.style.display="none"; return; }
     grid.innerHTML = REACTION_SET.map(e2=>`<button type="button" data-grid="${e2}">${emojiImg(e2)}</button>`).join("");
     grid.style.display="grid";
     const gw = grid.offsetWidth || 300;
     grid.style.left = Math.max(8, Math.min(parseFloat(bar.style.left)||8, Math.max(8, app.width-gw-8)))+"px";
     grid.style.top = (parseFloat(bar.style.top)+54)+"px";
-    grid.querySelectorAll("[data-grid]").forEach(b=>b.onclick=ev=>{ ev.preventDefault(); ev.stopPropagation(); toggleReaction(postId,b.dataset.grid); hideBar(); });
+    grid.querySelectorAll("[data-grid]").forEach(b=>b.onclick=ev=>{ ev.preventDefault(); ev.stopPropagation(); hideBar(); toggleReaction(postId,b.dataset.grid); });
   };
 }
 function hideBarUI(){ $("reactionBar").style.display="none"; $("reactionGrid").style.display="none"; barPostId=null; }
@@ -618,9 +724,12 @@ function hideBar(){
     try{ history.back(); }catch(e){ suppressPop--; }
   }
 }
-document.addEventListener("click",e=>{
+function closeBarOnOutside(e){
   if(barPostId!==null && !e.target.closest("#reactionBar,#reactionGrid,[data-bubble],[data-star],[data-react]")) hideBar();
-});
+}
+document.addEventListener("pointerdown",closeBarOnOutside);
+document.addEventListener("click",closeBarOnOutside);
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") hideBar(); });
 function openInfo(){
   const ch=channels[current]; if(!ch || screen==="info") return;
   updateReadPos();
@@ -668,6 +777,11 @@ $("chanSearchBtn").onclick=()=>{
 };
 $("feed").addEventListener("scroll",()=>{
   const f=$("feed");
+  if(barPostId!==null){
+    const dy=Math.abs(f.scrollTop-barScrollTop);
+    if(Date.now()-barOpenedAt<500 && dy<80) barScrollTop=f.scrollTop;
+    else if(dy>2) hideBar();
+  }
   if(f.scrollHeight-f.scrollTop-f.clientHeight<120) $("newPill").style.display="none";
   scheduleSaveReadPos();
 },{passive:true});
@@ -680,7 +794,8 @@ $("searchInput").addEventListener("keydown",e=>{
   e.preventDefault();
   const v=$("searchInput").value;
   const dm=directoryMatches(v);
-  if(dm.length && !/^[A-Za-z0-9_@.\/\s]+$/.test(v.trim())) openSearchUsername(dm[0][1]);
+  const exactUser=dm.some(([,u])=>u.toLowerCase()===cleanUsername(v).toLowerCase());
+  if(dm.length && !exactUser) openSearchUsername(dm[0][1]);
   else openSearchUsername(v);
 });
 
