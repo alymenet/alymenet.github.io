@@ -245,6 +245,22 @@ const PROXIES = [
 const REACTION_SET = ["❤️","🔥","👏","😭","😍","🤔","👍","🫡","😡","💯","😁","👎","🤩","💔","🍓","🎉","🙏","😢","🥰","🤯","👌"];
 const channels = {};
 const order = [];
+/* Only the two Yemen Net channels are pinned in the chat list.
+   Channels opened from search are view-only/temporary: they live in
+   `channels` while being viewed, never enter `order`, and are
+   discarded on back. */
+const PINNED_CHANNELS = ["ALYMENET","ALYEMENNET"];
+function isPinned(username){ return PINNED_CHANNELS.includes(String(username||"").toUpperCase()); }
+let tempChannel = null;
+function discardTempChannel(username){
+  if(!username || isPinned(username)) return;
+  delete channels[username];
+  delete unread[username];
+  delete unreadDivider[username];
+  if(muted[username]){ delete muted[username]; saveMuted(); }
+  if(tempChannel===username) tempChannel = null;
+  if(current===username) current = null;
+}
 let current = null, screen = "list", muted = {}, unread = {}, myReactions = {}, barPostId = null, infoTab = "media", filterText = "";
 try { myReactions = JSON.parse(localStorage.getItem("myReactions") || "{}"); } catch(e) {}
 /* Per-channel mute state, saved on this visitor's device only.
@@ -269,7 +285,11 @@ function unreadCount(ch){
   return ch.posts.filter(p=>p.id > pos.lastSeenId).length;
 }
 function refreshUnread(key){ const ch=channels[key]; if(ch) unread[key]=unreadCount(ch); }
-for (const k of Object.keys(EMBEDDED)) { channels[k] = EMBEDDED[k]; order.push(k); refreshUnread(k); }
+for (const k of PINNED_CHANNELS) { if(EMBEDDED[k]){ channels[k] = EMBEDDED[k]; order.push(k); refreshUnread(k); } }
+for (const k of Object.keys(muted)) if(!isPinned(k)) delete muted[k];
+for (const k of Object.keys(readPos)) if(!isPinned(k)) delete readPos[k];
+saveMuted();
+try{ localStorage.setItem("channelReadPos", JSON.stringify(readPos)); }catch(e){}
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -348,6 +368,10 @@ function stepBack(){
   if(top.bar){ barEntry = false; hideBarUI(); return; }
   if(top.photo){ photoEntry = false; hidePhotoUI(); return; }
   if(top.gift){ giftEntry = false; hideGiftUI(); return; }
+  if(top.screen==="channel"){
+    if(top.fromSearch){ $("searchInput").value = top.searchQuery || ""; searchActive = true; }
+    discardTempChannel(top.channel);
+  }
   applyNav(navStack[navStack.length-1] || {screen:"list"});
 }
 function goBack(){
@@ -598,12 +622,13 @@ async function openSearchUsername(raw){
   const username = cleanUsername(raw);
   if(!username) return;
   const found = order.find(k=>k.toLowerCase()===username.toLowerCase());
-  if(found){ $("searchInput").value=""; openChannel(found); return; }
+  if(found){ openChannel(found); return; }
   toast("جارٍ البحث…");
   const ch = await fetchChannel(username);
   if(ch && ch.posts.length){
-    channels[ch.username]=ch; if(!order.includes(ch.username)) order.push(ch.username);
-    refreshUnread(ch.username); $("searchInput").value=""; openChannel(ch.username);
+    /* View-only: do not add to `order`/chat list (only Yemen Net stays
+       there) and keep the search query so back returns to the results. */
+    channels[ch.username]=ch; tempChannel=ch.username; openChannel(ch.username);
   } else toast("لا توجد نتائج");
 }
 function renderList(){
@@ -611,7 +636,7 @@ function renderList(){
   const rawQ = $("searchInput").value.trim();
   const q = rawQ.toLowerCase();
   const uname = cleanUsername(rawQ);
-  const list = order.map(k=>channels[k]).filter(ch=>!q || fuzzyScore(normArabic(rawQ),normArabic(ch.name))>0 || fuzzyScore(normLatin(rawQ),normLatin(ch.name+" "+ch.username.replace(/_/g," ")))>0);
+  const list = order.filter(isPinned).map(k=>channels[k]).filter(Boolean).filter(ch=>!q || fuzzyScore(normArabic(rawQ),normArabic(ch.name))>0 || fuzzyScore(normLatin(rawQ),normLatin(ch.name+" "+ch.username.replace(/_/g," ")))>0);
   const showOpenRow = /^[A-Za-z0-9_]{3,}$/.test(uname) && !order.some(k=>k.toLowerCase()===uname.toLowerCase());
   const searching = searchActive || !!rawQ;
   document.body.classList.toggle("searching", searching);
@@ -695,7 +720,7 @@ function captureAnchor(feed){
   return null;
 }
 function updateReadPos(){
-  if(screen!=="channel" || !current || filterText) return;
+  if(screen!=="channel" || !current || filterText || !isPinned(current)) return;
   const ch = channels[current]; if(!ch || !ch.posts.length) return;
   const feed = $("feed");
   const viewTop = feed.scrollTop, viewBottom = viewTop + feed.clientHeight;
@@ -813,7 +838,9 @@ function openChannel(username){
     ? channels[username].posts.find(p=>p.id > pos.lastSeenId)
     : channels[username].posts[0];
   unreadDivider[username] = firstUnread ? firstUnread.id : null;
-  pushNav({screen:"channel", channel:username});
+  pushNav({screen:"channel", channel:username,
+    fromSearch: searchActive || !!$("searchInput").value.trim(),
+    searchQuery: $("searchInput").value});
   show("channel"); renderFeed(false, !!pos);
   if(!pos){
     const f=$("feed"); f.style.scrollBehavior="auto"; f.scrollTop=0; f.style.scrollBehavior="";
@@ -970,7 +997,7 @@ $("infoBtn").onclick=openInfo;
 $("headPill").onclick=openInfo;
 $("infoBackBtn").onclick=goBack;
 $("pinnedBar").onclick=()=>{ const f=$("feed"); f.scrollTop=0; };
-$("muteBtn").onclick=()=>{ if(!current) return; if(muted[current]) delete muted[current]; else muted[current]=true; saveMuted(); renderFeed(true); renderList(); toast(muted[current]?"تم كتم الصوت":"تم إلغاء كتم الصوت"); };
+$("muteBtn").onclick=()=>{ if(!current) return; if(muted[current]) delete muted[current]; else muted[current]=true; if(isPinned(current)) saveMuted(); renderFeed(true); renderList(); toast(muted[current]?"تم كتم الصوت":"تم إلغاء كتم الصوت"); };
 /* Gift picker: Telegram-like sheet; gifts cannot actually be sent
    through this link, so tapping one only shows the notice. */
 const GIFTS=[["🧸",15],["🎁",25],["🌹",25],["🎂",50],["💐",50],["🚀",50],["🍾",50],["🏆",100],["💎",100],["💍",100],["👑",250],["🎄",50]];
@@ -1020,7 +1047,7 @@ $("newPill").onclick=()=>{ const f=$("feed"); f.scrollTo({top:f.scrollHeight,beh
 let searchActive = false;
 $("searchInput").addEventListener("input",renderList);
 $("searchInput").addEventListener("focus",()=>{ searchActive = true; renderList(); fitViewport(); });
-$("searchInput").addEventListener("blur",()=>{ if(!$("searchInput").value.trim()){ searchActive = false; renderList(); } });
+$("searchInput").addEventListener("blur",()=>{ setTimeout(()=>{ if(screen==="list" && !$("searchInput").value.trim() && document.activeElement!==$("searchInput")){ searchActive = false; renderList(); } },250); });
 $("searchInput").addEventListener("compositionend",renderList);
 $("searchClear").onclick=()=>{ $("searchInput").value=""; searchActive=false; renderList(); $("searchInput").blur(); };
 /* Keep the app inside the visible area so the on-screen keyboard
@@ -1105,7 +1132,9 @@ let polling = false;
 async function poll(){
   if(polling) return; polling = true;
   try{
-  for(const key of order.slice()){
+  const pollKeys = order.filter(isPinned);
+  if(current && channels[current] && !pollKeys.includes(current)) pollKeys.push(current);
+  for(const key of pollKeys){
     const fresh=await fetchChannel(key);
     if(!fresh) continue;
     const ch=channels[key];
