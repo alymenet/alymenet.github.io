@@ -541,24 +541,23 @@ function reactionPills(ch,p){
 }
 let savePosTimer = null;
 function rowTopInFeed(feed,row){
-  return row.getBoundingClientRect().top - feed.getBoundingClientRect().top + feed.scrollTop;
+  return row.offsetTop;
 }
 function captureAnchor(feed){
-  const fr = feed.getBoundingClientRect();
+  const top = feed.scrollTop;
   for(const row of feed.querySelectorAll("[data-post-row]")){
-    const r = row.getBoundingClientRect();
-    if(r.bottom > fr.top + 4) return {anchorId:+row.dataset.postRow, anchorOffset:r.top - fr.top};
+    if(row.offsetTop + row.offsetHeight > top + 4) return {anchorId:+row.dataset.postRow, anchorOffset:row.offsetTop - top};
   }
   return null;
 }
 function updateReadPos(){
   if(screen!=="channel" || !current || filterText) return;
   const ch = channels[current]; if(!ch || !ch.posts.length) return;
-  const feed = $("feed"), fr = feed.getBoundingClientRect();
+  const feed = $("feed");
+  const viewTop = feed.scrollTop, viewBottom = viewTop + feed.clientHeight;
   let furthest = 0;
   for(const row of feed.querySelectorAll("[data-post-row]")){
-    const r = row.getBoundingClientRect();
-    if(r.top < fr.bottom - 24 && r.bottom > fr.top) furthest = Math.max(furthest, +row.dataset.postRow);
+    if(row.offsetTop < viewBottom - 24 && row.offsetTop + row.offsetHeight > viewTop) furthest = Math.max(furthest, +row.dataset.postRow);
   }
   const prev = readPos[current] || {};
   const anchor = captureAnchor(feed) || {};
@@ -602,7 +601,7 @@ function renderFeed(keepScroll, restorePos){
     </div><button class="share-btn" data-share="${p.id}" aria-label="مشاركة"><svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M3 11.5L21 3l-6.5 18-3.2-7.3L3 11.5zm8.9.6l1.9 4.3 3.7-10.2-5.6 5.9z"/></svg></button></div>`;
   }
   feed.innerHTML = h || `<div class="empty">لا توجد منشورات</div>`;
-  feed.querySelectorAll("[data-react]").forEach(b=>b.onclick=e=>{e.preventDefault();e.stopPropagation();const pid=+b.dataset.react,em=b.dataset.emoji;if(barPostId===pid){hideBar();return;}b.classList.toggle("sel");b.setAttribute("aria-pressed",b.classList.contains("sel")?"true":"false");toggleReaction(pid,em);const nb=[...feed.querySelectorAll("[data-react]")].find(x=>+x.dataset.react===pid&&x.dataset.emoji===em)||feed.querySelector(`[data-bubble="${pid}"]`);showBar(pid,nb||b);});
+  bindReactionPills(feed);
   feed.querySelectorAll("[data-star]").forEach(b=>b.onclick=e=>{e.stopPropagation();toggleBar(+b.dataset.star,b);});
   feed.querySelectorAll("[data-share]").forEach(b=>b.onclick=async()=>{
     const p=ch.posts.find(x=>x.id===+b.dataset.share);
@@ -679,38 +678,66 @@ function openChannel(username){
   }
   scheduleSaveReadPos();
 }
+function bindReactionPills(scope){
+  scope.querySelectorAll("[data-react]").forEach(b=>b.onclick=e=>{
+    e.preventDefault(); e.stopPropagation();
+    if(barPostId!==null) hideBar();
+    toggleReaction(+b.dataset.react, b.dataset.emoji);
+  });
+}
+function updateReactionPills(postId){
+  const ch = channels[current]; if(!ch) return;
+  const post = ch.posts.find(x=>x.id===postId); if(!post) return;
+  const box = $("feed").querySelector(`[data-bubble="${postId}"] .reactions`);
+  if(!box) return;
+  box.innerHTML = reactionPills(ch, post);
+  bindReactionPills(box);
+}
 function toggleReaction(postId,emoji){
   const key = current+"/"+postId;
   const arr = myReactions[key] || (myReactions[key]=[]);
   const i = arr.findIndex(e=>normEmoji(e)===normEmoji(emoji));
   if(i>=0) arr.splice(i,1); else arr.push(emoji);
   try{ localStorage.setItem("myReactions",JSON.stringify(myReactions)); }catch(e){}
-  renderFeed(true);
+  updateReactionPills(postId);
 }
 let barOpenedAt=0, barScrollTop=0;
 function toggleBar(postId,anchor){ if(barPostId===postId){ hideBar(); return; } showBar(postId,anchor); }
+let barBuilt = false;
+function buildBarOnce(){
+  if(barBuilt) return; barBuilt = true;
+  const bar=$("reactionBar"), grid=$("reactionGrid");
+  bar.innerHTML = REACTION_SET.slice(0,8).map(e=>`<button type="button" data-bar="${e}">${emojiImg(e)}</button>`).join("") + `<button type="button" data-expand="1">⌄</button>`;
+  grid.innerHTML = REACTION_SET.map(e=>`<button type="button" data-grid="${e}">${emojiImg(e)}</button>`).join("");
+  bar.querySelectorAll("[data-bar]").forEach(b=>b.onclick=e=>{
+    e.preventDefault(); e.stopPropagation();
+    const pid = barPostId; hideBar(); if(pid!==null) toggleReaction(pid,b.dataset.bar);
+  });
+  grid.querySelectorAll("[data-grid]").forEach(b=>b.onclick=e=>{
+    e.preventDefault(); e.stopPropagation();
+    const pid = barPostId; hideBar(); if(pid!==null) toggleReaction(pid,b.dataset.grid);
+  });
+  bar.querySelector("[data-expand]").onclick=e=>{
+    e.preventDefault(); e.stopPropagation();
+    if(grid.style.display==="grid"){ grid.style.display="none"; return; }
+    const app=$("app").getBoundingClientRect();
+    grid.style.display="grid";
+    const gw = grid.offsetWidth || 300;
+    grid.style.left = Math.max(8, Math.min(parseFloat(bar.style.left)||8, Math.max(8, app.width-gw-8)))+"px";
+    grid.style.top = (parseFloat(bar.style.top)+54)+"px";
+  };
+}
 function showBar(postId,anchor){
+  buildBarOnce();
   if(barPostId === null && !barEntry){ barEntry = true; pushNav({bar:true}); }
   barPostId = postId; barOpenedAt = Date.now(); barScrollTop = $("feed").scrollTop;
   const bar=$("reactionBar"), grid=$("reactionGrid");
   grid.style.display="none";
-  bar.innerHTML = REACTION_SET.slice(0,8).map(e=>`<button type="button" data-bar="${e}">${emojiImg(e)}</button>`).join("") + `<button type="button" data-expand="1">⌄</button>`;
   bar.style.display="flex";
   const app=$("app").getBoundingClientRect(), r=anchor.getBoundingClientRect();
   const bw = bar.offsetWidth || 330;
   bar.style.left = Math.max(8, Math.min(r.left-app.left, Math.max(8, app.width-bw-8)))+"px";
   bar.style.top = Math.max(70, r.top-app.top-56)+"px";
-  bar.querySelectorAll("[data-bar]").forEach(b=>b.onclick=e=>{ e.preventDefault(); e.stopPropagation(); hideBar(); toggleReaction(postId,b.dataset.bar); });
-  bar.querySelector("[data-expand]").onclick=e=>{
-    e.preventDefault(); e.stopPropagation();
-    if(grid.style.display==="grid"){ grid.style.display="none"; return; }
-    grid.innerHTML = REACTION_SET.map(e2=>`<button type="button" data-grid="${e2}">${emojiImg(e2)}</button>`).join("");
-    grid.style.display="grid";
-    const gw = grid.offsetWidth || 300;
-    grid.style.left = Math.max(8, Math.min(parseFloat(bar.style.left)||8, Math.max(8, app.width-gw-8)))+"px";
-    grid.style.top = (parseFloat(bar.style.top)+54)+"px";
-    grid.querySelectorAll("[data-grid]").forEach(b=>b.onclick=ev=>{ ev.preventDefault(); ev.stopPropagation(); hideBar(); toggleReaction(postId,b.dataset.grid); });
-  };
 }
 function hideBarUI(){ $("reactionBar").style.display="none"; $("reactionGrid").style.display="none"; barPostId=null; }
 function hideBar(){
@@ -777,11 +804,7 @@ $("chanSearchBtn").onclick=()=>{
 };
 $("feed").addEventListener("scroll",()=>{
   const f=$("feed");
-  if(barPostId!==null){
-    const dy=Math.abs(f.scrollTop-barScrollTop);
-    if(Date.now()-barOpenedAt<500 && dy<80) barScrollTop=f.scrollTop;
-    else if(dy>2) hideBar();
-  }
+  if(barPostId!==null && Math.abs(f.scrollTop-barScrollTop)>2) hideBar();
   if(f.scrollHeight-f.scrollTop-f.clientHeight<120) $("newPill").style.display="none";
   scheduleSaveReadPos();
 },{passive:true});
@@ -854,15 +877,22 @@ async function fetchChannel(username){
   }
   return null;
 }
+let polling = false;
 async function poll(){
+  if(polling) return; polling = true;
+  try{
   for(const key of order.slice()){
     const fresh=await fetchChannel(key);
     if(!fresh) continue;
     const ch=channels[key];
     const known=new Map(ch.posts.map(p=>[p.id,p]));
-    let added=0;
+    let added=0; const changed=[];
     for(const p of fresh.posts){
-      if(known.has(p.id)) Object.assign(known.get(p.id),p);
+      if(known.has(p.id)){
+        const old=known.get(p.id);
+        if(JSON.stringify(old.reactions)!==JSON.stringify(p.reactions) || old.views!==p.views) changed.push(p.id);
+        Object.assign(old,p);
+      }
       else { ch.posts.push(p); added++; }
     }
     ch.posts.sort((a,b)=>a.id-b.id);
@@ -871,6 +901,7 @@ async function poll(){
     if(added>0){
       if(screen==="channel" && current===key){
         const f=$("feed"), atBottom=f.scrollHeight-f.scrollTop-f.clientHeight<160;
+        hideBar();
         renderFeed(true);
         if(atBottom) scheduleSaveReadPos();
         else { const pill=$("newPill"); pill.textContent="منشورات جديدة ("+added+") ↓"; pill.style.display="block"; }
@@ -878,9 +909,12 @@ async function poll(){
         refreshUnread(key);
         if(screen==="list") renderList();
       }
-    } else if(screen==="channel" && current===key) renderFeed(true);
+    } else if(screen==="channel" && current===key){
+      for(const id of changed) updateReactionPills(id);
+    }
     else if(screen==="list") renderList();
   }
+  } finally { polling = false; }
 }
 /* Install help: capture the browser install prompt and offer it from a
    small banner on the chat list. Without a prompt (e.g. in-app browser),
