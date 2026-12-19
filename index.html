@@ -581,6 +581,16 @@ body.dark .quick-reactions button{background:#202b36}
 .quick-reactions img{width:28px;height:28px;pointer-events:none}
 /* ===== v46 long posts: collapsed, tap the post itself to expand (no label) ===== */
 .msg-text.collapsed{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:10;max-height:calc(var(--msg-font-size,17px)*1.42*10);overflow:hidden;cursor:pointer}
+/* ===== v49 stable scroll: nothing moves unless the user scrolls ===== */
+#app{height:100svh}
+.feed{overflow-anchor:none;scroll-behavior:auto!important}
+.msg-row{overflow-anchor:none}
+.msg-media{width:min(360px,calc(100vw - 94px));aspect-ratio:var(--media-ratio,4/3);max-height:420px;background:#d9e2e8;flex:none}
+.msg-media>img,.msg-media>video{width:100%;height:100%;max-height:none;object-fit:cover}
+.link-preview img{width:100%;aspect-ratio:16/9;height:auto;object-fit:cover;background:#d9e2e8}
+.pinned{min-height:52px}
+mark.search-mark{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
+.post-hit-row .row-prev{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 </style>
 </head>
 <body class="notranslate">
@@ -1040,7 +1050,7 @@ function pushNav(entry){
   try{ history.pushState({depth:navDepth},""); }catch(e){}
 }
 function applyNav(entry){
-  if(entry.screen==="channel"){ current = entry.channel; show("channel"); renderFeed(false, !!readPos[current]); scheduleSaveReadPos(); }
+  if(entry.screen==="channel"){ current = entry.channel; show("channel"); renderFeed(false, true); scheduleSaveReadPos(); }
   else if(entry.screen==="info"){ show("info"); renderInfo(); }
   else if(entry.screen==="simple"){ renderSimple(entry.nav||"settings"); }
   else { renderList(); show("list"); }
@@ -1160,7 +1170,7 @@ function settingsPageHtml(page){
         ${sRow("help","مساعدة",{page:"set-help"})}
         ${sRow("plane","ميزات تيليجرام",{page:"set-features"})}
       </div>
-      <div class="set-footer" data-set-action="visitors">نافذة قناة اليمن نت • الإصدار 48<br><span id="visitorCountSub">${visitorCountText()}</span></div>
+      <div class="set-footer" data-set-action="visitors">نافذة قناة اليمن نت • الإصدار 49<br><span id="visitorCountSub">${visitorCountText()}</span></div>
     </div>`;
   }
   if(page==="set-notify"){
@@ -1310,7 +1320,7 @@ function settingsPageHtml(page){
       <div class="set-card">
         ${sRow("plane","ميزات تيليجرام",{page:"set-features"})}
         ${sRow("download","تثبيت التطبيق",{action:"install"})}
-        ${sRow("info","حول",{action:"about",value:"الإصدار 48"})}
+        ${sRow("info","حول",{action:"about",value:"الإصدار 49"})}
         ${sRow("users","عدد الزوار",{action:"visitors",sub:'<span id="visitorCountSub">'+visitorCountText()+"</span>"})}
       </div>
     </div>`;
@@ -1376,7 +1386,7 @@ function bindSettingsPage(rows){
     if(a.startsWith("folder:")){ chatFolder=a.slice(7); try{localStorage.setItem("chatFolder",chatFolder);}catch(e){} show("list"); renderList(); return; }
     if(a==="install"){ const b=$("installBtn"); if(b) b.click(); else toast("من قائمة المتصفح اختر: إضافة إلى الشاشة الرئيسية"); return; }
     if(a==="visitors"){ initVisitorCounter(); toast(visitorCountText()); return; }
-    if(a==="about"){ toast("نافذة لقراءة القنوات العامة في تيليجرام • الإصدار 48"); return; }
+    if(a==="about"){ toast("نافذة لقراءة القنوات العامة في تيليجرام • الإصدار 49"); return; }
     if(a==="storage"){ (async()=>{
       let txt="غير متاح";
       try{ if(navigator.storage&&navigator.storage.estimate){ const e=await navigator.storage.estimate(); txt=((e.usage||0)/1048576).toFixed(2)+" MB مستخدمة"; } }catch(e){}
@@ -2630,6 +2640,58 @@ function bindSearchRows(root){
     e.stopPropagation(); deleteHistoryItem(b.dataset.histDel);
   });
 }
+
+/* ---- Content search: word / phrase / partial, Arabic-normalized ---- */
+function normSearchText(t){
+  return normArabic(String(t||"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)))
+    .normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+    .replace(/[^\p{L}\p{N}]+/gu," ").replace(/\s+/g," ").trim();
+}
+function postHay(p){
+  const src=[p.text,p.forwardedFrom,p.document,p.audio,
+    p.poll?p.poll.question+" "+p.poll.options.map(o=>o.text).join(" "):"",
+    p.linkPreview?[p.linkPreview.site,p.linkPreview.title,p.linkPreview.desc].join(" "):""].join(" ");
+  if(p._haySrc!==src){ p._haySrc=src; p._hay=normSearchText(src); }
+  return p._hay;
+}
+function postMatchesQuery(p,rawQ){
+  const q=normSearchText(rawQ); if(!q) return false;
+  const hay=postHay(p); if(!hay) return false;
+  if(hay.includes(q)) return true;               // exact phrase / partial word
+  const tokens=q.split(" ").filter(t=>t.length>=2);
+  return tokens.length>1 && tokens.every(t=>hay.includes(t)); // all words, any order
+}
+function findPostMatches(ch,rawQ){
+  if(!ch||!normSearchText(rawQ)) return [];
+  return ch.posts.filter(p=>postMatchesQuery(p,rawQ)).map(p=>p.id).sort((a,b)=>a-b);
+}
+function searchSnippet(p,rawQ){
+  const text=String(p.text||p.document||p.audio||"").replace(/\s+/g," ").trim();
+  if(!text) return p.photo?"📷 صورة":p.video?"🎬 فيديو":"منشور";
+  const q=String(rawQ||"").trim().toLowerCase();
+  let i=q?text.toLowerCase().indexOf(q):-1;
+  if(i<0){ const tok=normSearchText(rawQ).split(" ")[0]||""; i=tok?normSearchText(text).indexOf(tok):-1; }
+  if(i<0) i=0;
+  const start=Math.max(0,i-40);
+  return (start?"…":"")+text.slice(start,start+130)+(start+130<text.length?"…":"");
+}
+function contentSearchResults(rawQ){
+  const out=[];
+  const seen=new Set();
+  const pool=[...order.filter(isPinned).map(k=>channels[k]),
+    ...Object.values(channels),
+    ...((liveState.q===rawQ)?liveState.items:[])].filter(Boolean);
+  for(const ch of pool){
+    if(seen.has(ch.username.toLowerCase())) continue;
+    seen.add(ch.username.toLowerCase());
+    for(const id of findPostMatches(ch,rawQ)){
+      const p=ch.posts.find(x=>x.id===id);
+      if(p) out.push({ch,p});
+    }
+  }
+  out.sort((a,b)=>String(b.p.time).localeCompare(String(a.p.time)));
+  return out.slice(0,50);
+}
 function renderList(){
   document.body.classList.remove("simple-screen","simple-sub");
   const lt=$("listTitle"); if(lt) lt.textContent="Telegram";
@@ -2671,7 +2733,8 @@ function renderList(){
   }
   const liveItems = (rawQ && liveState.q===rawQ) ? liveState.items : [];
   const liveLoading = !!(rawQ && liveState.q===rawQ && liveState.loading);
-  if(searching && rawQ && !visibleList.length && !showOpenRow && !dirMatches.length && !liveItems.length && !liveLoading){ pane.innerHTML = `<div class="empty">لا توجد نتائج<br><small>اكتب اسم قناة بالعربي أو اسم مستخدم قناة عامة</small></div>`; return; }
+  const postHits = (searching && rawQ.length>=2) ? contentSearchResults(rawQ) : [];
+  if(searching && rawQ && !visibleList.length && !showOpenRow && !dirMatches.length && !liveItems.length && !liveLoading && !postHits.length){ pane.innerHTML = `<div class="empty">لا توجد نتائج<br><small>اكتب اسم قناة، أو كلمة من منشور داخل القنوات</small></div>`; return; }
   let h = visibleList.map(ch=>{
     const p = lastPost(ch);
     return `<div class="row" data-open="${esc(ch.username)}">
@@ -2709,10 +2772,30 @@ function renderList(){
       <div class="row-bot"><div class="row-prev">@${esc(ch.username)}${ch.subs?" • "+esc(ch.subs)+" مشترك":""}</div></div></div></div>`).join("");
   }
   if(liveLoading) h += `<div class="live-note">جارٍ البحث المباشر في تيليجرام…</div>`;
+  if(postHits.length){
+    h += `<div class="search-count">المنشورات (${postHits.length})</div>` + postHits.map(({ch,p})=>`<div class="row post-hit-row" data-post-open="${esc(ch.username)}/${p.id}">
+      ${avatarHtml(ch.avatarImg||dirAvatar(ch.username),ch.avatar,ch.color)}
+      <div class="row-main">
+        <div class="row-top"><div class="row-name">${esc(ch.name)}</div><div class="row-time">${esc(fmtListTime(p.time))}</div></div>
+        <div class="row-bot"><div class="row-prev">${esc(searchSnippet(p,rawQ))}</div></div>
+      </div></div>`).join("");
+  }
   if(searching && rawQ) h = `<div class="search-count">القنوات (${dirMatches.length + visibleList.length + liveItems.length})</div><div class="search-hint">أي قناة عامة: اكتب اسمها أو @اسم المستخدم واضغط عليها</div>` + h;
   pane.innerHTML = h;
   if(searching && pane.dataset.q !== rawQ){ pane.scrollTop = 0; pane.dataset.q = rawQ; }
   bindSearchRows(document);
+  pane.querySelectorAll("[data-post-open]").forEach(r=>{
+    r.onclick=()=>{
+      const [username,idStr]=r.dataset.postOpen.split("/");
+      const id=+idStr;
+      const liveHit=(liveState.items||[]).find(c=>c.username.toLowerCase()===username.toLowerCase());
+      if(!channels[username] && liveHit){ channels[liveHit.username]=liveHit; tempChannel=liveHit.username; }
+      if(!channels[username]){ openSearchUsername(username); return; }
+      addToSearchHistory(channels[username]);
+      openChannel(username);
+      setTimeout(()=>{ cancelAnchorLock(); highlightPost(id); },80);
+    };
+  });
 }
 function normEmoji(e){ return String(e||"").replace(/\uFE0F/g,""); }
 function reactionPills(ch,p){
@@ -2767,8 +2850,7 @@ function applyAnchorLock(fromMedia){
   if(!lock) return false;
   /* A late-loading image/video still re-anchors (user touch/wheel
      would have cancelled the lock); plain timers stop at `until`. */
-  if(Date.now() > lock.until && !fromMedia) return false;
-  if(fromMedia) lock.until = Math.max(lock.until, Date.now() + 2000);
+  if(Date.now() > lock.until) return false;
   if(screen !== "channel" || current !== lock.channel || filterText) return false;
   const feed = $("feed");
   const row = feed.querySelector(`[data-post-row="${lock.anchorId}"]`);
@@ -2789,19 +2871,15 @@ function applyAnchorLock(fromMedia){
 }
 function lockFeedAnchor(channel, anchorId, anchorOffset, durationMs){
   if(!channel || !anchorId) { feedAnchorLock = null; return; }
+  /* Media boxes reserve their aspect ratio, so heights no longer change
+     as images/videos load. Apply the anchor once, synchronously (before
+     paint), and once more on the next frame for font/layout settling.
+     No timer ladder and no media-load re-anchoring: those repeated
+     corrections were the visible up/down jumping. */
   feedAnchorLock = {channel, anchorId, anchorOffset: anchorOffset || 0,
     until: Date.now() + (durationMs || 3000)};
   applyAnchorLock();
   requestAnimationFrame(()=>applyAnchorLock());
-  for(const ms of [60,180,400,800,1500,2500,4000,7000,12000])
-    setTimeout(()=>applyAnchorLock(), ms);
-  const feed = $("feed");
-  feed.querySelectorAll("img,video").forEach(m=>{
-    if(m.tagName === "IMG" && !m.complete)
-      m.addEventListener("load", ()=>applyAnchorLock(true), {once:true});
-    if(m.tagName === "VIDEO")
-      m.addEventListener("loadedmetadata", ()=>applyAnchorLock(true), {once:true});
-  });
 }
 function cancelAnchorLock(){ feedAnchorLock = null; }
 /* Live unread sync: as posts enter the viewport while scrolling they are
@@ -2825,13 +2903,11 @@ function syncUnreadUI(){
     const feed=$("feed");
     let div=feed.querySelector("#unreadDivider");
     if(count===0){
-      if(div){
-        const cs=getComputedStyle(div);
-        const h=div.offsetHeight+(parseFloat(cs.marginTop)||0)+(parseFloat(cs.marginBottom)||0);
-        const above=div.offsetTop+div.offsetHeight<=feed.scrollTop;
-        div.remove(); unreadDivider[current]=null;
-        if(above) feed.scrollTop=Math.max(0,feed.scrollTop-h);
-      } else unreadDivider[current]=null;
+      /* Keep the divider in place until the next open/render: removing
+         it while reading shifts everything below it up (a visible jump).
+         It simply loses its count. */
+      if(div) div.innerHTML=`<span>الرسائل غير المقروءة</span>`;
+      unreadDivider[current]=null;
     } else {
       if(!div && unreadDivider[current]){
         const row=feed.querySelector(`[data-post-row="${unreadDivider[current]}"]`);
@@ -2932,6 +3008,7 @@ function renderFeed(keepScroll, restorePos){
   /* Exact position on every re-render — even near the bottom and even
      when new posts just arrived below: never jump down or up. */
   const prevAnchor = keepScroll ? captureAnchor(feed) : null;
+  updatePinnedBar(ch); /* before scroll restore: showing/hiding it resizes the feed */
   $("headPill").innerHTML = `${avatarHtml(ch.avatarImg||dirAvatar(ch.username),ch.avatar,ch.color)}
     <div style="min-width:0"><div class="head-name">${esc(ch.name)}${ch.verified?'<span class="verified">✔</span>':""}${bellIcon(!!muted[ch.username])}</div>
     <div class="head-subs">${esc(ch.subs)} مشترك${muted[ch.username]?" • 🔕 مكتومة":""}</div></div>`;
@@ -2939,14 +3016,15 @@ function renderFeed(keepScroll, restorePos){
   if(!filterText && olderSt(current).done && ch.posts.length) h += `<div class="older-end">بداية القناة</div>`;
   const posts = filterText ? ch.posts.filter(p=>p.text.includes(filterText)) : ch.posts;
   for(const p of posts){
-    if(!filterText && unreadDivider[current]===p.id) h += `<div class="unread-divider" id="unreadDivider"><span>الرسائل غير المقروءة (${unreadCount(ch)})</span></div>`;
+    if(!filterText && unreadDivider[current]===p.id && unreadCount(ch)>0) h += `<div class="unread-divider" id="unreadDivider"><span>الرسائل غير المقروءة (${unreadCount(ch)})</span></div>`;
     const dk = dayKey(p.time);
     if(dk && dk!==lastDay){ h += `<div class="date-pill">${esc(fmtDay(p.time))}</div>`; lastDay=dk; }
     let media="";
-    if(p.video && okMedia(p.video)) media = `<div class="msg-media" data-media-open="${p.id}"><video src="${esc(p.video)}" ${okMedia(p.poster)?`poster="${esc(p.poster)}"`:""} preload="none" muted playsinline></video><div class="mv-play"><span>▶</span></div>${p.duration?`<span class="vid-dur">${esc(p.duration)}</span>`:""}</div>`;
+    const ratioStyle=(p.mediaRatio&&p.mediaRatio>=0.4&&p.mediaRatio<=2.6)?` style="--media-ratio:${p.mediaRatio}"`:"";
+    if(p.video && okMedia(p.video)) media = `<div class="msg-media" data-media-open="${p.id}"${ratioStyle}><video src="${esc(p.video)}" ${okMedia(p.poster)?`poster="${esc(p.poster)}"`:""} preload="none" muted playsinline></video><div class="mv-play"><span>▶</span></div>${p.duration?`<span class="vid-dur">${esc(p.duration)}</span>`:""}</div>`;
     else if(p.photo && okMedia(p.photo)) media = (typeof uiPrefs!=="undefined"&&uiPrefs.dataSaver)
-      ? `<div class="msg-media" data-media-open="${p.id}" style="min-height:180px;display:flex;align-items:center;justify-content:center;background:#e8eef2;color:#707579">📷 اضغط لتحميل الصورة</div>`
-      : `<div class="msg-media" data-media-open="${p.id}"><img src="${esc(p.photo)}" loading="lazy" alt=""></div>`;
+      ? `<div class="msg-media" data-media-open="${p.id}" style="display:flex;align-items:center;justify-content:center;background:#e8eef2;color:#707579">📷 اضغط لتحميل الصورة</div>`
+      : `<div class="msg-media" data-media-open="${p.id}"${ratioStyle}><img src="${esc(p.photo)}" loading="lazy" alt=""></div>`;
     const longPost=!filterText && isLongPost(p);
     const expandedPost=longPost && expandedPosts.has(ch.username+"/"+p.id);
     h += `<div class="msg-row${selectedPosts.has(p.id)?" selected":""}" data-post-row="${p.id}"><span class="select-check">✓</span><div class="bubble" data-bubble="${p.id}">
@@ -2994,8 +3072,8 @@ function renderFeed(keepScroll, restorePos){
   });
   bindBubbleGestures(feed);
   bindRichContent(feed,ch);
-  if(restorePos && readPos[current]){
-    const pos = readPos[current];
+  if(restorePos){
+    const pos = readPos[current] || {};
     const row = pos.anchorId ? feed.querySelector(`[data-post-row="${pos.anchorId}"]`) : null;
     const divider = feed.querySelector("#unreadDivider");
     if(row) setFeedScrollTop(feed, rowTopInFeed(feed,row) - (pos.anchorOffset||0));
@@ -3018,7 +3096,7 @@ function renderFeed(keepScroll, restorePos){
   else setFeedScrollTop(feed, feed.scrollHeight);
   const mb=$("muteBtn"); mb.classList.toggle("is-muted",!!muted[ch.username]); mb.setAttribute("aria-pressed",muted[ch.username]?"true":"false");
   mb.innerHTML = muted[ch.username] ? '🔕 <span class="mute-state">مكتومة</span> — إلغاء الكتم' : '🔔 <span class="mute-state">الإشعارات مفعّلة</span> — كتم الصوت';
-  updatePinnedBar(ch); requestAnimationFrame(()=>{ syncUnreadUI(); });
+  requestAnimationFrame(()=>{ syncUnreadUI(); });
 }
 
 /* Floating scroll-to-bottom button with unread badge (every channel) */
@@ -3181,8 +3259,7 @@ function openChannel(username){
     fromSearch: searchActive || !!$("searchInput").value.trim(),
     searchQuery: $("searchInput").value});
   if(!pos) cancelAnchorLock();
-  show("channel"); renderFeed(false, !!pos);
-  if(!pos) setFeedScrollTop($("feed"), 0);
+  show("channel"); renderFeed(false, true);
   fabUnread=unreadCount(channels[username]);
   updateFab();
   scheduleSaveReadPos();
@@ -3972,12 +4049,16 @@ $("searchClear").onclick=()=>{ $("searchInput").value=""; searchActive=false; re
 /* Keep the app inside the visible area so the on-screen keyboard
    never covers the search results (WhatsApp/in-app browsers). */
 function fitViewport(){
-  const vv = window.visualViewport;
-  if(vv) $("app").style.height = vv.height + "px";
+  /* Only shrink for the on-screen keyboard. Resizing on every
+     visualViewport scroll (browser URL bar collapsing while reading)
+     changed the feed height mid-scroll and made posts jump. */
+  const vv = window.visualViewport; if(!vv) return;
+  const ae=document.activeElement;
+  const typing=ae && (ae.tagName==="INPUT"||ae.tagName==="TEXTAREA");
+  $("app").style.height = typing ? vv.height + "px" : "";
 }
 if(window.visualViewport){
   window.visualViewport.addEventListener("resize", fitViewport);
-  window.visualViewport.addEventListener("scroll", fitViewport);
 }
 fitViewport();
 $("searchInput").addEventListener("keydown",e=>{
@@ -4043,10 +4124,20 @@ function parseChannelHtml(username,htmlText){
       clone.querySelectorAll("b,i").forEach(n=>n.remove());
       reactions.push({e:b.textContent.trim(),c:clone.textContent.trim()});
     });
-    let photo=null,video=null,poster=null,duration=null;
+    let photo=null,video=null,poster=null,duration=null,mediaRatio=null;
+    const ratioOf=elm=>{
+      if(!elm) return null;
+      const dr=parseFloat(elm.getAttribute&&elm.getAttribute("data-ratio"));
+      if(dr>0.2&&dr<5) return Math.round(dr*1000)/1000;
+      const st=(elm.getAttribute&&elm.getAttribute("style"))||"";
+      const w=st.match(/width:(\d+(?:\.\d+)?)px/), h=st.match(/height:(\d+(?:\.\d+)?)px/);
+      if(w&&h&&parseFloat(h[1])>0) return Math.round(parseFloat(w[1])/parseFloat(h[1])*1000)/1000;
+      return null;
+    };
     const pw=el.querySelector(".tgme_widget_message_photo_wrap");
-    if(pw){ const m=(pw.getAttribute("style")||"").match(/url\('([^']+)'\)/); if(m) photo=m[1]; }
+    if(pw){ const m=(pw.getAttribute("style")||"").match(/url\('([^']+)'\)/); if(m) photo=m[1]; mediaRatio=ratioOf(pw); }
     const vid=el.querySelector("video[src]"); if(vid) video=vid.getAttribute("src");
+    if(!mediaRatio) mediaRatio=ratioOf(el.querySelector(".tgme_widget_message_video_wrap,.tgme_widget_message_video_player,.tgme_widget_message_roundvideo"));
     const thumb=el.querySelector(".tgme_widget_message_video_thumb");
     if(thumb){ const m=(thumb.getAttribute("style")||"").match(/url\('([^']+)'\)/); if(m) poster=m[1]; }
     const dur=el.querySelector(".message_video_duration"); if(dur) duration=dur.textContent.trim();
@@ -4092,7 +4183,7 @@ function parseChannelHtml(username,htmlText){
       document:docEl?cleanText(docEl.textContent||"").slice(0,120)||"ملف":"",
       audio:audioEl?(cleanText(audioEl.textContent||"").slice(0,120)||"رسالة صوتية"):"",
       sticker:stickerEl?(stickerEl.getAttribute&&stickerEl.getAttribute("alt")||""):"",
-      photo:okMedia(photo)?photo:null,video:okMedia(video)?video:null,poster:okMedia(poster)?poster:null,duration});
+      photo:okMedia(photo)?photo:null,video:okMedia(video)?video:null,poster:okMedia(poster)?poster:null,duration,mediaRatio});
   });
   if(!posts.length) return null;
   const name=titleEl?titleEl.textContent.trim():username;
@@ -4206,7 +4297,7 @@ async function poll(){
           /* Edited in the channel: text/media/«معدلة» must refresh live,
              not only when a newer post happens to trigger a re-render. */
           const norm=v=>(v===undefined||v===null||v==="")?"":JSON.stringify(v);
-          const fields=["edited","text","html","photo","video","poster","duration","poll","linkPreview","inlineButtons","forwardedFrom","replyText","document","audio","sticker","audioUrl","docUrl","docSize","stickerImg","time"];
+          const fields=["edited","text","html","photo","video","poster","duration","mediaRatio","poll","linkPreview","inlineButtons","forwardedFrom","replyText","document","audio","sticker","audioUrl","docUrl","docSize","stickerImg","time"];
           if(fields.some(f=>norm(old[f])!==norm(post[f]))) contentChanged.push(post.id);
           Object.assign(old,post);
         } else { ch.posts.push(post); known.set(post.id,post); n++; if(prevMax && post.id>prevMax) newPosts.push(post); }
@@ -4558,46 +4649,92 @@ if(listDots) listDots.onclick=e=>{
 };
 /* In-channel search: jump between matches and highlight, like Telegram,
    instead of filtering the feed away from its context. */
-let chanSearchMatches=[], chanSearchIndex=-1, chanSearchLoading=false;
-function clearSearchHit(){ document.querySelectorAll(".bubble.search-hit").forEach(b=>b.classList.remove("search-hit")); }
+let chanSearchMatches=[], chanSearchIndex=-1, chanSearchLoading=false, chanSearchToken=0, chanSearchDone=true;
+function clearSearchHit(){
+  document.querySelectorAll(".bubble.search-hit").forEach(b=>b.classList.remove("search-hit"));
+  document.querySelectorAll("mark.search-mark").forEach(m=>m.replaceWith(document.createTextNode(m.textContent)));
+}
 function updateChanSearchUI(){
   const c=$("chanSearchCount"); if(!c) return;
-  c.textContent=chanSearchMatches.length?((chanSearchIndex+1)+" / "+chanSearchMatches.length):"0 / 0";
-  $("chanSearchPrev").disabled=!chanSearchMatches.length;
-  $("chanSearchNext").disabled=!chanSearchMatches.length;
+  const total=chanSearchMatches.length;
+  c.textContent=(total?((chanSearchIndex+1)+" / "+total):"0 / 0")+(chanSearchLoading?" …":"");
+  $("chanSearchPrev").disabled=!total;
+  $("chanSearchNext").disabled=!total;
+}
+function highlightTerm(row,rawQ){
+  const q=String(rawQ||"").trim(); if(!q||!row) return;
+  const textEl=row.querySelector(".msg-text"); if(!textEl) return;
+  const walker=document.createTreeWalker(textEl,NodeFilter.SHOW_TEXT);
+  const nodes=[]; while(walker.nextNode()) nodes.push(walker.currentNode);
+  for(const node of nodes){
+    const i=node.textContent.toLowerCase().indexOf(q.toLowerCase());
+    if(i<0) continue;
+    const mark=document.createElement("mark"); mark.className="search-mark";
+    mark.textContent=node.textContent.slice(i,i+q.length);
+    const after=document.createTextNode(node.textContent.slice(i+q.length));
+    node.textContent=node.textContent.slice(0,i);
+    node.parentNode.insertBefore(mark,node.nextSibling);
+    mark.parentNode.insertBefore(after,mark.nextSibling);
+    return;
+  }
 }
 function jumpToSearchMatch(i){
   if(!chanSearchMatches.length){ updateChanSearchUI(); return; }
   chanSearchIndex=(i+chanSearchMatches.length)%chanSearchMatches.length;
   const id=chanSearchMatches[chanSearchIndex];
   clearSearchHit(); cancelAnchorLock();
-  const feed=$("feed"), row=feed.querySelector(`[data-post-row="${id}"]`);
+  const feed=$("feed");
+  let row=feed.querySelector(`[data-post-row="${id}"]`);
+  if(!row){ renderFeed(true); row=feed.querySelector(`[data-post-row="${id}"]`); }
   if(row){
     feed.scrollTo({top:Math.max(0,rowTopInFeed(feed,row)-92),behavior:uiPrefs.animations?"smooth":"auto"});
     const bubble=row.querySelector(".bubble"); if(bubble) bubble.classList.add("search-hit");
+    highlightTerm(row,$("chanSearchInput").value);
   }
   updateChanSearchUI();
 }
 async function runChannelSearch(){
-  const q=($("chanSearchInput").value||"").trim().toLowerCase();
+  const rawQ=($("chanSearchInput").value||"").trim();
   const ch=channels[current];
-  chanSearchMatches=[]; chanSearchIndex=-1; clearSearchHit();
-  if(!q||!ch){ updateChanSearchUI(); return; }
-  const find=()=>ch.posts.filter(p=>(p.text||"").toLowerCase().includes(q)).map(p=>p.id);
-  chanSearchMatches=find();
-  /* If nothing loaded matches, page older posts in (bounded) so search
-     reaches beyond the newest day, then stop at the first matches. */
-  let guard=0;
-  while(!chanSearchMatches.length && !olderSt(current).done && guard<12 && !chanSearchLoading){
-    chanSearchLoading=true;
-    const before=ch.posts.length;
-    try{ await loadOlder(current,true); }catch(e){}
-    chanSearchLoading=false; guard++;
-    chanSearchMatches=find();
-    if(ch.posts.length===before) break;
-  }
+  const token=++chanSearchToken;
+  chanSearchMatches=[]; chanSearchIndex=-1; chanSearchLoading=false; chanSearchDone=true; clearSearchHit();
+  if(!normSearchText(rawQ)||!ch){ updateChanSearchUI(); return; }
+  chanSearchMatches=findPostMatches(ch,rawQ);
   if(chanSearchMatches.length) jumpToSearchMatch(chanSearchMatches.length-1);
   else updateChanSearchUI();
+  /* Keep paging older posts in the background so ALL matching posts are
+     found, not only the loaded ones. Pages merge silently (no re-render,
+     so reading never jumps); the count grows as matches arrive and the
+     current match stays put. Closing/changing the search cancels it. */
+  const key=current;
+  while(token===chanSearchToken && screen==="channel" && current===key
+        && $("chanSearchBar").classList.contains("open") && !olderSt(key).done){
+    const beforeId=ch.posts.reduce((m,p)=>Math.min(m,p.id),Infinity);
+    if(beforeId<=1){ olderSt(key).done=true; break; }
+    chanSearchLoading=true; updateChanSearchUI();
+    const page=await fetchOlderPage(key,beforeId);
+    if(token!==chanSearchToken) return;
+    chanSearchLoading=false;
+    if(page===null) break;
+    if(!page.length){ olderSt(key).done=true; break; }
+    const known=new Set(ch.posts.map(p=>p.id));
+    const older=page.filter(p=>p.id<beforeId && !known.has(p.id));
+    if(!older.length){ olderSt(key).done=true; break; }
+    const pos=readPos[key];
+    if(!pos || !pos.lastSeenId){ readPos[key]=Object.assign({},pos,{lastSeenId:beforeId-1}); pruneUnread(key); }
+    ch.posts=older.concat(ch.posts).sort((a,b)=>a.id-b.id);
+    const currentId=chanSearchIndex>=0?chanSearchMatches[chanSearchIndex]:null;
+    chanSearchMatches=findPostMatches(ch,rawQ);
+    if(currentId!=null){
+      const ni=chanSearchMatches.indexOf(currentId);
+      if(ni>=0) chanSearchIndex=ni;
+    } else if(chanSearchMatches.length){
+      jumpToSearchMatch(chanSearchMatches.length-1);
+      continue;
+    }
+    updateChanSearchUI();
+  }
+  if(token===chanSearchToken){ chanSearchLoading=false; chanSearchDone=true; updateChanSearchUI(); }
 }
 function openChannelSearch(){
   if(screen!=="channel") return;
@@ -4607,6 +4744,7 @@ function openChannelSearch(){
   updateChanSearchUI();
 }
 function closeChannelSearch(){
+  chanSearchToken++; chanSearchLoading=false;
   $("chanSearchBar").classList.remove("open");
   $("chanSearchInput").value=""; chanSearchMatches=[]; chanSearchIndex=-1; clearSearchHit(); updateChanSearchUI();
 }
