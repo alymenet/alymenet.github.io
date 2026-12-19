@@ -1389,7 +1389,7 @@ function settingsPageHtml(page){
         ${sRow("help","مساعدة",{page:"set-help"})}
         ${sRow("plane","ميزات تيليجرام",{page:"set-features"})}
       </div>
-      <div class="set-footer" data-set-action="visitors">نافذة قناة اليمن نت • الإصدار 51<br><span id="visitorCountSub">${visitorCountText()}</span></div>
+      <div class="set-footer" data-set-action="visitors">نافذة قناة اليمن نت • الإصدار 52<br><span id="visitorCountSub">${visitorCountText()}</span></div>
     </div>`;
   }
   if(page==="set-notify"){
@@ -1539,7 +1539,7 @@ function settingsPageHtml(page){
       <div class="set-card">
         ${sRow("plane","ميزات تيليجرام",{page:"set-features"})}
         ${sRow("download","تثبيت التطبيق",{action:"install"})}
-        ${sRow("info","حول",{action:"about",value:"الإصدار 51"})}
+        ${sRow("info","حول",{action:"about",value:"الإصدار 52"})}
         ${sRow("users","عدد الزوار",{action:"visitors",sub:'<span id="visitorCountSub">'+visitorCountText()+"</span>"})}
       </div>
     </div>`;
@@ -1605,7 +1605,7 @@ function bindSettingsPage(rows){
     if(a.startsWith("folder:")){ chatFolder=a.slice(7); try{localStorage.setItem("chatFolder",chatFolder);}catch(e){} show("list"); renderList(); return; }
     if(a==="install"){ const b=$("installBtn"); if(b) b.click(); else toast("من قائمة المتصفح اختر: إضافة إلى الشاشة الرئيسية"); return; }
     if(a==="visitors"){ initVisitorCounter(); toast(visitorCountText()); return; }
-    if(a==="about"){ toast("نافذة لقراءة القنوات العامة في تيليجرام • الإصدار 51"); return; }
+    if(a==="about"){ toast("نافذة لقراءة القنوات العامة في تيليجرام • الإصدار 52"); return; }
     if(a==="storage"){ (async()=>{
       let txt="غير متاح";
       try{ if(navigator.storage&&navigator.storage.estimate){ const e=await navigator.storage.estimate(); txt=((e.usage||0)/1048576).toFixed(2)+" MB مستخدمة"; } }catch(e){}
@@ -2773,14 +2773,29 @@ function clearSearchHistory(){ searchHistory=[]; saveSearchHistory(); renderList
 /* ---- Live search: any public channel by name/username.
    Debounced, hard timeouts, never blocks directory results. ---- */
 let liveTimer=null, liveToken=0, liveState={q:"",items:[],loading:false};
+const AR_WORDS={"اليمن":"yemen","يمن":"yemen","يمني":"yemeni","اليمني":"yemeni","يمنية":"yemenia","قناة":"channel","القناة":"channel","اخبار":"news","الأخبار":"news","الاخبار":"news","خبر":"news","عاجل":"breaking","السعودية":"saudi","السعوديه":"saudi","مصر":"egypt","العراق":"iraq","سوريا":"syria","فلسطين":"palestine","غزة":"gaza","لبنان":"lebanon","الاردن":"jordan","الأردن":"jordan","الكويت":"kuwait","قطر":"qatar","الامارات":"uae","الإمارات":"uae","عمان":"oman","البحرين":"bahrain","ليبيا":"libya","تونس":"tunisia","الجزائر":"algeria","المغرب":"morocco","السودان":"sudan","صنعاء":"sanaa","عدن":"aden","تعز":"taiz","الحديدة":"hodeidah","حضرموت":"hadramout","الرياض":"riyadh","جدة":"jeddah","القاهرة":"cairo","بغداد":"baghdad","دمشق":"damascus","القدس":"quds","كرة":"football","رياضة":"sport","الرياضة":"sport","مدريد":"madrid","برشلونة":"barcelona","الهلال":"alhilal","النصر":"alnassr","الاتحاد":"alittihad","الاهلي":"alahly","الأهلي":"alahly","الزمالك":"zamalek","قران":"quran","القرآن":"quran","اسلام":"islam","الإسلام":"islam","اذكار":"adhkar","أذكار":"adhkar","حديث":"hadith","افلام":"movies","أفلام":"movies","مسلسلات":"series","انمي":"anime","العاب":"games","ألعاب":"games","تقنية":"tech","برمجة":"programming","طبخ":"cooking","وصفات":"recipes","صحة":"health","تعليم":"education","جامعة":"university","وظائف":"jobs","ذهب":"gold","دولار":"dollar","عملات":"crypto","بيتكوين":"bitcoin","سيارات":"cars","عقارات":"realestate","موضة":"fashion","جمال":"beauty","شعر":"poetry","قصص":"stories","روايات":"novels","كتب":"books","صور":"photos","خلفيات":"wallpapers","ملصقات":"stickers","ضحك":"funny","نكت":"jokes","حرب":"war","جيش":"army","عسكري":"military","مباشر":"live","رسمي":"official","الرسمية":"official","وسائط":"media","فيديو":"video","صوت":"audio","موسيقى":"music","اغاني":"songs","أغاني":"songs","يوم":"today","اليوم":"today","نت":"net","شبكة":"network","وكالة":"agency","صحيفة":"newspaper","مجلة":"magazine","اذاعة":"radio","إذاعة":"radio","تلفزيون":"tv","فضائية":"satellite","الجزيرة":"aljazeera","العربية":"alarabiya","الحدث":"alhadath","المسيرة":"almasirah","الميادين":"almayadeen","المنار":"almanar","سبأ":"saba","بلقيس":"belqees","سهيل":"suhail","المهرية":"almahriah","الشرق":"alsharq","المشهد":"almashhad","الغد":"alghad","مأرب":"marib","اب":"ibb","إب":"ibb","ذمار":"dhamar","حجة":"hajjah","صعدة":"saada","عمران":"amran","المحويت":"mahweet","ريمة":"raymah","البيضاء":"bayda","شبوة":"shabwah","المهرة":"mahrah","سقطرى":"socotra","لحج":"lahj","ابين":"abyan","أبين":"abyan","الضالع":"dhale","الجوف":"jawf","حضرموت":"hadramout"};
+const AR_LETTERS={"ا":"a","أ":"a","إ":"i","آ":"a","ب":"b","ت":"t","ث":"th","ج":"j","ح":"h","خ":"kh","د":"d","ذ":"th","ر":"r","ز":"z","س":"s","ش":"sh","ص":"s","ض":"d","ط":"t","ظ":"z","ع":"a","غ":"gh","ف":"f","ق":"q","ك":"k","ل":"l","م":"m","ن":"n","ه":"h","و":"w","ي":"y","ى":"a","ة":"a","ؤ":"w","ئ":"y","ء":"","َ":"","ِ":"","ُ":"","ْ":"","ّ":""};
+function arabicToLatin(raw){
+  const words=String(raw||"").trim().split(/\s+/).filter(Boolean);
+  const parts=words.map(w=>{
+    const clean=w.replace(/[^\u0600-\u06FF]/g,"");
+    if(AR_WORDS[clean]) return AR_WORDS[clean];
+    if(AR_WORDS[clean.replace(/^ال/,"")]) return AR_WORDS[clean.replace(/^ال/,"")];
+    let out=""; for(const ch of clean) out+=AR_LETTERS[ch]||"";
+    return out.replace(/^al(?=[a-z]{3,})/,"al");
+  }).filter(x=>x.length>=2);
+  return parts;
+}
 function liveGuesses(raw){
-  const base=cleanUsername(raw).replace(/[^A-Za-z0-9_]/g,"");
+  const arParts=arabicToLatin(raw).filter(x=>x!=="channel");
+  const base=cleanUsername(raw).replace(/[^A-Za-z0-9_]/g,"") || arParts.join("");
   const squashed=String(raw||"").trim().replace(/\s+/g,"").replace(/[^A-Za-z0-9_]/g,"");
   const b=base||squashed;
   if(!/^[A-Za-z][A-Za-z0-9_]{2,}$/.test(b)) return [];
-  const spaced=String(raw||"").trim().toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_+|_+$/g,"");
-  const out=[b,spaced,b+"news",b+"_news",b+"tv",b+"_tv",b+"official",b+"_official",b+"channel",b+"_channel","the"+b,"al"+b,"al_"+b,b+"arabic",b+"_arabic",b+"live",b+"_live",b+"24",b+"_24",b+"media",b+"_media",b+"arab",b+"_arab",b+"_channel_official"];
-  return [...new Set(out.map(x=>x.toLowerCase()))].filter(x=>/^[a-z][a-z0-9_]{2,31}$/.test(x)).slice(0,16);
+  const spaced=(arParts.length>1?arParts.join("_"):String(raw||"").trim().toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_+|_+$/g,""));
+  const extraAr=arParts.length?[...arParts,arParts.slice(1).join(""),"al"+arParts.join(""),arParts.join("")+"_channel",arParts[0]+"_channel",arParts[0]+"channel"]:[] ;
+  const out=[b,...extraAr,spaced,b+"news",b+"_news",b+"tv",b+"_tv",b+"official",b+"_official",b+"channel",b+"_channel","the"+b,"al"+b,"al_"+b,b+"arabic",b+"_arabic",b+"live",b+"_live",b+"24",b+"_24",b+"media",b+"_media",b+"arab",b+"_arab",b+"_channel_official",spaced+"_news",spaced+"news","the_"+spaced,spaced+"_official"];
+  return [...new Set(out.map(x=>x.toLowerCase()))].filter(x=>/^[a-z][a-z0-9_]{2,31}$/.test(x)).slice(0,20);
 }
 async function fetchWithTimeout(url,ms){
   const ctl=new AbortController();
@@ -2801,22 +2816,69 @@ async function fetchChannelFast(username,ms){
   });
   try{ return await Promise.any(attempts); }catch(e){ return null; }
 }
-async function tgstatSearch(raw,ms){
-  // Best-effort: TGStat search via CORS proxies; silently empty on failure.
-  const target="https://tgstat.com/search?q="+encodeURIComponent(raw);
-  for(const make of PROXIES){
-    try{
-      const res=await fetchWithTimeout(make(target),ms);
-      if(!res.ok) continue;
-      const txt=await res.text();
-      const found=new Map();
-      const re=/\/channel\/@([A-Za-z0-9_]{3,})/g; let m;
-      while((m=re.exec(txt)) && found.size<10) found.set(m[1].toLowerCase(),m[1]);
-      if(found.size) return [...found.values()];
-    }catch(e){ /* next proxy */ }
+const RESERVED_USERS=new Set(["joinchat","addstickers","share","proxy","socks","setlanguage","iv","login","confirmphone","s","telegram","durov","premium","stickers","emoji","wallpapers","themes","bots","botfather","gif","vid","pic","bing","wiki","search","channel","channels","group","groups"]);
+function extractSearchUsernames(txt){
+  let t=String(txt||"").replace(/&amp;/g,"&").replace(/\\u0026/g,"&").replace(/%2[Ff]/g,"/");
+  // Bing wraps result URLs as u=a1<base64url>
+  const decoded=[];
+  const bre=/[?&]u=a1([A-Za-z0-9_\-]{8,})/g; let bm;
+  while((bm=bre.exec(t))){
+    try{ decoded.push(atob(bm[1].replace(/-/g,"+").replace(/_/g,"/")+"=".repeat((4-bm[1].length%4)%4))); }catch(e){}
   }
-  return [];
+  if(decoded.length) t+="\n"+decoded.join("\n");
+  const found=new Map();
+  const patterns=[
+    /(?:t\.me|telegram\.me|tg\.me)\/(?:s\/)?([A-Za-z][A-Za-z0-9_]{3,31})/g,
+    /\/channel\/@([A-Za-z][A-Za-z0-9_]{3,31})/g,
+    /telemetr\.io\/(?:en\/|ru\/)?channels\/([A-Za-z][A-Za-z0-9_]{3,31})/g
+  ];
+  for(const re of patterns){
+    let m; while((m=re.exec(t)) && found.size<30){
+      const u=m[1]; const k=u.toLowerCase();
+      if(RESERVED_USERS.has(k)||/bot$/i.test(u)) continue;
+      if(!found.has(k)) found.set(k,u);
+    }
+  }
+  return [...found.values()];
 }
+async function fetchSearchHtml(target,ms){
+  // Direct first (works if the source ever sends CORS), then every proxy
+  // in parallel; first response that actually contains channel links wins.
+  const attempts=[target,...PROXIES.map(make=>make(target))].map(async url=>{
+    const res=await fetchWithTimeout(url,ms);
+    if(!res.ok) throw new Error("bad");
+    const txt=await res.text();
+    if(!extractSearchUsernames(txt).length) throw new Error("none");
+    return txt;
+  });
+  try{ return await Promise.any(attempts); }catch(e){ return ""; }
+}
+async function webChannelSearch(raw,ms){
+  /* Any public channel by Arabic/English name, beyond the directory.
+     Sources in parallel (each via proxies): Bing (proven reachable),
+     Brave site:t.me, TGStat and Telemetr channel search. Usernames are
+     only candidates here — runLiveSearch verifies each against its
+     public t.me/s preview before showing it, so results always open
+     view-only with no join and no account. */
+  const q=String(raw||"").trim();
+  const sources=[
+    "https://www.bing.com/search?q="+encodeURIComponent(q+" تيليجرام"),
+    "https://www.bing.com/search?q="+encodeURIComponent(q+" telegram channel"),
+    "https://search.brave.com/search?q="+encodeURIComponent("site:t.me "+q),
+    "https://tgstat.com/search?q="+encodeURIComponent(q),
+    "https://telemetr.io/en/channels?search="+encodeURIComponent(q)
+  ];
+  const settled=await Promise.allSettled(sources.map(u=>fetchSearchHtml(u,ms)));
+  const found=new Map();
+  for(const r of settled){
+    if(r.status!=="fulfilled"||!r.value) continue;
+    for(const u of extractSearchUsernames(r.value)){
+      if(!found.has(u.toLowerCase())) found.set(u.toLowerCase(),u);
+    }
+  }
+  return [...found.values()].slice(0,20);
+}
+async function tgstatSearch(raw,ms){ return webChannelSearch(raw,ms); }
 function scheduleLiveSearch(raw){
   clearTimeout(liveTimer);
   const q=String(raw||"").trim();
@@ -2829,26 +2891,41 @@ async function runLiveSearch(q){
   liveState={q,items:[],loading:true};
   if(screen==="list") renderList();
   const dirUsers=new Set(directoryMatches(q).map(([,u])=>u.toLowerCase()));
+  const exact=cleanUsername(q);
   const guesses=liveGuesses(q).filter(u=>!dirUsers.has(u));
-  const jobs=guesses.map(u=>fetchChannelFast(u,4500));
-  jobs.push(tgstatSearch(q,4500).then(async users=>{
-    const extra=users.filter(u=>!dirUsers.has(u.toLowerCase())&&!guesses.includes(u.toLowerCase())).slice(0,5);
-    const chs=await Promise.all(extra.map(u=>fetchChannelFast(u,4500)));
-    return chs.filter(Boolean);
-  }).catch(()=>[]));
-  const settled=await Promise.allSettled(jobs);
-  if(token!==liveToken) return; // stale query
-  const items=[]; const seen=new Set();
-  for(const r of settled){
-    if(r.status!=="fulfilled"||!r.value) continue;
-    const arr=Array.isArray(r.value)?r.value:[r.value];
-    for(const ch of arr){
+  const seen=new Set(dirUsers);
+  const items=[];
+  const addItems=chs=>{
+    let changed=false;
+    for(const ch of chs){
+      if(!ch) continue;
       const k=ch.username.toLowerCase();
-      if(seen.has(k)||dirUsers.has(k)) continue;
-      seen.add(k); items.push(ch);
+      if(seen.has(k)) continue;
+      seen.add(k); items.push(ch); changed=true;
     }
-  }
-  liveState={q,items:items.slice(0,15),loading:false};
+    if(changed && token===liveToken){
+      const qAr=normArabic(q), qEn=normLatin(q);
+      items.sort((a,b)=>{
+        const ea=a.username.toLowerCase()===exact.toLowerCase()?1:0;
+        const eb=b.username.toLowerCase()===exact.toLowerCase()?1:0;
+        if(ea!==eb) return eb-ea;
+        const sa=Math.max(fuzzyScore(qAr,normArabic(a.name)),fuzzyScore(qEn,normLatin(a.name+" "+a.username)));
+        const sb=Math.max(fuzzyScore(qAr,normArabic(b.name)),fuzzyScore(qEn,normLatin(b.name+" "+b.username)));
+        return sb-sa;
+      });
+      liveState={q,items:items.slice(0,20),loading:true};
+      if(screen==="list" && $("searchInput").value.trim()===q) renderList();
+    }
+  };
+  const jobs=guesses.map(u=>fetchChannelFast(u,4500).then(ch=>{ if(ch) addItems([ch]); }));
+  jobs.push(webChannelSearch(q,6000).then(async users=>{
+    const extra=users.filter(u=>!seen.has(u.toLowerCase())).slice(0,12);
+    // Verify each candidate has a public preview with posts before showing.
+    await Promise.all(extra.map(u=>fetchChannelFast(u,5000).then(ch=>{ if(ch&&ch.posts.length) addItems([ch]); })));
+  }).catch(()=>{}));
+  await Promise.allSettled(jobs);
+  if(token!==liveToken) return; // stale query
+  liveState={q,items:items.slice(0,20),loading:false};
   if(screen==="list" && $("searchInput").value.trim()===q) renderList();
 }
 async function openSearchUsername(raw){
