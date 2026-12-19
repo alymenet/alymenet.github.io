@@ -111,7 +111,14 @@ html,body{margin:0;height:100%;font-family:Roboto,-apple-system,"Segoe UI","Noto
 .info-head{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 12px 6px}
 .info-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .info-top{text-align:center;padding:14px 20px 8px}
-.info-top .avatar{width:96px;height:96px;font-size:36px;margin:0 auto 10px}
+.info-top .avatar{width:96px;height:96px;font-size:36px;margin:0 auto 10px;cursor:pointer}
+.info-top{cursor:pointer}
+#photoViewer{position:absolute;inset:0;z-index:80;background:#000;display:none;flex-direction:column;align-items:center;justify-content:center;cursor:pointer}
+#photoViewer.open{display:flex;animation:slide .18s ease}
+#photoViewer img{max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain;display:block}
+#photoViewer .pv-letter{width:min(72vw,320px);height:min(72vw,320px);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:110px;font-weight:600}
+#photoViewer .pv-name{position:absolute;bottom:calc(22px + env(safe-area-inset-bottom));left:16px;right:16px;text-align:center;color:#fff;font-size:18px;font-weight:600;text-shadow:0 1px 6px rgba(0,0,0,.8);pointer-events:none}
+#photoClose{position:absolute;top:calc(12px + env(safe-area-inset-top));inset-inline-end:12px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:24px;line-height:1;cursor:pointer;z-index:2}
 .info-name{font-size:21px;font-weight:700}
 .info-subs{color:#707579;font-size:15px;margin-top:2px}
 .info-desc{padding:12px 22px;font-size:16px;line-height:1.55;white-space:pre-wrap}
@@ -178,6 +185,7 @@ html,body{margin:0;height:100%;font-family:Roboto,-apple-system,"Segoe UI","Noto
   <div id="reactionBar"></div>
   <div id="reactionGrid"></div>
   <div id="toast"></div>
+  <div id="photoViewer" role="dialog" aria-label="صورة القناة"><button id="photoClose" aria-label="إغلاق">✕</button><div id="photoViewerBody" style="display:contents"></div><div class="pv-name" id="photoViewerName"></div></div>
 </div>
 
 <script>
@@ -220,9 +228,11 @@ for (const k of Object.keys(EMBEDDED)) { channels[k] = EMBEDDED[k]; order.push(k
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const okMedia = u => !!u && /^https:\/\/([a-z0-9-]+\.)?(telesco\.pe|telegram\.org)\//i.test(u);
-function avatarHtml(imgUrl,letters,color){
-  const img = imgUrl && okMedia(imgUrl) ? `<img src="${esc(imgUrl)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : "";
-  return `<div class="avatar" style="background:${esc(color||"linear-gradient(180deg,#72d5fd,#2a9ef1)")}">${esc(letters||"")}${img}</div>`;
+function validAvatarUrl(u){ return u && okMedia(u) && !/\/t_logo/i.test(u) ? u : ""; }
+function avatarHtml(imgUrl,letters,color,attrs){
+  const url = validAvatarUrl(imgUrl);
+  const img = url ? `<img src="${esc(url)}" alt="" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">` : "";
+  return `<div class="avatar" ${attrs||""} style="background:${esc(color||"linear-gradient(180deg,#72d5fd,#2a9ef1)")}">${esc(letters||"")}${img}</div>`;
 }
 function dirAvatar(username){
   const e = DIRECTORY.find(d=>d[1].toLowerCase()===String(username||"").toLowerCase());
@@ -267,7 +277,7 @@ function show(name){
 /* Phone/browser back handling: history entries mirror in-app screens.
    Back inside channel/info/reaction-bar steps back in-app; back at the
    chat list has no guard entry left, so it exits the page normally. */
-let navDepth = 0, suppressPop = 0, barEntry = false, lastBackAt = 0;
+let navDepth = 0, suppressPop = 0, barEntry = false, photoEntry = false, lastBackAt = 0;
 const navStack = [{screen:"list"}];
 function pushNav(entry){
   navStack.push(entry); navDepth++;
@@ -284,6 +294,7 @@ function stepBack(){
   const top = navStack.pop();
   if(!top) return;
   if(top.bar){ barEntry = false; hideBarUI(); return; }
+  if(top.photo){ photoEntry = false; hidePhotoUI(); return; }
   applyNav(navStack[navStack.length-1] || {screen:"list"});
 }
 function goBack(){
@@ -804,7 +815,7 @@ function renderInfo(){
   else if(infoTab==="links") tabHtml = links.length ? `<div class="links-list">${links.map(esc).join("<br>")}</div>` : `<div class="empty">لا توجد روابط</div>`;
   else tabHtml = `<div class="empty">لا توجد ملفات</div>`;
   $("infoBody").innerHTML = `
-    <div class="info-top">${avatarHtml(ch.avatarImg||dirAvatar(ch.username),ch.avatar,ch.color)}
+    <div class="info-top" id="infoTop" title="عرض الصورة">${avatarHtml(ch.avatarImg||dirAvatar(ch.username),ch.avatar,ch.color,'data-avatar-view="1" role="button" aria-label="عرض صورة القناة"')}
     <div class="info-name">${esc(ch.name)}</div><div class="info-subs">${esc(ch.subs)} مشترك</div></div>
     ${ch.desc?`<div class="info-desc">${esc(ch.desc)}</div>`:""}
     <div class="info-row"><span class="ic">@</span><span dir="ltr">@${esc(ch.username)}</span></div>
@@ -815,7 +826,33 @@ function renderInfo(){
       <button class="tab ${infoTab==="files"?"on":""}" data-tab="files">الملفات</button>
     </div>${tabHtml}`;
   document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{ infoTab=b.dataset.tab; renderInfo(); });
+  const top=$("infoTop"); if(top) top.onclick=openPhotoViewer;
 }
+function hidePhotoUI(){ $("photoViewer").classList.remove("open"); $("photoViewerBody").innerHTML=""; }
+function openPhotoViewer(){
+  const ch=channels[current]; if(!ch) return;
+  const url=validAvatarUrl(ch.avatarImg||dirAvatar(ch.username));
+  $("photoViewerBody").innerHTML = url
+    ? `<img src="${esc(url)}" alt="${esc(ch.name)}" referrerpolicy="no-referrer" onerror="this.outerHTML='<div class=&quot;pv-letter&quot; style=&quot;background:${esc(ch.color||"linear-gradient(180deg,#72d5fd,#2a9ef1)")}&quot;>${esc(ch.avatar||"")}</div>'">`
+    : `<div class="pv-letter" style="background:${esc(ch.color||"linear-gradient(180deg,#72d5fd,#2a9ef1)")}">${esc(ch.avatar||"")}</div>`;
+  $("photoViewerName").textContent=ch.name||"";
+  $("photoViewer").classList.add("open");
+  if(!photoEntry){ photoEntry=true; pushNav({photo:true}); }
+}
+function closePhotoViewer(){
+  if(!$("photoViewer").classList.contains("open") && !photoEntry) return;
+  hidePhotoUI();
+  if(photoEntry){
+    photoEntry=false;
+    if(navStack.length && navStack[navStack.length-1].photo) navStack.pop();
+    navDepth=Math.max(0,navDepth-1);
+    suppressPop++;
+    try{ history.back(); }catch(e){ suppressPop--; }
+  }
+}
+$("photoViewer").onclick=closePhotoViewer;
+$("photoClose").onclick=e=>{ e.stopPropagation(); closePhotoViewer(); };
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") closePhotoViewer(); });
 $("backBtn").onclick=goBack;
 $("infoBtn").onclick=openInfo;
 $("headPill").onclick=openInfo;
