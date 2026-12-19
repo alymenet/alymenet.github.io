@@ -1160,7 +1160,7 @@ function settingsPageHtml(page){
         ${sRow("help","مساعدة",{page:"set-help"})}
         ${sRow("plane","ميزات تيليجرام",{page:"set-features"})}
       </div>
-      <div class="set-footer" data-set-action="visitors">نافذة قناة اليمن نت • الإصدار 47<br><span id="visitorCountSub">${visitorCountText()}</span></div>
+      <div class="set-footer" data-set-action="visitors">نافذة قناة اليمن نت • الإصدار 48<br><span id="visitorCountSub">${visitorCountText()}</span></div>
     </div>`;
   }
   if(page==="set-notify"){
@@ -1171,7 +1171,7 @@ function settingsPageHtml(page){
         ${sToggle("bell","إشعارات المنشورات الجديدة","notify",notifySub)}
         ${sToggle("sound","الصوت","notifySound","صوت عند وصول منشور جديد")}
         ${sToggle("vibrate","الاهتزاز","vibrate","عند الإشعار والتفاعل والضغط المطوّل")}
-        ${sToggle("eye","معاينة الرسالة","notifyPreview","إظهار عدد المنشورات في الإشعار")}
+        ${sToggle("eye","معاينة الرسالة","notifyPreview","إظهار نص المنشور في الإشعار")}
         ${sToggle("bell","إشعارات داخل التطبيق","inAppNotify","تنبيه داخل الصفحة عند وصول منشور جديد")}
       </div>
       <div class="set-card"><div class="set-section">القنوات</div>${chanRows}
@@ -1310,7 +1310,7 @@ function settingsPageHtml(page){
       <div class="set-card">
         ${sRow("plane","ميزات تيليجرام",{page:"set-features"})}
         ${sRow("download","تثبيت التطبيق",{action:"install"})}
-        ${sRow("info","حول",{action:"about",value:"الإصدار 47"})}
+        ${sRow("info","حول",{action:"about",value:"الإصدار 48"})}
         ${sRow("users","عدد الزوار",{action:"visitors",sub:'<span id="visitorCountSub">'+visitorCountText()+"</span>"})}
       </div>
     </div>`;
@@ -1376,7 +1376,7 @@ function bindSettingsPage(rows){
     if(a.startsWith("folder:")){ chatFolder=a.slice(7); try{localStorage.setItem("chatFolder",chatFolder);}catch(e){} show("list"); renderList(); return; }
     if(a==="install"){ const b=$("installBtn"); if(b) b.click(); else toast("من قائمة المتصفح اختر: إضافة إلى الشاشة الرئيسية"); return; }
     if(a==="visitors"){ initVisitorCounter(); toast(visitorCountText()); return; }
-    if(a==="about"){ toast("نافذة لقراءة القنوات العامة في تيليجرام • الإصدار 47"); return; }
+    if(a==="about"){ toast("نافذة لقراءة القنوات العامة في تيليجرام • الإصدار 48"); return; }
     if(a==="storage"){ (async()=>{
       let txt="غير متاح";
       try{ if(navigator.storage&&navigator.storage.estimate){ const e=await navigator.storage.estimate(); txt=((e.usage||0)/1048576).toFixed(2)+" MB مستخدمة"; } }catch(e){}
@@ -4191,7 +4191,7 @@ async function poll(){
       target=knownMax; cursor=prevMin; needGap=true;
     }
     if(needGap){ catchUpState[key]={target,cursor}; saveCatchUp(); }
-    let added=0; const changed=[]; const contentChanged=[];
+    let added=0; const changed=[]; const contentChanged=[]; const newPosts=[];
     const atChannel=screen==="channel" && current===key;
     const f=atChannel?$("feed"):null;
     const distBottom=f?f.scrollHeight-f.scrollTop-f.clientHeight:Infinity;
@@ -4209,7 +4209,7 @@ async function poll(){
           const fields=["edited","text","html","photo","video","poster","duration","poll","linkPreview","inlineButtons","forwardedFrom","replyText","document","audio","sticker","audioUrl","docUrl","docSize","stickerImg","time"];
           if(fields.some(f=>norm(old[f])!==norm(post[f]))) contentChanged.push(post.id);
           Object.assign(old,post);
-        } else { ch.posts.push(post); known.set(post.id,post); n++; }
+        } else { ch.posts.push(post); known.set(post.id,post); n++; if(prevMax && post.id>prevMax) newPosts.push(post); }
       }
       if(n) ch.posts.sort((a,b)=>a.id-b.id);
       noteMergedPosts(key, posts);
@@ -4260,7 +4260,7 @@ async function poll(){
       if(screen==="list" && !searchActive && !$("searchInput").value.trim()) renderList();
       else if(screen==="channel" && current===key) syncUnreadUI();
     }
-    if(added && prevMax) notifyNewPosts(ch,key,added);
+    if(newPosts.length) notifyNewPosts(ch,key,newPosts); else primeNotify(key);
     if(!added){
       if(screen==="channel" && current===key){
         if(contentChanged.length){
@@ -4343,21 +4343,77 @@ async function setChannelMuted(username,value){
   toast(granted?"🔔 تم إلغاء الكتم — الإشعارات مفعّلة وستصلك":"🔔 تم إلغاء الكتم — الإشعارات داخل الصفحة مفعّلة");
 }
 function toggleMute(username){ return setChannelMuted(username,!muted[username]); }
-function notifyNewPosts(ch,key,added){
-  if(!added || muted[key]) return;
-  if(screen==="channel" && current===key && !document.hidden) return;
-  const body=uiPrefs.notifyPreview===false?"منشور جديد":added+" منشور جديد";
-  let shown=false;
-  if(document.hidden && uiPrefs.notify && "Notification" in window && Notification.permission==="granted"){
-    const opts={body,tag:"alymenet-"+key,icon:"icon.svg",badge:"icon.svg",silent:uiPrefs.notifySound===false,data:{url:"./"}};
-    try{
-      if(navigator.serviceWorker && navigator.serviceWorker.ready){
-        navigator.serviceWorker.ready.then(reg=>reg.showNotification(ch.name,opts)).catch(()=>{ try{ new Notification(ch.name,opts); }catch(e){} });
-      } else { new Notification(ch.name,opts); }
-      shown=true;
-    }catch(e){}
+/* One notification per genuinely new post — never a repeated summary.
+   - The first poll after the page opens only primes the baseline: backlog
+     caught up on load (however many posts, e.g. 118) is marked silently,
+     so reopening the page never replays old notifications.
+   - Every notified post id is persisted, so a repeat poll, a retry, or a
+     reload can never notify the same post twice.
+   - Posts older than 15 minutes (gap catch-up after an outage) are marked
+     silently too; only posts that just arrived notify.
+   - Muted channel: none. Unmuted: exactly one per new post, each with its
+     own tag/body (the post itself, no "N منشور جديد" summary). */
+const notifyPrimed=new Set();
+let notifiedIds={};
+try{ notifiedIds=JSON.parse(localStorage.getItem("notifiedPostIds")||"{}")||{}; }catch(e){ notifiedIds={}; }
+function saveNotifiedIds(){
+  for(const k of Object.keys(notifiedIds)){
+    if(Array.isArray(notifiedIds[k]) && notifiedIds[k].length>500)
+      notifiedIds[k]=notifiedIds[k].slice(-500);
   }
-  if(!document.hidden && uiPrefs.inAppNotify!==false){ toast("🔔 "+ch.name+": "+body); shown=true; }
+  try{ localStorage.setItem("notifiedPostIds",JSON.stringify(notifiedIds)); }catch(e){}
+}
+function notifyBodyFor(post){
+  if(uiPrefs.notifyPreview===false) return "منشور جديد";
+  const text=String(post.text||"").replace(/\s+/g," ").trim();
+  if(text) return text.length>120?text.slice(0,120)+"…":text;
+  if(post.video) return "🎬 فيديو جديد";
+  if(post.photo) return "🖼️ صورة جديدة";
+  if(post.audio||post.audioUrl) return "🎵 صوت جديد";
+  if(post.document||post.docUrl) return "📎 ملف جديد";
+  if(post.sticker||post.stickerImg) return "ملصق جديد";
+  if(post.poll) return "📊 استطلاع جديد";
+  return "منشور جديد";
+}
+function primeNotify(key){ notifyPrimed.add(key); }
+function notifyNewPosts(ch,key,posts){
+  if(!posts || !posts.length) return;
+  const seen=new Set((notifiedIds[key]||[]).map(Number));
+  const fresh=[];
+  for(const post of posts){
+    if(seen.has(post.id)) continue;      /* dedupe: never twice */
+    seen.add(post.id);
+    fresh.push(post);
+  }
+  notifiedIds[key]=[...seen];
+  saveNotifiedIds();                      /* mark first, even if muted */
+  if(!fresh.length) return;
+  if(!notifyPrimed.has(key)){ notifyPrimed.add(key); return; } /* backlog */
+  if(muted[key]) return;                  /* muted: none */
+  if(screen==="channel" && current===key && !document.hidden) return;
+  const now=Date.now();
+  const due=fresh.filter(post=>{
+    const t=Date.parse(post.time||"");
+    return !isFinite(t) || (now-t<15*60*1000 && t-now<5*60*1000);
+  }).sort((a,b)=>a.id-b.id);
+  if(!due.length) return;
+  let shown=false;
+  due.forEach((post,i)=>{
+    const body=notifyBodyFor(post);
+    if(document.hidden && uiPrefs.notify && "Notification" in window && Notification.permission==="granted"){
+      const opts={body,tag:"alymenet-"+key+"-"+post.id,renotify:false,icon:"icon.svg",badge:"icon.svg",silent:uiPrefs.notifySound===false,data:{url:"./"}};
+      try{
+        if(navigator.serviceWorker && navigator.serviceWorker.ready){
+          navigator.serviceWorker.ready.then(reg=>reg.showNotification(ch.name,opts)).catch(()=>{ try{ new Notification(ch.name,opts); }catch(e){} });
+        } else { new Notification(ch.name,opts); }
+        shown=true;
+      }catch(e){}
+    }
+    if(!document.hidden && uiPrefs.inAppNotify!==false){
+      setTimeout(()=>toast("🔔 "+ch.name+": "+body),i*1900);
+      shown=true;
+    }
+  });
   if(shown && uiPrefs.notifySound!==false && typeof playNotifySound==="function") playNotifySound();
   if(shown && uiPrefs.vibrate!==false && navigator.vibrate) navigator.vibrate(80);
 }
