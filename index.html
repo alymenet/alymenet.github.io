@@ -44,7 +44,7 @@ body.searching .list-head,body.searching .install-banner,body.searching #bottomN
 .row-main{flex:1;min-width:0}
 .row-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .row-name{font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.row-time{font-size:14px;font-weight:400;color:#8a9ba5;flex:none}
+.row-time{font-size:14px;font-weight:400;color:#8a9ba5;flex:none;direction:ltr;unicode-bidi:isolate}
 .row-bot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:3px}
 .row-prev{font-size:15px;color:#707579;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .badge{background:#c4c9cc;color:#fff;border-radius:11px;min-width:22px;height:22px;padding:0 6px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;flex:none}
@@ -429,7 +429,7 @@ function emojiFallback(img){
 function fmtTime(iso){ if(!iso) return ""; const d=new Date(iso); if(isNaN(d)) return "";
   const parts=new Intl.DateTimeFormat("en-US",{hour:"numeric",minute:"2-digit",hour12:true,timeZone:"Asia/Riyadh"}).formatToParts(d);
   const h=parts.find(x=>x.type==="hour").value, m=parts.find(x=>x.type==="minute").value, ap=parts.find(x=>x.type==="dayPeriod").value;
-  return (ap==="AM"?"ص":"م")+" "+h+":"+m; }
+  return "\u2066"+(ap==="AM"?"ص":"م")+" "+h+":"+m+"\u2069"; }
 function fmtDay(iso){ const d=new Date(iso); if(isNaN(d)) return "";
   return new Intl.DateTimeFormat("en-US",{day:"numeric",month:"long",timeZone:"Asia/Riyadh"}).format(d); }
 function dayKey(iso){ const d=new Date(iso); return isNaN(d)?"":d.toDateString(); }
