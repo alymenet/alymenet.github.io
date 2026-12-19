@@ -90,6 +90,10 @@ body.searching .list-head,body.searching .install-banner,body.searching #bottomN
 .bubble{background:#fff;border-radius:18px 18px 18px 5px;box-shadow:0 1px 2px rgba(0,0,0,.13);padding:8px 11px;max-width:min(92%,calc(100% - 52px));width:fit-content;min-width:180px;direction:rtl;position:relative}
 .author{color:#3390EC;font-size:15px;font-weight:600;line-height:1.3;text-align:right;direction:rtl;margin-bottom:1px;cursor:pointer}
 .msg-text{color:#111;font-weight:400;font-size:17px;line-height:1.35;letter-spacing:0;white-space:pre-wrap;word-break:break-word}
+.post-link{display:inline-block;max-width:100%;color:#3390ec;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px;cursor:pointer;overflow-wrap:anywhere;vertical-align:baseline;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.post-link:focus-visible{outline:2px solid rgba(51,144,236,.45);outline-offset:2px;border-radius:3px}
+.post-link.shaking{animation:postLinkShake .38s ease-in-out}
+@keyframes postLinkShake{0%,100%{transform:translateX(0)}18%{transform:translateX(-3px)}36%{transform:translateX(3px)}54%{transform:translateX(-2px)}72%{transform:translateX(2px)}88%{transform:translateX(-1px)}}
 .msg-media{margin:2px -4px 6px;border-radius:12px;overflow:hidden;position:relative;background:#000}
 .msg-media img,.msg-media video{display:block;width:100%;max-height:420px;object-fit:cover}
 .vid-dur{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.55);color:#fff;border-radius:10px;padding:1px 8px;font-size:13px;direction:ltr}
@@ -435,10 +439,59 @@ function cleanText(t){
     .replace(/للاشتراك بقناة[\s\S]*?(?=\n\n|$)/g,"")
     .replace(/لمتابعة التحديث[\s\S]*?(?=\n\n|$)/g,"")
     .replace(/شاهد وسائط[\s\S]*$/g,"")
-    .replace(/https?:\/\/t\.me\/\S+/g,"")
     .replace(/[ـ\-_]{5,}\s*$/,"")
     .replace(/\n{3,}/g,"\n\n").trim();
 }
+/* Links, @mentions and #hashtags inside posts are shown blue and
+   underlined like Telegram, but they are deliberately inert spans
+   (no href): tapping one only shakes it and vibrates briefly, and
+   never navigates to another channel or page. */
+function formatPostText(text){
+  const src=String(text||"");
+  const re=/(https?:\/\/[^\s<>"']+|www\.[^\s<>"']+|(?:t\.me|telegram\.me)\/[^\s<>"']+|@[A-Za-z][A-Za-z0-9_]{2,}|#[\p{L}\p{N}_]+)/gu;
+  let out="", last=0, m;
+  while((m=re.exec(src))){
+    let token=m[0], start=m.index;
+    const before=start?src[start-1]:"";
+    // Do not turn the @/# inside an email/word into a mention/hashtag.
+    if((token[0]==="@"||token[0]==="#") && /[\p{L}\p{N}._]/u.test(before)) continue;
+    // Sentence punctuation after a URL is not part of the link.
+    let suffix="";
+    while(token.length>1 && /[.,!?;:،؛؟]/.test(token[token.length-1])){
+      suffix=token[token.length-1]+suffix; token=token.slice(0,-1);
+    }
+    while(token.length>1 && /[)\]}]/.test(token[token.length-1])){
+      const close=token[token.length-1], open={")":"(","]":"[","}":"{"}[close];
+      if(token.includes(open)) break;
+      suffix=close+suffix; token=token.slice(0,-1);
+    }
+    out+=esc(src.slice(last,start));
+    out+=`<span class="post-link" role="link" tabindex="0" data-post-link="1">${esc(token)}</span>${esc(suffix)}`;
+    last=start+m[0].length;
+  }
+  return out+esc(src.slice(last));
+}
+function shakePostLink(el){
+  if(!el) return;
+  el.classList.remove("shaking");
+  void el.offsetWidth; // restart the animation on every tap
+  el.classList.add("shaking");
+  if(navigator.vibrate) navigator.vibrate([18,35,18]);
+  clearTimeout(el._shakeTimer);
+  el._shakeTimer=setTimeout(()=>el.classList.remove("shaking"),420);
+}
+document.addEventListener("click",e=>{
+  const el=e.target.closest&&e.target.closest("[data-post-link]");
+  if(!el) return;
+  e.preventDefault(); e.stopPropagation();
+  shakePostLink(el);
+},true);
+document.addEventListener("keydown",e=>{
+  const el=e.target.closest&&e.target.closest("[data-post-link]");
+  if(!el || (e.key!=="Enter" && e.key!==" ")) return;
+  e.preventDefault(); e.stopPropagation();
+  shakePostLink(el);
+},true);
 function lastPost(ch){ return ch.posts[ch.posts.length-1]; }
 
 function show(name){
@@ -1818,7 +1871,7 @@ function renderFeed(keepScroll, restorePos){
     h += `<div class="msg-row" data-post-row="${p.id}"><div class="bubble" data-bubble="${p.id}">
       <div class="author" data-author="1">${esc(ch.name.replace(/^📹\s*/,""))}</div>
       ${media}
-      ${p.text?`<div class="msg-text">${esc(p.text)}</div>`:""}
+      ${p.text?`<div class="msg-text">${formatPostText(p.text)}</div>`:""}
       <div class="reactions" dir="ltr">${reactionPills(ch,p)}</div>
       <div class="meta"><svg width="18" height="14" viewBox="0 0 24 18" fill="none" stroke="#8a9ba5" stroke-width="1.7"><path d="M1.5 9S5 2.8 12 2.8 22.5 9 22.5 9 19 15.2 12 15.2 1.5 9 1.5 9z"/><circle cx="12" cy="9" r="3"/></svg><span>${esc(p.views)}</span><span>${esc(fmtTime(p.time))}</span>${p.edited?`<span>معدلة</span>`:""}</div>
     </div><button class="share-btn" data-share="${p.id}" aria-label="مشاركة"><svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M3 11.5L21 3l-6.5 18-3.2-7.3L3 11.5zm8.9.6l1.9 4.3 3.7-10.2-5.6 5.9z"/></svg></button></div>`;
@@ -1856,12 +1909,12 @@ function renderFeed(keepScroll, restorePos){
     let timer=null, longPressed=false;
     b.addEventListener("click",e=>{
       if(longPressed){ longPressed=false; e.preventDefault(); e.stopPropagation(); return; }
-      if(e.target.closest("button,video,.author,.msg-media")) return;
+      if(e.target.closest("button,video,.author,.msg-media,[data-post-link]")) return;
       if(barPostId!==null) hideBar();
     },true);
     b.addEventListener("contextmenu",e=>e.preventDefault());
     b.addEventListener("touchstart",e=>{
-      if(e.target.closest("video,.author,.msg-media")) return;
+      if(e.target.closest("video,.author,.msg-media,[data-post-link]")) return;
       longPressed=false;
       timer=setTimeout(()=>{ longPressed=true; if(navigator.vibrate) navigator.vibrate(10); showBar(+b.dataset.bubble,b); },380);
     },{passive:true});
@@ -2161,12 +2214,12 @@ function renderInfo(){
         ? `<video src="${esc(p.video)}" ${okMedia(p.poster)?`poster="${esc(p.poster)}"`:""} preload="none" muted playsinline data-media-open="${p.id}"></video>`
         : `<img src="${esc(p.photo)}" loading="lazy" alt="" data-media-open="${p.id}">`).join("")}</div>`
     : `<div class="empty">لا توجد وسائط</div>`;
-  else if(infoTab==="links") tabHtml = links.length ? `<div class="links-list">${links.map(esc).join("<br>")}</div>` : `<div class="empty">لا توجد روابط</div>`;
+  else if(infoTab==="links") tabHtml = links.length ? `<div class="links-list">${links.map(formatPostText).join("<br>")}</div>` : `<div class="empty">لا توجد روابط</div>`;
   else tabHtml = `<div class="empty">لا توجد ملفات</div>`;
   $("infoBody").innerHTML = `
     <div class="info-top" id="infoTop" title="عرض الصورة">${avatarHtml(ch.avatarImg||dirAvatar(ch.username),ch.avatar,ch.color,'data-avatar-view="1" role="button" aria-label="عرض صورة القناة"')}
     <div class="info-name">${esc(ch.name)}</div><div class="info-subs">${esc(ch.subs)} مشترك</div></div>
-    ${ch.desc?`<div class="info-desc">${esc(ch.desc)}</div>`:""}
+    ${ch.desc?`<div class="info-desc">${formatPostText(ch.desc)}</div>`:""}
     <div class="info-row"><span class="ic">@</span><span dir="ltr">@${esc(ch.username)}</span></div>
     ${ch.bot?`<div class="info-row"><span class="ic">🤖</span><a href="https://t.me/${esc(ch.bot)}" target="_blank" rel="noopener">@${esc(ch.bot)}</a><span style="color:#707579">للتواصل مع إدارة القناة</span></div>`:""}
     <div class="tabs">
@@ -2251,7 +2304,7 @@ function renderMediaItem(){
   const dateTxt=[fmtDay(p.time),fmtTime(p.time)].filter(Boolean).join("، ");
   $("mvDate").textContent=[dateTxt,(mvIndex+1)+" / "+mvItems.length].filter(Boolean).join("  •  ");
   const cap=cleanText(p.text||"").trim();
-  $("mvCaption").textContent=cap;
+  $("mvCaption").innerHTML=formatPostText(cap);
   $("mvCaption").style.display=cap?"block":"none";
   $("mvCaption").scrollTop=0;
   const wrap=$("mvProgressWrap"), play=$("mvPlay");
