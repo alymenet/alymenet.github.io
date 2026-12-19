@@ -67,6 +67,9 @@ html,body{margin:0;height:100%;font-family:Roboto,-apple-system,"Segoe UI","Noto
 .pinned-prev{color:#707579;font-size:14.5px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .feed{position:relative;z-index:2;flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;scroll-behavior:smooth;padding:8px 8px 14px}
 .date-pill{width:max-content;margin:12px auto 8px;background:rgba(84,124,72,.48);color:#fff;border-radius:15px;padding:4px 13px;font-size:14px;font-weight:600;line-height:1.25}
+.unread-divider{display:flex;align-items:center;gap:10px;margin:14px 2px 8px;color:#fff;font-size:13.5px;font-weight:600}
+.unread-divider::before,.unread-divider::after{content:"";flex:1;height:1px;background:rgba(255,255,255,.55)}
+.unread-divider span{background:rgba(84,124,72,.55);border-radius:13px;padding:3px 12px;line-height:1.3}
 .msg-row{display:flex;align-items:flex-end;gap:6px;margin:6px 0;direction:ltr}
 .bubble{background:#fff;border-radius:18px 18px 18px 5px;box-shadow:0 1px 2px rgba(0,0,0,.13);padding:8px 11px;max-width:min(92%,calc(100% - 52px));width:fit-content;min-width:180px;direction:rtl;position:relative}
 .author{color:#3390EC;font-size:15px;font-weight:600;line-height:1.3;text-align:left;direction:ltr;margin-bottom:1px;cursor:pointer}
@@ -182,7 +185,19 @@ const channels = {};
 const order = [];
 let current = null, screen = "list", muted = {}, unread = {}, myReactions = {}, barPostId = null, infoTab = "media", filterText = "";
 try { myReactions = JSON.parse(localStorage.getItem("myReactions") || "{}"); } catch(e) {}
-for (const k of Object.keys(EMBEDDED)) { channels[k] = EMBEDDED[k]; order.push(k); unread[k] = Math.min(20, EMBEDDED[k].posts.length); }
+/* Per-channel read position, saved on this visitor's device only:
+   { username: {lastSeenId, scrollTop, anchorId, anchorOffset} }.
+   lastSeenId only ever moves forward (furthest post reached); the scroll
+   anchor restores the exact spot left, even when re-reading older posts. */
+let readPos = {}, unreadDivider = {};
+try { readPos = JSON.parse(localStorage.getItem("channelReadPos") || "{}") || {}; } catch(e) { readPos = {}; }
+function unreadCount(ch){
+  const pos = readPos[ch.username];
+  if(!pos || !pos.lastSeenId) return ch.posts.length;
+  return ch.posts.filter(p=>p.id > pos.lastSeenId).length;
+}
+function refreshUnread(key){ const ch=channels[key]; if(ch) unread[key]=unreadCount(ch); }
+for (const k of Object.keys(EMBEDDED)) { channels[k] = EMBEDDED[k]; order.push(k); refreshUnread(k); }
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -233,12 +248,13 @@ function pushNav(entry){
   try{ history.pushState({depth:navDepth},""); }catch(e){}
 }
 function applyNav(entry){
-  if(entry.screen==="channel"){ current = entry.channel; show("channel"); renderFeed(true); }
+  if(entry.screen==="channel"){ current = entry.channel; show("channel"); renderFeed(false, !!readPos[current]); }
   else if(entry.screen==="info"){ show("info"); renderInfo(); }
   else if(entry.screen==="simple"){ $("rows").innerHTML = `<div class="simple">${esc(entry.label||"")}</div>`; renderNav(entry.nav); show("simple"); }
   else { renderList(); show("list"); }
 }
 function stepBack(){
+  if(screen==="channel") updateReadPos();
   const top = navStack.pop();
   if(!top) return;
   if(top.bar){ barEntry = false; hideBarUI(); return; }
@@ -277,7 +293,7 @@ async function openSearchUsername(raw){
   const ch = await fetchChannel(username);
   if(ch && ch.posts.length){
     channels[ch.username]=ch; if(!order.includes(ch.username)) order.push(ch.username);
-    unread[ch.username]=0; $("searchInput").value=""; openChannel(ch.username);
+    refreshUnread(ch.username); $("searchInput").value=""; openChannel(ch.username);
   } else toast("لا توجد نتائج");
 }
 function renderList(){
@@ -295,7 +311,7 @@ function renderList(){
       <div class="row-main">
         <div class="row-top"><div class="row-name">${esc(ch.name)} ${muted[ch.username]?"🔕":""}</div><div class="row-time">${esc(fmtTime(p&&p.time))}</div></div>
         <div class="row-bot"><div class="row-prev">${esc((p&&p.text||"").replace(/\n/g," ").slice(0,60))}</div>
-        ${unread[ch.username]?`<div class="badge ${unread[ch.username]>0?"new":""}">${unread[ch.username]}</div>`:""}</div>
+        ${unreadCount(ch)?`<div class="badge new">${unreadCount(ch)}</div>`:""}</div>
       </div></div>`;
   }).join("");
   if(showOpenRow){
@@ -321,23 +337,61 @@ function reactionPills(ch,p){
   }
   return h;
 }
-function renderFeed(keepScroll){
+let savePosTimer = null;
+function rowTopInFeed(feed,row){
+  return row.getBoundingClientRect().top - feed.getBoundingClientRect().top + feed.scrollTop;
+}
+function captureAnchor(feed){
+  const fr = feed.getBoundingClientRect();
+  for(const row of feed.querySelectorAll("[data-post-row]")){
+    const r = row.getBoundingClientRect();
+    if(r.bottom > fr.top + 4) return {anchorId:+row.dataset.postRow, anchorOffset:r.top - fr.top};
+  }
+  return null;
+}
+function updateReadPos(){
+  if(screen!=="channel" || !current || filterText) return;
+  const ch = channels[current]; if(!ch || !ch.posts.length) return;
+  const feed = $("feed"), fr = feed.getBoundingClientRect();
+  let furthest = 0;
+  for(const row of feed.querySelectorAll("[data-post-row]")){
+    const r = row.getBoundingClientRect();
+    if(r.top < fr.bottom - 24 && r.bottom > fr.top) furthest = Math.max(furthest, +row.dataset.postRow);
+  }
+  const prev = readPos[current] || {};
+  const anchor = captureAnchor(feed) || {};
+  readPos[current] = {
+    lastSeenId: Math.max(prev.lastSeenId||0, furthest),
+    scrollTop: Math.round(feed.scrollTop),
+    anchorId: anchor.anchorId || prev.anchorId || null,
+    anchorOffset: (anchor.anchorOffset!=null ? Math.round(anchor.anchorOffset) : (prev.anchorOffset||0))
+  };
+  refreshUnread(current);
+  try{ localStorage.setItem("channelReadPos", JSON.stringify(readPos)); }catch(e){}
+}
+function scheduleSaveReadPos(){
+  clearTimeout(savePosTimer);
+  savePosTimer = setTimeout(updateReadPos, 250);
+}
+function renderFeed(keepScroll, restorePos){
   const ch = channels[current]; if(!ch) return;
   const feed = $("feed");
   const wasBottom = feed.scrollHeight - feed.scrollTop - feed.clientHeight < 120;
   const prevTop = feed.scrollTop;
+  const prevAnchor = (keepScroll && !wasBottom) ? captureAnchor(feed) : null;
   $("headPill").innerHTML = `<div class="avatar" style="background:${esc(ch.color)}">${esc(ch.avatar)}</div>
     <div style="min-width:0"><div class="head-name">${esc(ch.name)} ${muted[ch.username]?"🔕":""}</div>
     <div class="head-subs">${esc(ch.subs)} مشترك</div></div>`;
   let h="", lastDay="";
   const posts = filterText ? ch.posts.filter(p=>p.text.includes(filterText)) : ch.posts;
   for(const p of posts){
+    if(!filterText && unreadDivider[current]===p.id) h += `<div class="unread-divider" id="unreadDivider"><span>رسائل جديدة</span></div>`;
     const dk = dayKey(p.time);
     if(dk && dk!==lastDay){ h += `<div class="date-pill">${esc(fmtDay(p.time))}</div>`; lastDay=dk; }
     let media="";
     if(p.video && okMedia(p.video)) media = `<div class="msg-media"><video src="${esc(p.video)}" ${okMedia(p.poster)?`poster="${esc(p.poster)}"`:""} controls preload="none" playsinline></video>${p.duration?`<span class="vid-dur">${esc(p.duration)}</span>`:""}</div>`;
     else if(p.photo && okMedia(p.photo)) media = `<div class="msg-media"><img src="${esc(p.photo)}" loading="lazy" alt=""></div>`;
-    h += `<div class="msg-row"><div class="bubble" data-bubble="${p.id}">
+    h += `<div class="msg-row" data-post-row="${p.id}"><div class="bubble" data-bubble="${p.id}">
       <div class="author" data-author="1">${esc(ch.name.replace(/^📹\s*/,""))}</div>
       ${media}
       ${p.text?`<div class="msg-text">${esc(p.text)}</div>`:""}
@@ -365,16 +419,43 @@ function renderFeed(keepScroll){
     b.addEventListener("touchend",()=>clearTimeout(timer));
     b.addEventListener("touchmove",()=>clearTimeout(timer),{passive:true});
   });
-  if(keepScroll && !wasBottom) feed.scrollTop = prevTop;
+  if(restorePos && readPos[current]){
+    const pos = readPos[current];
+    const row = pos.anchorId ? feed.querySelector(`[data-post-row="${pos.anchorId}"]`) : null;
+    const divider = feed.querySelector("#unreadDivider");
+    feed.style.scrollBehavior = "auto";
+    if(row) feed.scrollTop = Math.max(0, rowTopInFeed(feed,row) - (pos.anchorOffset||0));
+    else if(divider) feed.scrollTop = Math.max(0, rowTopInFeed(feed,divider) - 70);
+    else feed.scrollTop = Math.min(pos.scrollTop||0, feed.scrollHeight);
+    feed.style.scrollBehavior = "";
+  }
+  else if(keepScroll && !wasBottom){
+    const row = prevAnchor ? feed.querySelector(`[data-post-row="${prevAnchor.anchorId}"]`) : null;
+    feed.style.scrollBehavior = "auto";
+    feed.scrollTop = row ? Math.max(0, rowTopInFeed(feed,row) - prevAnchor.anchorOffset) : prevTop;
+    feed.style.scrollBehavior = "";
+  }
   else feed.scrollTop = feed.scrollHeight;
   $("muteBtn").textContent = muted[ch.username] ? "إلغاء كتم الصوت" : "كتم الصوت";
 }
 function openChannel(username){
   if(!channels[username]) return;
+  if(screen==="channel" && current && current!==username) updateReadPos();
   hideBar();
-  current = username; unread[username]=0; filterText="";
+  current = username; filterText="";
+  const pos = readPos[username];
+  const firstUnread = (pos && pos.lastSeenId)
+    ? channels[username].posts.find(p=>p.id > pos.lastSeenId)
+    : channels[username].posts[0];
+  unreadDivider[username] = firstUnread ? firstUnread.id : null;
   pushNav({screen:"channel", channel:username});
-  show("channel"); renderFeed(false);
+  show("channel"); renderFeed(false, !!pos);
+  if(!pos){
+    const f=$("feed"); f.style.scrollBehavior="auto"; f.scrollTop=0; f.style.scrollBehavior="";
+    const n=unreadCount(channels[username]);
+    if(n>0){ const pill=$("newPill"); pill.textContent="منشورات جديدة ("+n+") ↓"; pill.style.display="block"; }
+  }
+  scheduleSaveReadPos();
 }
 function toggleReaction(postId,emoji){
   const key = current+"/"+postId;
@@ -420,6 +501,7 @@ document.addEventListener("click",e=>{
 });
 function openInfo(){
   const ch=channels[current]; if(!ch || screen==="info") return;
+  updateReadPos();
   hideBar();
   infoTab="media";
   pushNav({screen:"info"});
@@ -465,7 +547,10 @@ $("chanSearchBtn").onclick=()=>{
 $("feed").addEventListener("scroll",()=>{
   const f=$("feed");
   if(f.scrollHeight-f.scrollTop-f.clientHeight<120) $("newPill").style.display="none";
+  scheduleSaveReadPos();
 },{passive:true});
+document.addEventListener("visibilitychange",()=>{ if(document.hidden) updateReadPos(); });
+window.addEventListener("pagehide",updateReadPos);
 $("newPill").onclick=()=>{ const f=$("feed"); f.scrollTo({top:f.scrollHeight,behavior:"smooth"}); $("newPill").style.display="none"; };
 $("searchInput").addEventListener("input",renderList);
 $("searchInput").addEventListener("keydown",e=>{
@@ -547,9 +632,10 @@ async function poll(){
       if(screen==="channel" && current===key){
         const f=$("feed"), atBottom=f.scrollHeight-f.scrollTop-f.clientHeight<160;
         renderFeed(true);
-        if(!atBottom){ const pill=$("newPill"); pill.textContent="منشورات جديدة ("+added+") ↓"; pill.style.display="block"; }
+        if(atBottom) scheduleSaveReadPos();
+        else { const pill=$("newPill"); pill.textContent="منشورات جديدة ("+added+") ↓"; pill.style.display="block"; }
       } else {
-        unread[key]=(unread[key]||0)+added;
+        refreshUnread(key);
         if(screen==="list") renderList();
       }
     } else if(screen==="channel" && current===key) renderFeed(true);
