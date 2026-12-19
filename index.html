@@ -144,11 +144,13 @@ body.searching .list-head,body.searching .install-banner,body.searching #bottomN
 .bubble{cursor:pointer}
 .author,.meta,.reactions{-webkit-user-select:none;user-select:none}
 /* Long-press post menu (Telegram-style): reactions bar + copy options */
-#postMenu{position:absolute;z-index:92;min-width:228px;max-width:calc(100% - 16px);background:#fff;border-radius:16px;box-shadow:0 6px 28px rgba(0,0,0,.28);overflow:hidden;display:none;animation:barPop .16s ease}
+#postMenu{position:absolute;z-index:92;width:min(360px,calc(100% - 24px));background:#fff;border-radius:22px;box-shadow:0 8px 34px rgba(0,0,0,.30);overflow:hidden;display:none;animation:barPop .16s ease;padding:8px 0}
 #postMenu.open{display:block}
-#postMenu button{display:flex;align-items:center;gap:14px;width:100%;border:0;background:#fff;font-family:inherit;font-size:16.5px;padding:14px 18px;cursor:pointer;text-align:right;color:#000;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#postMenu button{display:flex;align-items:center;gap:22px;width:100%;border:0;background:#fff;font-family:inherit;font-size:20px;line-height:1.2;padding:17px 26px;cursor:pointer;text-align:right;color:#000;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #postMenu button:active{background:#f1f1f2}
-#postMenu button svg{flex:none;color:#707579}
+#postMenu button svg{flex:none;color:#000}
+#reactionBar button.bar-star{background:#FAEFD5}
+#reactionBar button.bar-star img{width:32px;height:32px}
 #toast{position:absolute;z-index:70;pointer-events:none;bottom:96px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.78);color:#fff;border-radius:18px;padding:9px 18px;font-size:15px;display:none;white-space:nowrap}
 /* info */
 .info-head{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 12px 6px}
@@ -288,9 +290,11 @@ body.searching .list-head,body.searching .install-banner,body.searching #bottomN
   <div id="reactionBar"></div>
   <div id="reactionGrid"></div>
   <div id="postMenu" role="menu" aria-label="خيارات المنشور">
-    <button type="button" data-post-menu="copy"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>نسخ النص</button>
-    <button type="button" data-post-menu="select"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7V5a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v2M12 4v16M9 20h6"/></svg>تحديد النص</button>
-    <button type="button" data-post-menu="share"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3L10.5 13.5M21 3l-6.8 18-3.7-7.5L3 9.8z"/></svg>مشاركة</button>
+    <button type="button" data-post-menu="reply"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17l-6-6 6-6M3 11h11a7 7 0 0 1 7 7v1"/></svg>رد</button>
+    <button type="button" data-post-menu="copy"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>نسخ</button>
+    <button type="button" data-post-menu="copy-link"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 10a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>نسخ الرابط</button>
+    <button type="button" data-post-menu="forward"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 17l6-6-6-6M21 11H10a7 7 0 0 0-7 7v1"/></svg>تحويل</button>
+    <button type="button" data-post-menu="report"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5h.01"/></svg>إبلاغ</button>
   </div>
   <div id="toast"></div>
   <div id="photoViewer" role="dialog" aria-label="صورة القناة"><button id="photoClose" aria-label="إغلاق">✕</button><div id="photoViewerBody" style="display:contents"></div><div class="pv-name" id="photoViewerName"></div></div>
@@ -2151,13 +2155,15 @@ function bindBubbleGestures(feed){
     const b=e.target.closest && e.target.closest("[data-bubble]");
     if(!b) return;
     clear(); pressBubble=b; startX=e.clientX; startY=e.clientY;
+    const px=e.clientX, py=e.clientY;
     timer=setTimeout(()=>{
       suppressBubbleClickUntil=Date.now()+700;
       if(navigator.vibrate) navigator.vibrate(12);
+      selectWordAt(px,py,b);
       showBar(+b.dataset.bubble,b);
       showPostMenu(+b.dataset.bubble,b);
       clear();
-    },350);
+    },500); /* Telegram-like long-press delay: menu/bar after ~500ms, not instantly */
   },{passive:true});
   feed.addEventListener("pointermove",e=>{
     if(!timer) return;
@@ -2227,7 +2233,7 @@ let barBuilt = false;
 function buildBarOnce(){
   if(barBuilt) return; barBuilt = true;
   const bar=$("reactionBar"), grid=$("reactionGrid");
-  bar.innerHTML = REACTION_SET.slice(0,8).map(e=>`<button type="button" data-bar="${e}">${emojiImg(e)}</button>`).join("") + `<button type="button" data-expand="1">⌄</button>`;
+  bar.innerHTML = `<button type="button" class="bar-star" data-bar="⭐">${emojiImg("⭐")}</button>` + ["❤️","😭","🥰","🔥","😁","👏"].map(e=>`<button type="button" data-bar="${e}">${emojiImg(e)}</button>`).join("") + `<button type="button" data-expand="1">⌄</button>`;
   grid.innerHTML = REACTION_SET.map(e=>`<button type="button" data-grid="${e}">${emojiImg(e)}</button>`).join("");
   bar.querySelectorAll("[data-bar]").forEach(b=>b.onclick=e=>{
     e.preventDefault(); e.stopPropagation();
@@ -2294,21 +2300,39 @@ function showPostMenu(postId,anchor){
   postMenuPostId=postId;
   menu.classList.add("open");
   const app=$("app").getBoundingClientRect(), r=anchor.getBoundingClientRect();
-  const mw=menu.offsetWidth||228, mh=menu.offsetHeight||168;
-  menu.style.left=Math.max(8,Math.min(r.left-app.left,Math.max(8,app.width-mw-8)))+"px";
-  const belowTop=r.bottom-app.top+6, aboveTop=r.top-app.top-mh-6;
+  const mw=menu.offsetWidth||340, mh=menu.offsetHeight||340;
+  menu.style.left=Math.max(8,Math.min(r.left-app.left+54,Math.max(8,app.width-mw-8)))+"px";
+  const barTop=parseFloat($("reactionBar").style.top);
   let top;
-  if(belowTop+mh<=app.height-8){
-    top=belowTop;
-    /* Reaction bar sits below the bubble when it is near the top. */
-    const barTop=parseFloat($("reactionBar").style.top)||0;
-    if(Math.abs(barTop-belowTop)<58 && top+58+mh<=app.height-8) top+=58;
-  }else{
-    top=Math.max(64,aboveTop);
-    const barTop=parseFloat($("reactionBar").style.top)||0;
-    if(top+mh>barTop && top-58>=64) top-=58;
-  }
+  if(!isNaN(barTop) && barTop+60+mh<=app.height-8) top=barTop+60;
+  else if(!isNaN(barTop) && barTop-mh-8>=64) top=barTop-mh-8;
+  else top=Math.min(r.bottom-app.top+6,Math.max(64,app.height-mh-8));
   menu.style.top=Math.max(64,Math.min(top,Math.max(64,app.height-mh-8)))+"px";
+}
+function selectWordAt(x,y,bubble){
+  /* Partial selection, word by word: long-press selects the word under
+     the finger; native handles then extend it word/char by char. */
+  try{
+    let range=null;
+    if(document.caretRangeFromPoint) range=document.caretRangeFromPoint(x,y);
+    else if(document.caretPositionFromPoint){
+      const pos=document.caretPositionFromPoint(x,y);
+      if(pos){ range=document.createRange(); range.setStart(pos.offsetNode,pos.offset); range.collapse(true); }
+    }
+    if(!range || range.startContainer.nodeType!==3) return false;
+    const textEl=bubble.querySelector(".msg-text");
+    if(!textEl || !textEl.contains(range.startContainer)) return false;
+    const node=range.startContainer, txt=node.textContent||"";
+    let a=Math.min(range.startOffset,txt.length), b=a;
+    const isWord=c=>/[\p{L}\p{N}_]/u.test(c||"");
+    while(a>0 && isWord(txt[a-1])) a--;
+    while(b<txt.length && isWord(txt[b])) b++;
+    if(a===b) return false;
+    const sel=window.getSelection(), r2=document.createRange();
+    r2.setStart(node,a); r2.setEnd(node,b);
+    sel.removeAllRanges(); sel.addRange(r2);
+    return true;
+  }catch(e){ return false; }
 }
 async function copyTextToClipboard(txt,msg){
   try{
@@ -2333,18 +2357,20 @@ document.querySelectorAll("[data-post-menu]").forEach(btn=>{
     const postId=postMenuPostId, action=btn.dataset.postMenu;
     const {ch,p}=postById(postId);
     if(!ch||!p){ hideBar(); return; }
-    if(action==="copy"){
+    if(action==="reply"){
+      hideBar(); toast("لا تستطيع الرد عبر الرابط");
+    }else if(action==="report"){
+      hideBar(); toast("لا تستطيع الإبلاغ عبر الرابط");
+    }else if(action==="copy"){
+      const sel=window.getSelection&&window.getSelection();
+      const bubble=$("feed").querySelector(`[data-bubble="${postId}"]`);
+      const partial=(sel&&!sel.isCollapsed&&bubble&&bubble.contains(sel.anchorNode))?String(sel).trim():"";
       hideBar();
-      await copyTextToClipboard(shareText(ch,p),"تم نسخ المنشور");
-    }else if(action==="select"){
+      await copyTextToClipboard(partial||shareText(ch,p),"تم نسخ النص");
+    }else if(action==="copy-link"){
       hideBar();
-      const el=$("feed").querySelector(`[data-bubble="${postId}"] .msg-text`);
-      if(el && window.getSelection){
-        const range=document.createRange(); range.selectNodeContents(el);
-        const sel=window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
-        toast("تم تحديد النص");
-      }else toast("لا يوجد نص في هذا المنشور");
-    }else if(action==="share"){
+      await copyTextToClipboard("https://t.me/"+ch.username+"/"+p.id,"تم نسخ الرابط");
+    }else if(action==="forward"){
       hideBar();
       const title=ch.name.replace(/^📹\s*/,""), txt=shareText(ch,p);
       if(navigator.share){
