@@ -262,7 +262,7 @@ body.searching .list-head,body.searching .install-banner,body.searching #bottomN
     </div>
     <div class="install-banner" id="installBanner">
       <div class="install-icon">قا</div>
-      <div class="install-txt">ثبّت التطبيق على شاشتك<div class="install-sub">اضغط تثبيت عشان تصير القناة عندك مثل تطبيق: تفتحها أي وقت وترجع لها من نفس المكان، والمنشورات تنزل مباشرة أول بأول، بدون شريط المتصفح</div></div>
+      <div class="install-txt">ثبّت التطبيق على شاشتك الرئيسية<div class="install-sub">اضغط «تثبيت» لتصبح القناة لديك كتطبيق: تفتحها في أي وقت وتعود إليها من المكان نفسه، وتصلك المنشورات مباشرة أولًا بأول، من دون شريط المتصفح</div></div>
       <button class="install-btn" id="installBtn">تثبيت</button>
       <button class="install-close" id="installClose" aria-label="إغلاق">✕</button>
     </div>
@@ -614,7 +614,7 @@ function renderSimple(nav){
     bindSearchRows(rows);
   }else if(nav==="settings"){
     rows.innerHTML=`<div class="search-count">الإعدادات</div><div class="simple-list">
-      <div class="set-row" id="setInstall"><div style="flex:1">تثبيت التطبيق<div class="set-sub">يفتح مثل تيليجرام بدون شريط المتصفح</div></div><span>›</span></div>
+      <div class="set-row" id="setInstall"><div style="flex:1">تثبيت التطبيق<div class="set-sub">يُفتح كتطبيق تيليجرام من دون شريط المتصفح</div></div><span>›</span></div>
       <div class="set-row" id="setClearHist"><div style="flex:1">مسح سجل البحث<div class="set-sub">${searchHistory.length} قناة في السجل</div></div><span>›</span></div>
       <div class="set-row" id="setClearReact"><div style="flex:1">مسح تفاعلاتي<div class="set-sub">التفاعلات محلية على هذا الجهاز</div></div><span>›</span></div>
       <div class="set-row" id="setUnmute"><div style="flex:1">إلغاء كتم كل القنوات<div class="set-sub">إشعارات القنوات المثبتة</div></div><span>›</span></div>
