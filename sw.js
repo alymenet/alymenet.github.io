@@ -3,7 +3,7 @@
    so HTML/assets are never stale when online. Cache is only an
    offline fallback. Cross-origin requests (channel data, media)
    always go straight to the network. */
-const CACHE = "alymenet-v48";
+const CACHE = "alymenet-v49";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg"];
 
 self.addEventListener("install", (event) => {
