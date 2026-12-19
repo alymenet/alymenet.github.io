@@ -103,6 +103,9 @@ body.searching .list-head,body.searching .install-banner,body.searching #bottomN
 .pill:active{transform:scale(.96)}
 .pill *{pointer-events:none!important}
 .pill.sel{background:#3390EC;color:#fff}
+.pill.add-react{min-width:52px;padding:0 9px;background:#F0F2F5;color:#707579}
+.pill.add-react .add-plus{font-size:16px;font-weight:700;line-height:1;margin-inline-start:-3px}
+.pill.add-react:active{background:#DEEEFB}
 .pill.sel .cnt{color:#fff}
 .pill .em,.pill .cnt{pointer-events:none}
 .bubble{-webkit-touch-callout:none}
@@ -130,12 +133,12 @@ body.searching .list-head,body.searching .install-banner,body.searching #bottomN
 .set-row{display:flex;align-items:center;gap:12px;padding:14px 18px;cursor:pointer;font-size:16px}
 .set-row .set-sub{font-size:13px;color:#8a9ba5}
 .set-row:active{background:#f4f4f5}
-#reactionBar{position:absolute;z-index:90;max-width:calc(100% - 16px);overflow-x:auto;scrollbar-width:none;animation:barPop .16s ease}touch-action:manipulation;background:#fff;border-radius:26px;box-shadow:0 2px 12px rgba(0,0,0,.22);padding:4px 6px;display:none;gap:1px;align-items:center;height:52px}
+#reactionBar{position:absolute;z-index:90;max-width:calc(100% - 16px);overflow-x:auto;scrollbar-width:none;animation:barPop .16s ease;touch-action:manipulation;background:#fff;border-radius:26px;box-shadow:0 2px 12px rgba(0,0,0,.22);padding:4px 6px;display:none;gap:1px;align-items:center;height:52px}
 #reactionBar button{background:none;border:0;font-size:26px;cursor:pointer;padding:0;border-radius:50%;width:44px;height:44px;display:flex;align-items:center;justify-content:center;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #reactionBar button:active{transform:scale(1.25)}
 #reactionBar button.sel,#reactionGrid button.sel{background:#DEEEFB}
 #reactionBar button[data-expand]{background:#F0F2F5;color:#707579;font-size:20px;width:36px;height:36px;margin-inline-start:2px}
-#reactionGrid{position:absolute;z-index:91;max-width:calc(100% - 16px);animation:barPop .16s ease}touch-action:manipulation;background:#fff;border-radius:16px;box-shadow:0 4px 18px rgba(0,0,0,.3);padding:10px;display:none;grid-template-columns:repeat(7,40px);gap:2px}
+#reactionGrid{position:absolute;z-index:91;max-width:calc(100% - 16px);animation:barPop .16s ease;touch-action:manipulation;background:#fff;border-radius:16px;box-shadow:0 4px 18px rgba(0,0,0,.3);padding:10px;display:none;grid-template-columns:repeat(7,40px);gap:2px}
 #reactionGrid button{background:none;border:0;font-size:24px;cursor:pointer;padding:5px;border-radius:10px}
 @keyframes barPop{from{opacity:0;transform:translateY(8px) scale(.94)}to{opacity:1;transform:none}}
 .bubble{cursor:pointer;-webkit-user-select:none;user-select:none}
@@ -1773,6 +1776,11 @@ function reactionPills(ch,p){
     if(seen.has(normEmoji(e))) continue;
     h += `<button type="button" class="pill sel" data-react="${p.id}" data-emoji="${esc(e)}" aria-pressed="true"><span class="em">${emojiImg(e)}</span><span class="cnt">1</span></button>`;
   }
+  /* Always show an add-reaction button on EVERY post — new, old,
+     live-arrived, and posts with no existing reactions (which
+     otherwise render no pill at all, leaving nothing to tap,
+     especially on media-only posts where tapping opens the viewer). */
+  h += `<button type="button" class="pill add-react" data-add-react="${p.id}" aria-label="إضافة تفاعل"><span class="em">${emojiImg("🙂")}</span><span class="add-plus">+</span></button>`;
   return h;
 }
 function rowTopInFeed(feed,row){
@@ -2160,6 +2168,12 @@ function bindReactionPills(scope){
   if(!scope || scope._reactBound) return;
   scope._reactBound=true;
   scope.addEventListener("click",function(e){
+    var add=e.target.closest ? e.target.closest("[data-add-react]") : null;
+    if(add){
+      e.preventDefault(); e.stopPropagation();
+      toggleBar(+add.dataset.addReact, add.closest("[data-bubble]")||add);
+      return;
+    }
     var b=e.target.closest ? e.target.closest("[data-react]") : null;
     if(!b) return;
     e.preventDefault(); e.stopPropagation();
@@ -2215,6 +2229,9 @@ function buildBarOnce(){
 }
 function showBar(postId,anchor){
   buildBarOnce();
+  if(!anchor || !document.contains(anchor))
+    anchor = $("feed").querySelector(`[data-bubble="${postId}"]`) || anchor;
+  if(!anchor) return;
   if(barPostId === null && !barEntry){ barEntry = true; pushNav({bar:true}); }
   barPostId = postId; barOpenedAt = Date.now(); barScrollTop = $("feed").scrollTop;
   const mine = (myReactions[current+"/"+postId]||[]).slice(-1).map(normEmoji);
@@ -2244,7 +2261,7 @@ function hideBar(){
   }
 }
 function closeBarOnOutside(e){
-  if(barPostId!==null && !e.target.closest("#reactionBar,#reactionGrid,[data-bubble],[data-star],[data-react]")) hideBar();
+  if(barPostId!==null && !e.target.closest("#reactionBar,#reactionGrid,[data-bubble],[data-star],[data-react],[data-add-react]")) hideBar();
 }
 document.addEventListener("pointerdown",closeBarOnOutside);
 document.addEventListener("click",closeBarOnOutside);
