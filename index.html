@@ -105,8 +105,18 @@ body.searching .list-head,body.searching .install-banner,body.searching #bottomN
 .pill::after{content:"";position:absolute;inset:-8px -4px}
 .pill:active{transform:scale(.96)}
 .pill *{pointer-events:none!important}
-.pill.sel{background:#3390EC;color:#fff}
+ .pill.sel{background:#3390EC;color:#fff}
 .pill.sel .cnt{color:#fff}
+/* Telegram reaction tap: pill pulses, emoji bounces, burst flies up */
+.pill.pop{animation:pillPulse .48s cubic-bezier(.34,1.56,.64,1);will-change:transform}
+.pill.pop .em{animation:emojiBounce .52s cubic-bezier(.34,1.56,.64,1);will-change:transform}
+.pill.pop .cnt{animation:cntPop .42s cubic-bezier(.34,1.56,.64,1)}
+@keyframes pillPulse{0%{transform:scale(.9);box-shadow:0 0 0 0 rgba(51,144,236,.45)}35%{transform:scale(1.14);box-shadow:0 0 0 7px rgba(51,144,236,.18)}55%{transform:scale(.97)}75%{transform:scale(1.05)}100%{transform:scale(1);box-shadow:0 0 0 0 rgba(51,144,236,0)}}
+@keyframes emojiBounce{0%{transform:translateY(0) scale(.6) rotate(0)}35%{transform:translateY(-7px) scale(1.45) rotate(-8deg)}60%{transform:translateY(1px) scale(.92) rotate(4deg)}80%{transform:translateY(-2px) scale(1.12) rotate(0)}100%{transform:translateY(0) scale(1)}}
+@keyframes cntPop{0%{transform:scale(.6)}50%{transform:scale(1.35)}100%{transform:scale(1)}}
+.fly-emoji{position:fixed;z-index:300;pointer-events:none;display:flex;align-items:center;justify-content:center;will-change:transform,opacity;filter:drop-shadow(0 3px 6px rgba(0,0,0,.25))}
+.fly-emoji img{width:100%;height:100%;display:block}
+@media (prefers-reduced-motion:reduce){.pill.pop,.pill.pop .em,.pill.pop .cnt{animation:none}}
 .pill .em,.pill .cnt{pointer-events:none}
 .bubble{-webkit-touch-callout:default}
 #reactionBar button img,#reactionGrid button img{pointer-events:none}
@@ -2274,7 +2284,7 @@ function bindReactionPills(scope){
     if(!b) return;
     e.preventDefault(); e.stopPropagation();
     if(barPostId!==null) hideBar();
-    toggleReaction(+b.dataset.react, b.dataset.emoji);
+    toggleReaction(+b.dataset.react, b.dataset.emoji, b);
   });
 }
 function updateReactionPills(postId){
@@ -2284,18 +2294,84 @@ function updateReactionPills(postId){
   if(!box) return;
   box.innerHTML = reactionPills(ch, post);
 }
-function toggleReaction(postId,emoji){
+function reactionRect(source){
+  if(!source) return null;
+  if(typeof source.left==="number" && typeof source.top==="number")
+    return (source.width||source.height) ? source : null;
+  try{ const r=source.getBoundingClientRect();
+    return (r.width||r.height) ? {left:r.left,top:r.top,width:r.width,height:r.height} : null;
+  }catch(e){ return null; }
+}
+function flyEmoji(emoji,rect,added){
+  /* Telegram-style burst: the tapped emoji pops big, flies up and
+     fades, with small copies scattering around it. Fixed overlay,
+     pointer-events none, removed when done. */
+  if(!rect || (window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches)) return;
+  const cx=rect.left+rect.width/2, cy=rect.top+rect.height/2;
+  function spawn(size){
+    const el=document.createElement("span");
+    el.className="fly-emoji";
+    el.style.width=size+"px"; el.style.height=size+"px";
+    el.style.left=(cx-size/2)+"px"; el.style.top=(cy-size/2)+"px";
+    el.innerHTML=emojiImg(emoji);
+    const im=el.querySelector("img"); if(im){ im.loading="eager"; }
+    document.body.appendChild(el);
+    return el;
+  }
+  const main=spawn(46);
+  const anim=main.animate(added ? [
+    {transform:"translate3d(0,0,0) scale(.55) rotate(0deg)",opacity:1,offset:0},
+    {transform:"translate3d(0,-20px,0) scale(1.5) rotate(-7deg)",opacity:1,offset:.35},
+    {transform:"translate3d(0,-42px,0) scale(1.12) rotate(4deg)",opacity:1,offset:.62},
+    {transform:"translate3d(0,-78px,0) scale(.9) rotate(0deg)",opacity:0,offset:1}
+  ] : [
+    {transform:"translate3d(0,0,0) scale(1.25)",opacity:1,offset:0},
+    {transform:"translate3d(0,10px,0) scale(.55)",opacity:0,offset:1}
+  ],{duration:added?720:380,easing:"cubic-bezier(.22,1,.36,1)",fill:"forwards"});
+  const done=()=>main.remove();
+  if(anim && anim.finished) anim.finished.then(done).catch(done); else setTimeout(done,760);
+  if(!added) return;
+  for(let i=0;i<8;i++){
+    const size=15+Math.random()*9, el=spawn(size);
+    const ang=(-160+i*23+Math.random()*14)*Math.PI/180;
+    const dist=46+Math.random()*42;
+    const dx=Math.cos(ang)*dist, dy=Math.sin(ang)*dist-34;
+    const rot=(Math.random()*70-35).toFixed(0);
+    const a=el.animate([
+      {transform:"translate3d(0,0,0) scale(.4) rotate(0deg)",opacity:1,offset:0},
+      {transform:`translate3d(${dx*.65}px,${dy*.75-12}px,0) scale(1.15) rotate(${rot*.6}deg)`,opacity:1,offset:.55},
+      {transform:`translate3d(${dx}px,${dy}px,0) scale(.7) rotate(${rot}deg)`,opacity:0,offset:1}
+    ],{duration:620+Math.random()*240,delay:30+i*18,easing:"cubic-bezier(.17,.67,.35,1)",fill:"forwards"});
+    const rm=()=>el.remove();
+    if(a && a.finished) a.finished.then(rm).catch(rm); else setTimeout(rm,920);
+  }
+}
+function pulsePill(postId,emoji){
+  const box=$("feed").querySelector(`[data-bubble="${postId}"] .reactions`);
+  if(!box) return;
+  const pill=[...box.querySelectorAll("[data-react]")]
+    .find(b=>normEmoji(b.dataset.emoji)===normEmoji(emoji));
+  if(!pill) return;
+  pill.classList.remove("pop"); void pill.offsetWidth;
+  pill.classList.add("pop");
+  setTimeout(()=>pill.classList.remove("pop"),560);
+}
+function toggleReaction(postId,emoji,source){
   if(!current || !postId || !emoji) return;
+  const rect=reactionRect(source);
   const key = current+"/"+postId;
   /* Exactly one reaction per post, like Telegram: choosing a
      different emoji replaces the previous one; tapping the same
      emoji again removes it. */
   const prev = (Array.isArray(myReactions[key]) ? myReactions[key] : []).slice(-1)[0];
-  if(prev && normEmoji(prev)===normEmoji(emoji)) delete myReactions[key];
-  else myReactions[key] = [emoji];
+  const added = !(prev && normEmoji(prev)===normEmoji(emoji));
+  if(added) myReactions[key] = [emoji];
+  else delete myReactions[key];
   try{ localStorage.setItem("myReactions",JSON.stringify(myReactions)); }catch(e){}
-  if(navigator.vibrate) navigator.vibrate(8);
+  if(navigator.vibrate) navigator.vibrate(added?14:8);
   updateReactionPills(postId);
+  flyEmoji(emoji,rect,added);
+  if(added) pulsePill(postId,emoji);
 }
 let barOpenedAt=0, barScrollTop=0;
 function toggleBar(postId,anchor){ if(barPostId===postId){ hideBar(); return; } showBar(postId,anchor); }
@@ -2308,11 +2384,11 @@ function buildBarOnce(){
   bar.querySelectorAll("img").forEach(im=>{ im.loading="eager"; im.decoding="async"; });
   bar.querySelectorAll("[data-bar]").forEach(b=>b.onclick=e=>{
     e.preventDefault(); e.stopPropagation();
-    const pid = barPostId; hideBar(); if(pid!==null) toggleReaction(pid,b.dataset.bar);
+    const pid = barPostId, rect = reactionRect(b); hideBar(); if(pid!==null) toggleReaction(pid,b.dataset.bar,rect);
   });
   grid.querySelectorAll("[data-grid]").forEach(b=>b.onclick=e=>{
     e.preventDefault(); e.stopPropagation();
-    const pid = barPostId; hideBar(); if(pid!==null) toggleReaction(pid,b.dataset.grid);
+    const pid = barPostId, rect = reactionRect(b); hideBar(); if(pid!==null) toggleReaction(pid,b.dataset.grid,rect);
   });
   bar.querySelector("[data-expand]").onclick=e=>{
     e.preventDefault(); e.stopPropagation();
