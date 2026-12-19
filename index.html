@@ -94,8 +94,9 @@ body.searching .list-head,body.searching .install-banner,body.searching #bottomN
 #mvCaption,.info-desc{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 .post-link{display:inline-block;max-width:100%;color:#3390ec;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px;cursor:pointer;overflow-wrap:anywhere;vertical-align:baseline;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .post-link:focus-visible{outline:2px solid rgba(51,144,236,.45);outline-offset:2px;border-radius:3px}
-.post-link.shaking{animation:postLinkShake .38s ease-in-out}
-@keyframes postLinkShake{0%,100%{transform:translateX(0)}18%{transform:translateX(-3px)}36%{transform:translateX(3px)}54%{transform:translateX(-2px)}72%{transform:translateX(2px)}88%{transform:translateX(-1px)}}
+.post-link{transition:opacity .18s ease}
+.post-link.tapped{animation:postLinkTap .32s cubic-bezier(.22,1,.36,1)}
+@keyframes postLinkTap{0%{transform:scale(1);opacity:1}35%{transform:scale(.955);opacity:.72}70%{transform:scale(1.015);opacity:1}100%{transform:scale(1);opacity:1}}
 .msg-media{margin:2px -4px 6px;border-radius:12px;overflow:hidden;position:relative;background:#000}
 .msg-media img,.msg-media video{display:block;width:100%;max-height:420px;object-fit:cover}
 .vid-dur{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.55);color:#fff;border-radius:10px;padding:1px 8px;font-size:13px;direction:ltr}
@@ -581,7 +582,7 @@ body.dark .quick-reactions button{background:#202b36}
 .quick-reactions img{width:28px;height:28px;pointer-events:none}
 /* ===== v46 long posts: collapsed, tap the post itself to expand (no label) ===== */
 .msg-text.collapsed{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:10;max-height:calc(var(--msg-font-size,17px)*1.42*10);overflow:hidden;cursor:pointer}
-/* ===== v49 stable scroll: nothing moves unless the user scrolls ===== */
+/* ===== v50 clickable links + stable scroll: nothing moves unless the user scrolls ===== */
 #app{height:100svh}
 .feed{overflow-anchor:none;scroll-behavior:auto!important}
 .msg-row{overflow-anchor:none}
@@ -972,10 +973,10 @@ function shareText(ch,p){
   const link="https://t.me/"+ch.username+"/"+p.id;
   return body.includes(link)?body:(body+"\n\n"+link);
 }
-/* Links, @mentions and #hashtags inside posts are shown blue and
-   underlined like Telegram, but they are deliberately inert spans
-   (no href): tapping one only shakes it and vibrates briefly, and
-   never navigates to another channel or page. */
+/* Links, @mentions and #hashtags inside posts are blue, underlined
+   and clickable like Telegram: external sites open, t.me channels
+   open inside this site when public (else in Telegram), and a
+   hashtag searches the current channel. */
 function formatPostText(text){
   const src=String(text||"");
   const re=/(https?:\/\/[^\s<>"']+|www\.[^\s<>"']+|(?:t\.me|telegram\.me)\/[^\s<>"']+|@[A-Za-z][A-Za-z0-9_]{2,}|#[\p{L}\p{N}_]+)/gu;
@@ -996,7 +997,7 @@ function formatPostText(text){
       suffix=close+suffix; token=token.slice(0,-1);
     }
     out+=esc(src.slice(last,start));
-    out+=`<span class="post-link" role="link" tabindex="0" data-post-link="1">${esc(token)}</span>${esc(suffix)}`;
+    out+=`<span class="post-link" role="link" tabindex="0" data-post-link="${esc(postLinkHref(token))}">${esc(token)}</span>${esc(suffix)}`;
     last=start+m[0].length;
   }
   return emojiInline(out+esc(src.slice(last)));
@@ -1010,26 +1011,83 @@ function emojiInline(html){
     return `<img class="inline-emoji" alt="${esc(m)}" data-e="${esc(m)}" src="${src}" onerror="emojiFallback(this)">`;
   });
 }
-function shakePostLink(el){
-  if(!el) return;
-  el.classList.remove("shaking");
-  void el.offsetWidth; // restart the animation on every tap
-  el.classList.add("shaking");
-  if(navigator.vibrate) navigator.vibrate([18,35,18]);
-  clearTimeout(el._shakeTimer);
-  el._shakeTimer=setTimeout(()=>el.classList.remove("shaking"),420);
+function postLinkHref(token){
+  const t=String(token||"").trim();
+  if(t.startsWith("@")) return "https://t.me/"+t.slice(1);
+  if(t.startsWith("#")) return t;
+  if(/^www\./i.test(t)||/^(?:t\.me|telegram\.me|telegram\.dog)\//i.test(t)) return "https://"+t;
+  return t;
+}
+/* Smooth cinematic tap feedback: a soft scale/opacity pulse with a
+   gentle double-pulse vibration (respecting the vibration setting
+   via the global navigator.vibrate wrapper). */
+function linkTapFeedback(el){
+  if(el){
+    el.classList.remove("tapped");
+    void el.offsetWidth;
+    el.classList.add("tapped");
+    clearTimeout(el._tapTimer);
+    el._tapTimer=setTimeout(()=>el.classList.remove("tapped"),360);
+  }
+  if(navigator.vibrate){ try{ navigator.vibrate([10,32,16]); }catch(e){} }
+}
+function openExternalLink(url){
+  const w=window.open(url,"_blank","noopener");
+  if(!w) location.href=url;
+}
+async function openPostLink(raw,el){
+  const url=String(raw||"").trim();
+  if(!url) return;
+  linkTapFeedback(el);
+  if(url.startsWith("#")){
+    if(screen==="channel"){
+      openChannelSearch();
+      const inp=$("chanSearchInput"); inp.value=url;
+      runChannelSearch();
+    } else toast(url);
+    return;
+  }
+  if(/^tg:\/\/resolve\?domain=([A-Za-z0-9_]+)/i.test(url)){
+    const name=url.match(/^tg:\/\/resolve\?domain=([A-Za-z0-9_]+)/i)[1];
+    if(await openSearchUsername(name)) return;
+    location.href=url; return;
+  }
+  if(/^(mailto:|tel:)/i.test(url)){ location.href=url; return; }
+  let u=null;
+  try{ u=new URL(/^https?:\/\//i.test(url)?url:"https://"+url); }catch(e){}
+  if(!u || !/^https?:$/.test(u.protocol)) return;
+  const host=u.hostname.replace(/^www\./,"").toLowerCase();
+  if(host==="t.me"||host==="telegram.me"||host==="telegram.dog"){
+    const parts=u.pathname.split("/").filter(Boolean).map(x=>{try{return decodeURIComponent(x);}catch(e){return x;}});
+    if(parts[0]==="s") parts.shift();
+    const name=parts[0]||"";
+    const reserved=["joinchat","addstickers","share","proxy","socks","setlanguage","iv","login","confirmphone"];
+    if(/^[A-Za-z][A-Za-z0-9_]{3,31}$/.test(name) && !reserved.includes(name.toLowerCase())){
+      const postId=/^\d+$/.test(parts[1]||"")?+parts[1]:null;
+      if(await openSearchUsername(name)){
+        if(postId) setTimeout(()=>highlightPost(postId),450);
+        return;
+      }
+    }
+    openExternalLink(u.href);
+    return;
+  }
+  openExternalLink(u.href);
 }
 document.addEventListener("click",e=>{
   const el=e.target.closest&&e.target.closest("[data-post-link]");
   if(!el) return;
+  if(Date.now()<suppressBubbleClickUntil) return;
+  const sel=window.getSelection&&window.getSelection();
+  if(sel&&String(sel).trim()) return;
   e.preventDefault(); e.stopPropagation();
-  shakePostLink(el);
+  openPostLink(el.dataset.postLink,el);
 },true);
 document.addEventListener("keydown",e=>{
   const el=e.target.closest&&e.target.closest("[data-post-link]");
   if(!el || (e.key!=="Enter" && e.key!==" ")) return;
   e.preventDefault(); e.stopPropagation();
-  shakePostLink(el);
+  openPostLink(el.dataset.postLink,el);
 },true);
 function lastPost(ch){ return ch.posts[ch.posts.length-1]; }
 
@@ -1170,7 +1228,7 @@ function settingsPageHtml(page){
         ${sRow("help","مساعدة",{page:"set-help"})}
         ${sRow("plane","ميزات تيليجرام",{page:"set-features"})}
       </div>
-      <div class="set-footer" data-set-action="visitors">نافذة قناة اليمن نت • الإصدار 49<br><span id="visitorCountSub">${visitorCountText()}</span></div>
+      <div class="set-footer" data-set-action="visitors">نافذة قناة اليمن نت • الإصدار 50<br><span id="visitorCountSub">${visitorCountText()}</span></div>
     </div>`;
   }
   if(page==="set-notify"){
@@ -1320,7 +1378,7 @@ function settingsPageHtml(page){
       <div class="set-card">
         ${sRow("plane","ميزات تيليجرام",{page:"set-features"})}
         ${sRow("download","تثبيت التطبيق",{action:"install"})}
-        ${sRow("info","حول",{action:"about",value:"الإصدار 49"})}
+        ${sRow("info","حول",{action:"about",value:"الإصدار 50"})}
         ${sRow("users","عدد الزوار",{action:"visitors",sub:'<span id="visitorCountSub">'+visitorCountText()+"</span>"})}
       </div>
     </div>`;
@@ -1386,7 +1444,7 @@ function bindSettingsPage(rows){
     if(a.startsWith("folder:")){ chatFolder=a.slice(7); try{localStorage.setItem("chatFolder",chatFolder);}catch(e){} show("list"); renderList(); return; }
     if(a==="install"){ const b=$("installBtn"); if(b) b.click(); else toast("من قائمة المتصفح اختر: إضافة إلى الشاشة الرئيسية"); return; }
     if(a==="visitors"){ initVisitorCounter(); toast(visitorCountText()); return; }
-    if(a==="about"){ toast("نافذة لقراءة القنوات العامة في تيليجرام • الإصدار 49"); return; }
+    if(a==="about"){ toast("نافذة لقراءة القنوات العامة في تيليجرام • الإصدار 50"); return; }
     if(a==="storage"){ (async()=>{
       let txt="غير متاح";
       try{ if(navigator.storage&&navigator.storage.estimate){ const e=await navigator.storage.estimate(); txt=((e.usage||0)/1048576).toFixed(2)+" MB مستخدمة"; } }catch(e){}
@@ -2605,18 +2663,21 @@ async function runLiveSearch(q){
 }
 async function openSearchUsername(raw){
   const username = cleanUsername(raw);
-  if(!username) return;
+  if(!username) return false;
   const found = order.find(k=>k.toLowerCase()===username.toLowerCase());
-  if(found){ addToSearchHistory(channels[found]); openChannel(found); return; }
+  if(found){ addToSearchHistory(channels[found]); openChannel(found); return true; }
   const liveHit=(liveState.items||[]).find(c=>c.username.toLowerCase()===username.toLowerCase());
-  if(liveHit){ channels[liveHit.username]=liveHit; tempChannel=liveHit.username; addToSearchHistory(liveHit); openChannel(liveHit.username); return; }
+  if(liveHit){ channels[liveHit.username]=liveHit; tempChannel=liveHit.username; addToSearchHistory(liveHit); openChannel(liveHit.username); return true; }
   toast("جارٍ البحث…");
   const ch = await fetchChannelFast(username,6000) || await fetchChannel(username);
   if(ch && ch.posts.length){
     /* View-only: do not add to `order`/chat list (only Yemen Net stays
        there) and keep the search query so back returns to the results. */
     channels[ch.username]=ch; tempChannel=ch.username; addToSearchHistory(ch); openChannel(ch.username);
-  } else toast("لا توجد نتائج");
+    return true;
+  }
+  toast("لا توجد نتائج");
+  return false;
 }
 function bindSearchRows(root){
   root.querySelectorAll("[data-open],[data-search-open]").forEach(r=>{
@@ -3037,8 +3098,8 @@ function renderFeed(keepScroll, restorePos){
       ${p.stickerImg?`<img class="sticker-img" src="${esc(p.stickerImg)}" alt="${esc(p.sticker||"ملصق")}" loading="lazy">`:p.sticker?`<div style="font-size:64px;line-height:1.1">${esc(p.sticker)}</div>`:""}
       ${p.poll?pollHtml(ch,p):""}
       ${p.text?`<div class="msg-text${longPost&&!expandedPost?" collapsed":""}"${longPost&&!expandedPost?` aria-expanded="false"`:""}>${p.html||formatPostText(p.text)}</div>`:""}
-      ${p.linkPreview?`<div class="link-preview" data-post-link="1">${p.linkPreview.site?`<div class="lp-site">${esc(p.linkPreview.site)}</div>`:""}${p.linkPreview.title?`<div class="lp-title">${esc(p.linkPreview.title)}</div>`:""}${p.linkPreview.desc?`<div class="lp-desc">${esc(p.linkPreview.desc)}</div>`:""}${p.linkPreview.img&&okMedia(p.linkPreview.img)?`<img src="${esc(p.linkPreview.img)}" loading="lazy" alt="">`:""}</div>`:""}
-      ${p.inlineButtons&&p.inlineButtons.length?`<div class="inline-btns">${p.inlineButtons.map(b=>`<button type="button" class="inline-btn" data-inline-btn="${esc(b)}">${esc(b)}</button>`).join("")}</div>`:""}
+      ${p.linkPreview?`<div class="link-preview" data-post-link="${esc(p.linkPreview.url||((p.text||"").match(/https?:\/\/\S+/)||[""])[0])}">${p.linkPreview.site?`<div class="lp-site">${esc(p.linkPreview.site)}</div>`:""}${p.linkPreview.title?`<div class="lp-title">${esc(p.linkPreview.title)}</div>`:""}${p.linkPreview.desc?`<div class="lp-desc">${esc(p.linkPreview.desc)}</div>`:""}${p.linkPreview.img&&okMedia(p.linkPreview.img)?`<img src="${esc(p.linkPreview.img)}" loading="lazy" alt="">`:""}</div>`:""}
+      ${p.inlineButtons&&p.inlineButtons.length?`<div class="inline-btns">${p.inlineButtons.map(b=>{const t=typeof b==="string"?b:(b.text||""),u=typeof b==="string"?"":(b.url||"");return `<button type="button" class="inline-btn" data-inline-btn="${esc(t)}" data-inline-url="${esc(u)}">${esc(t)}</button>`;}).join("")}</div>`:""}
       <div class="reactions" dir="ltr">${reactionPills(ch,p)}</div>
       <div class="meta" data-meta="${p.id}" title="تفاصيل المنشور"><svg width="18" height="14" viewBox="0 0 24 18" fill="none" stroke="#8a9ba5" stroke-width="1.7"><path d="M1.5 9S5 2.8 12 2.8 22.5 9 22.5 9 19 15.2 12 15.2 1.5 9 1.5 9z"/><circle cx="12" cy="9" r="3"/></svg><span>${esc(p.views)}</span><span>${esc(fmtTime(p.time))}</span>${p.edited?`<span>معدلة</span>`:""}</div>
     </div><button class="share-btn" data-share="${p.id}" aria-label="مشاركة"><svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M3 11.5L21 3l-6.5 18-3.2-7.3L3 11.5zm8.9.6l1.9 4.3 3.7-10.2-5.6 5.9z"/></svg></button></div>`;
@@ -3282,7 +3343,7 @@ function pollHtml(ch,p){
 }
 function bindRichContent(feed,ch){
   feed.querySelectorAll(".spoiler").forEach(el=>el.onclick=e=>{e.stopPropagation();el.classList.toggle("revealed");});
-  feed.querySelectorAll("[data-inline-btn]").forEach(b=>b.onclick=e=>{e.stopPropagation();shakePostLink(b);toast("لا تستطيع استخدام هذا الزر عبر الرابط");});
+  feed.querySelectorAll("[data-inline-btn]").forEach(b=>b.onclick=e=>{e.stopPropagation();if(b.dataset.inlineUrl)openPostLink(b.dataset.inlineUrl,b);else{linkTapFeedback(b);toast("لا تستطيع استخدام هذا الزر عبر الرابط");}});
   feed.querySelectorAll("[data-doc-url]").forEach(d=>{
     const open=()=>{const a=document.createElement("a");a.href=d.dataset.docUrl;a.target="_blank";a.rel="noopener";a.download="";document.body.appendChild(a);a.click();a.remove();};
     d.onclick=e=>{e.stopPropagation();open();};
@@ -4083,7 +4144,9 @@ function sanitizePostHtml(textEl){
       if(tag==="BR"){ out+="<br>"; return; }
       if(tag==="A"){
         const label=n.textContent||"";
-        out+=`<span class="post-link" role="link" tabindex="0" data-post-link="1">${esc(label)}</span>`;
+        const href=n.getAttribute("href")||"";
+        if(href) out+=`<span class="post-link" role="link" tabindex="0" data-post-link="${esc(href)}">${emojiInline(esc(label))}</span>`;
+        else out+=formatPostText(label);
         return;
       }
       if((n.className||"").toString().includes("spoiler")){
@@ -4163,6 +4226,7 @@ function parseChannelHtml(username,htmlText){
       const imgEl=lpEl.querySelector("img"); const bg=lpEl.querySelector(".link_preview_image,.tgme_widget_message_link_preview_image");
       const bgm=bg?(bg.getAttribute("style")||"").match(/url\('([^']+)'\)/):null;
       linkPreview={
+        url:lpEl.getAttribute("href")||(lpEl.querySelector("a[href]")||{}).href||"",
         site:cleanText((lpEl.querySelector(".link_preview_site_name,.tgme_widget_message_link_preview_site")||{}).textContent||""),
         title:cleanText((lpEl.querySelector(".link_preview_title,.tgme_widget_message_link_preview_title")||{}).textContent||""),
         desc:cleanText((lpEl.querySelector(".link_preview_description,.tgme_widget_message_link_preview_description")||{}).textContent||""),
@@ -4170,7 +4234,7 @@ function parseChannelHtml(username,htmlText){
       };
       if(!linkPreview.site&&!linkPreview.title&&!linkPreview.desc) linkPreview=null;
     }
-    const inlineButtons=[...el.querySelectorAll(".tgme_widget_message_inline_button,.tgme_widget_message_reply_markup button")].map(b=>cleanText(b.textContent||"")).filter(Boolean);
+    const inlineButtons=[...el.querySelectorAll(".tgme_widget_message_inline_button,.tgme_widget_message_reply_markup button,a.tgme_widget_message_inline_button")].map(b=>({text:cleanText(b.textContent||""),url:b.getAttribute&&b.getAttribute("href")||""})).filter(b=>b.text);
     const audioSrcEl=el.querySelector("audio[src],.tgme_widget_message_voice audio,.tgme_widget_message_audio audio");
     const docLink=el.querySelector("a.tgme_widget_message_document_wrap,a[href*='/file/']");
     const docSize=cleanText((el.querySelector(".tgme_widget_message_document_extra,.document_extra")||{}).textContent||"");
