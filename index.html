@@ -110,8 +110,8 @@ body.searching .list-head,body.searching .install-banner,body.searching #bottomN
 .mute-ico{display:inline-flex;vertical-align:-3px;margin-inline-start:5px;color:#8a9ba5}
 .mute-ico svg{display:block}
 .mute-pill{flex:1;height:52px;border-radius:26px;background:#fff;border:0;box-shadow:0 1px 4px rgba(0,0,0,.18);font-size:17px;font-family:inherit;cursor:pointer;color:#333}
-#newPill{position:absolute;z-index:5;bottom:92px;inset-inline-end:16px;width:52px;height:52px;background:#fff;color:#3390ec;border:0;border-radius:50%;font-size:24px;font-family:inherit;box-shadow:0 2px 10px rgba(0,0,0,.28);cursor:pointer;display:none;align-items:center;justify-content:center}
-#newPill .fab-badge{position:absolute;top:-6px;inset-inline-end:-4px;background:#3390ec;color:#fff;border-radius:12px;min-width:22px;height:22px;padding:0 6px;font-size:13px;font-weight:700;display:none;align-items:center;justify-content:center;border:2px solid #fff}
+#newPill{position:absolute;z-index:5;bottom:92px;right:16px;left:auto;width:52px;height:52px;background:#fff;color:#3390ec;border:0;border-radius:50%;font-size:24px;font-family:inherit;box-shadow:0 2px 10px rgba(0,0,0,.28);cursor:pointer;display:none;align-items:center;justify-content:center}
+#newPill .fab-badge{position:absolute;top:-6px;right:-4px;left:auto;background:#3390ec;color:#fff;border-radius:12px;min-width:22px;height:22px;padding:0 6px;font-size:13px;font-weight:700;display:none;align-items:center;justify-content:center;border:2px solid #fff}
 .bubble.highlight{animation:hl 1.6s ease}
 @keyframes hl{0%,60%{background:#d7ecfd}100%{background:#fff}}
 .simple-list{padding:8px 0}
@@ -289,6 +289,7 @@ function discardTempChannel(username){
   delete channels[username];
   delete unread[username];
   delete unreadDivider[username];
+  if(typeof readPos!=="undefined") delete readPos[username];
   if(muted[username]){ delete muted[username]; saveMuted(); }
   if(tempChannel===username) tempChannel = null;
   if(current===username) current = null;
@@ -317,11 +318,22 @@ function unreadCount(ch){
   return ch.posts.filter(p=>p.id > pos.lastSeenId).length;
 }
 function refreshUnread(key){ const ch=channels[key]; if(ch) unread[key]=unreadCount(ch); }
+let persistPosTimer=null;
+function persistReadPos(){
+  clearTimeout(persistPosTimer); persistPosTimer=null;
+  const out={};
+  for(const k of Object.keys(readPos)) if(isPinned(k)) out[k]=readPos[k];
+  try{ localStorage.setItem("channelReadPos", JSON.stringify(out)); }catch(e){}
+}
+function schedulePersistReadPos(){
+  clearTimeout(persistPosTimer);
+  persistPosTimer=setTimeout(persistReadPos,250);
+}
 for (const k of PINNED_CHANNELS) { if(EMBEDDED[k]){ channels[k] = EMBEDDED[k]; order.push(k); refreshUnread(k); } }
 for (const k of Object.keys(muted)) if(!isPinned(k)) delete muted[k];
 for (const k of Object.keys(readPos)) if(!isPinned(k)) delete readPos[k];
 saveMuted();
-try{ localStorage.setItem("channelReadPos", JSON.stringify(readPos)); }catch(e){}
+persistReadPos();
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -388,13 +400,13 @@ function pushNav(entry){
   try{ history.pushState({depth:navDepth},""); }catch(e){}
 }
 function applyNav(entry){
-  if(entry.screen==="channel"){ current = entry.channel; show("channel"); renderFeed(false, !!readPos[current]); }
+  if(entry.screen==="channel"){ current = entry.channel; show("channel"); renderFeed(false, !!readPos[current]); scheduleSaveReadPos(); }
   else if(entry.screen==="info"){ show("info"); renderInfo(); }
   else if(entry.screen==="simple"){ renderSimple(entry.nav||"settings"); }
   else { renderList(); show("list"); }
 }
 function stepBack(){
-  if(screen==="channel") updateReadPos();
+  if(screen==="channel"){ updateReadPos(); persistReadPos(); }
   const top = navStack.pop();
   if(!top) return;
   if(top.bar){ barEntry = false; hideBarUI(); return; }
@@ -1638,7 +1650,6 @@ function reactionPills(ch,p){
   }
   return h;
 }
-let savePosTimer = null;
 function rowTopInFeed(feed,row){
   return row.offsetTop;
 }
@@ -1649,8 +1660,54 @@ function captureAnchor(feed){
   }
   return null;
 }
+/* Live unread sync: as posts enter the viewport while scrolling they are
+   subtracted from the unseen count everywhere at once — the badge on the
+   scroll-to-bottom arrow, the chat-list badge, and the "new messages"
+   divider label (removed, with scroll compensation, once none remain). */
+function syncUnreadUI(){
+  if(!current || !channels[current]) return;
+  const ch=channels[current], count=unreadCount(ch);
+  unread[current]=count; fabUnread=count;
+  document.querySelectorAll(`[data-open="${current}"]`).forEach(row=>{
+    const bot=row.querySelector(".row-bot"); if(!bot) return;
+    let badge=bot.querySelector(".badge");
+    if(count>0){
+      if(!badge){ badge=document.createElement("div"); bot.appendChild(badge); }
+      badge.className="badge"+(muted[current]?"":" new");
+      badge.textContent=count>99?"99+":count;
+    } else if(badge) badge.remove();
+  });
+  if(screen==="channel" && !filterText){
+    const feed=$("feed");
+    let div=feed.querySelector("#unreadDivider");
+    if(count===0){
+      if(div){
+        const cs=getComputedStyle(div);
+        const h=div.offsetHeight+(parseFloat(cs.marginTop)||0)+(parseFloat(cs.marginBottom)||0);
+        const above=div.offsetTop+div.offsetHeight<=feed.scrollTop;
+        div.remove(); unreadDivider[current]=null;
+        if(above) feed.scrollTop=Math.max(0,feed.scrollTop-h);
+      } else unreadDivider[current]=null;
+    } else {
+      if(!div && unreadDivider[current]){
+        const row=feed.querySelector(`[data-post-row="${unreadDivider[current]}"]`);
+        if(row){
+          div=document.createElement("div");
+          div.className="unread-divider"; div.id="unreadDivider";
+          row.parentNode.insertBefore(div,row);
+          if(div.offsetTop+div.offsetHeight<=feed.scrollTop){
+            const cs=getComputedStyle(div);
+            feed.scrollTop+=div.offsetHeight+(parseFloat(cs.marginTop)||0)+(parseFloat(cs.marginBottom)||0);
+          }
+        }
+      }
+      if(div) div.innerHTML=`<span>رسائل جديدة (${count})</span>`;
+    }
+  }
+  updateFab();
+}
 function updateReadPos(){
-  if(screen!=="channel" || !current || filterText || !isPinned(current)) return;
+  if(screen!=="channel" || !current || filterText) return;
   const ch = channels[current]; if(!ch || !ch.posts.length) return;
   const feed = $("feed");
   const viewTop = feed.scrollTop, viewBottom = viewTop + feed.clientHeight;
@@ -1666,12 +1723,14 @@ function updateReadPos(){
     anchorId: anchor.anchorId || prev.anchorId || null,
     anchorOffset: (anchor.anchorOffset!=null ? Math.round(anchor.anchorOffset) : (prev.anchorOffset||0))
   };
-  refreshUnread(current);
-  try{ localStorage.setItem("channelReadPos", JSON.stringify(readPos)); }catch(e){}
+  syncUnreadUI();
+  if(isPinned(current)) schedulePersistReadPos();
 }
+let fabUnread=0;
+let savePosRaf=false;
 function scheduleSaveReadPos(){
-  clearTimeout(savePosTimer);
-  savePosTimer = setTimeout(updateReadPos, 250);
+  if(savePosRaf) return; savePosRaf=true;
+  requestAnimationFrame(()=>{ savePosRaf=false; updateReadPos(); });
 }
 function renderFeed(keepScroll, restorePos){
   const ch = channels[current]; if(!ch) return;
@@ -1685,7 +1744,7 @@ function renderFeed(keepScroll, restorePos){
   let h="", lastDay="";
   const posts = filterText ? ch.posts.filter(p=>p.text.includes(filterText)) : ch.posts;
   for(const p of posts){
-    if(!filterText && unreadDivider[current]===p.id) h += `<div class="unread-divider" id="unreadDivider"><span>رسائل جديدة</span></div>`;
+    if(!filterText && unreadDivider[current]===p.id) h += `<div class="unread-divider" id="unreadDivider"><span>رسائل جديدة (${unreadCount(ch)})</span></div>`;
     const dk = dayKey(p.time);
     if(dk && dk!==lastDay){ h += `<div class="date-pill">${esc(fmtDay(p.time))}</div>`; lastDay=dk; }
     let media="";
@@ -1761,11 +1820,10 @@ function renderFeed(keepScroll, restorePos){
   }
   else feed.scrollTop = feed.scrollHeight;
   $("muteBtn").textContent = muted[ch.username] ? "إلغاء كتم الصوت" : "كتم الصوت";
-  updatePinnedBar(ch); requestAnimationFrame(updateFab);
+  updatePinnedBar(ch); requestAnimationFrame(()=>{ syncUnreadUI(); });
 }
 
 /* Floating scroll-to-bottom button with unread badge (every channel) */
-let fabUnread=0;
 function updateFab(){
   const pill=$("newPill"); if(!pill) return;
   if(screen!=="channel"){ pill.style.display="none"; return; }
@@ -1778,16 +1836,15 @@ function updateFab(){
     else badge.style.display="none";
   }else{
     pill.style.display="none";
-    if(dist<80) fabUnread=0;
   }
 }
-function showFabUnread(n){
-  fabUnread=Math.max(fabUnread,n||0);
+function showFabUnread(){
+  if(current && channels[current]) fabUnread=unreadCount(channels[current]);
   updateFab();
 }
 function openChannel(username){
   if(!channels[username]) return;
-  if(screen==="channel" && current && current!==username) updateReadPos();
+  if(screen==="channel" && current && current!==username){ updateReadPos(); persistReadPos(); }
   hideBar();
   current = username; filterText="";
   const pos = readPos[username];
@@ -1798,12 +1855,12 @@ function openChannel(username){
   pushNav({screen:"channel", channel:username,
     fromSearch: searchActive || !!$("searchInput").value.trim(),
     searchQuery: $("searchInput").value});
-  fabUnread=0; show("channel"); renderFeed(false, !!pos); updateFab();
+  show("channel"); renderFeed(false, !!pos);
   if(!pos){
     const f=$("feed"); f.style.scrollBehavior="auto"; f.scrollTop=0; f.style.scrollBehavior="";
-    fabUnread=unreadCount(channels[username]);
-    updateFab();
   }
+  fabUnread=unreadCount(channels[username]);
+  updateFab();
   scheduleSaveReadPos();
 }
 function bindReactionPills(scope){
@@ -2209,9 +2266,9 @@ $("feed").addEventListener("scroll",()=>{
   updateFab();
   scheduleSaveReadPos();
 },{passive:true});
-document.addEventListener("visibilitychange",()=>{ if(document.hidden) updateReadPos(); });
-window.addEventListener("pagehide",updateReadPos);
-$("newPill").onclick=()=>{ const f=$("feed"); f.scrollTo({top:f.scrollHeight,behavior:"smooth"}); fabUnread=0; setTimeout(updateFab,450); };
+document.addEventListener("visibilitychange",()=>{ if(document.hidden){ updateReadPos(); persistReadPos(); } });
+window.addEventListener("pagehide",()=>{ updateReadPos(); persistReadPos(); });
+$("newPill").onclick=()=>{ const f=$("feed"); f.scrollTo({top:f.scrollHeight,behavior:"smooth"}); };
 let searchActive = false;
 $("searchInput").addEventListener("input",()=>{ renderList(); scheduleLiveSearch($("searchInput").value); });
 $("searchInput").addEventListener("focus",()=>{ searchActive = true; renderList(); fitViewport(); });
@@ -2324,13 +2381,13 @@ async function poll(){
       if(screen==="channel" && current===key){
         const f=$("feed"), atBottom=f.scrollHeight-f.scrollTop-f.clientHeight<160;
         hideBar();
-        renderFeed(true);
-        if(atBottom) scheduleSaveReadPos();
-        else {
+        if(!atBottom){
           const firstNew=ch.posts[ch.posts.length-added];
           if(firstNew && !unreadDivider[key]) unreadDivider[key]=firstNew.id;
-          showFabUnread(fabUnread+added);
         }
+        renderFeed(true);
+        if(atBottom) scheduleSaveReadPos();
+        else syncUnreadUI();
       } else {
         refreshUnread(key);
         if(screen==="list" && !searchActive && !$("searchInput").value.trim()) renderList();
