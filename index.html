@@ -391,6 +391,7 @@ function discardTempChannel(username){
   if(muted[username]){ delete muted[username]; saveMuted(); }
   if(tempChannel===username) tempChannel = null;
   delete olderState[username];
+  try{ delete catchUpState[username]; saveCatchUp(); }catch(e){}
   if(current===username) current = null;
 }
 let current = null, screen = "list", muted = {}, unread = {}, myReactions = {}, barPostId = null, infoTab = "media", filterText = "";
@@ -2215,6 +2216,7 @@ function openChannel(username){
   scheduleSaveReadPos();
   const ost=olderSt(username); ost.armed=false; ost.peakScrollTop=null;
   requestAnimationFrame(()=>{ prefetchOlder(username); });
+  setTimeout(()=>poll(),0);
 }
 
 let suppressBubbleClickUntil=0;
@@ -2981,6 +2983,40 @@ async function fetchChannel(username){
   }
   return null;
 }
+/* ---- Catch up ALL new posts, however many arrived ----
+   The public preview page only carries the latest ~20 posts. If more
+   than that arrived since the last post we hold (or since the embedded
+   snapshot on first load), the middle would be missing forever. So when
+   the fresh page does not overlap what we already have, paginate
+   backwards with ?before=<id> page by page until reaching the last
+   known id, merging every page as it arrives. If a fetch fails midway,
+   the remaining gap {target,cursor} is saved on this device and the
+   next poll resumes exactly there instead of losing the middle. */
+let catchUpState = {};
+try { catchUpState = JSON.parse(localStorage.getItem("channelCatchUp") || "{}") || {}; } catch(e) { catchUpState = {}; }
+if(typeof catchUpState!=="object" || Array.isArray(catchUpState)) catchUpState = {};
+function saveCatchUp(){ try { localStorage.setItem("channelCatchUp", JSON.stringify(catchUpState)); } catch(e) {} }
+async function fetchGapPages(key, target, cursor, onPage){
+  const collected = [];
+  let pages = 0;
+  while(cursor > target && pages < 500){
+    const page = await fetchOlderPage(key, cursor);
+    if(page === null) return {posts:collected, complete:false, cursor};
+    if(!page.length) return {posts:collected, complete:true, cursor};
+    const relevant = page.filter(x=>x.id < cursor);
+    if(!relevant.length) return {posts:collected, complete:true, cursor};
+    collected.push(...relevant);
+    pages++;
+    const nextCursor = relevant.reduce((m,x)=>Math.min(m,x.id), Infinity);
+    if(onPage) onPage(relevant);
+    if(nextCursor <= target) return {posts:collected, complete:true, cursor:nextCursor};
+    if(nextCursor >= cursor) return {posts:collected, complete:false, cursor};
+    cursor = nextCursor;
+    /* Persist progress so a reload mid-catch-up resumes the gap. */
+    catchUpState[key] = {target, cursor}; saveCatchUp();
+  }
+  return {posts:collected, complete: cursor <= target, cursor};
+}
 let polling = false;
 async function poll(){
   if(polling) return; polling = true;
@@ -2988,43 +3024,78 @@ async function poll(){
   const pollKeys = order.filter(isPinned);
   if(current && channels[current] && !pollKeys.includes(current)) pollKeys.push(current);
   for(const key of pollKeys){
-    const fresh=await fetchChannel(key);
-    if(!fresh) continue;
-    const ch=channels[key];
-    const known=new Map(ch.posts.map(p=>[p.id,p]));
+    const fresh=await fetchChannelFast(key,9000);
+    if(!fresh || !fresh.posts.length) continue;
+    const ch=channels[key]; if(!ch) continue;
+    const prevMax=ch.posts.length?ch.posts.reduce((m,x)=>Math.max(m,x.id),0):0;
+    const freshMin=fresh.posts.reduce((m,x)=>Math.min(m,x.id),Infinity);
+    const saved=catchUpState[key];
+    const hasSavedGap=!!(saved && saved.target>0 && saved.cursor>saved.target);
+    const target=hasSavedGap?saved.target:prevMax;
+    const cursor=hasSavedGap?saved.cursor:freshMin;
+    /* Gap exists when the fresh page starts above everything we hold
+       (no overlap), or a previous catch-up was interrupted. */
+    const needGap=target>0 && cursor>target && (hasSavedGap || freshMin>prevMax);
     let added=0; const changed=[];
-    for(const p of fresh.posts){
-      if(known.has(p.id)){
-        const old=known.get(p.id);
-        if(JSON.stringify(old.reactions)!==JSON.stringify(p.reactions) || old.views!==p.views) changed.push(p.id);
-        Object.assign(old,p);
+    const atChannel=screen==="channel" && current===key;
+    const f=atChannel?$("feed"):null;
+    const distBottom=f?f.scrollHeight-f.scrollTop-f.clientHeight:Infinity;
+    const atBottom=distBottom<160, exactBottom=distBottom<=4;
+    function mergePosts(posts){
+      const known=new Map(ch.posts.map(x=>[x.id,x]));
+      let n=0;
+      for(const post of posts){
+        if(known.has(post.id)){
+          const old=known.get(post.id);
+          if(JSON.stringify(old.reactions)!==JSON.stringify(post.reactions) || old.views!==post.views) changed.push(post.id);
+          Object.assign(old,post);
+        } else { ch.posts.push(post); known.set(post.id,post); n++; }
       }
-      else { ch.posts.push(p); added++; }
+      if(n) ch.posts.sort((a,b)=>a.id-b.id);
+      added+=n;
+      return n;
     }
-    ch.posts.sort((a,b)=>a.id-b.id);
+    function updateUI(){
+      refreshUnread(key);
+      if(screen==="channel" && current===key){
+        hideBar();
+        if(!atBottom && !unreadDivider[key]){
+          const seen=(readPos[key]&&readPos[key].lastSeenId)||prevMax;
+          const firstNew=ch.posts.find(x=>x.id>seen);
+          if(firstNew) unreadDivider[key]=firstNew.id;
+        }
+        renderFeed(true);
+        if(exactBottom){ cancelAnchorLock(); const feed=$("feed"); setFeedScrollTop(feed,feed.scrollHeight); scheduleSaveReadPos(); }
+        else syncUnreadUI();
+      } else if(screen==="list" && !searchActive && !$("searchInput").value.trim()){
+        renderList();
+      }
+    }
     if(fresh.subs) ch.subs=fresh.subs;
     if(fresh.avatarImg) ch.avatarImg=fresh.avatarImg;
     if(fresh.desc) ch.desc=fresh.desc;
-    if(added>0){
-      if(screen==="channel" && current===key){
-        const f=$("feed"), distBottom=f.scrollHeight-f.scrollTop-f.clientHeight;
-        const atBottom=distBottom<160, exactBottom=distBottom<=4;
-        hideBar();
-        if(!atBottom){
-          const firstNew=ch.posts[ch.posts.length-added];
-          if(firstNew && !unreadDivider[key]) unreadDivider[key]=firstNew.id;
-        }
-        renderFeed(true);
-        if(exactBottom){ cancelAnchorLock(); setFeedScrollTop(f,f.scrollHeight); scheduleSaveReadPos(); }
-        else syncUnreadUI();
-      } else {
-        refreshUnread(key);
-        if(screen==="list" && !searchActive && !$("searchInput").value.trim()) renderList();
-      }
-    } else if(screen==="channel" && current===key){
-      for(const id of changed) updateReactionPills(id);
+    const freshAdded=mergePosts(fresh.posts);
+    if(freshAdded) updateUI();
+    if(needGap){
+      /* Record the gap before fetching: even if this poll is cut off,
+         the next one resumes from the saved cursor. */
+      catchUpState[key]={target,cursor}; saveCatchUp();
+      const result=await fetchGapPages(key,target,cursor,page=>{
+        if(mergePosts(page)) updateUI();
+      });
+      if(result.complete){ delete catchUpState[key]; }
+      else { catchUpState[key]={target,cursor:result.cursor}; }
+      saveCatchUp();
+      refreshUnread(key);
+      if(screen==="list" && !searchActive && !$("searchInput").value.trim()) renderList();
+      else if(screen==="channel" && current===key) syncUnreadUI();
     }
-    else if(screen==="list" && !searchActive && !$("searchInput").value.trim()) renderList();
+    if(!added){
+      if(screen==="channel" && current===key){
+        for(const id of changed) updateReactionPills(id);
+      }
+      else if(screen==="list" && !searchActive && !$("searchInput").value.trim()) renderList();
+    }
   }
   } finally { polling = false; }
 }
@@ -3071,8 +3142,11 @@ try{ history.replaceState({depth:0},""); }catch(e){}
 renderList();
 if(window.requestIdleCallback) requestIdleCallback(()=>buildBarOnce(),{timeout:2000});
 else setTimeout(buildBarOnce,800);
-setInterval(poll,25000);
-setTimeout(poll,1500);
+setInterval(poll,15000);
+setTimeout(poll,300);
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden) poll(); });
+window.addEventListener("focus",()=>poll());
+window.addEventListener("online",()=>poll());
 </script>
 <script>
 if ("serviceWorker" in navigator) {
