@@ -29,6 +29,7 @@ html,body{margin:0;height:100%;font-family:Roboto,-apple-system,"Segoe UI","Noto
 .rows{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
 #searchResults{display:none;flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#fff}
 #searchResults.open{display:block}
+.search-hint{padding:0 16px 8px;font-size:13px;color:#8a9ba5}
 .search-count{padding:8px 16px 2px;font-size:14px;font-weight:600;color:#707579}
 .search-clear{flex:none;border:0;background:#d9d9dc;color:#fff;width:22px;height:22px;border-radius:50%;font-size:13px;line-height:1;cursor:pointer;display:none;align-items:center;justify-content:center;padding:0}
 body.searching .list-head,body.searching .install-banner,body.searching #bottomNav,body.searching #rows{display:none!important}
@@ -83,19 +84,19 @@ body.searching .list-head,body.searching .install-banner,body.searching #bottomN
 .msg-media{margin:2px -4px 6px;border-radius:12px;overflow:hidden;position:relative;background:#000}
 .msg-media img,.msg-media video{display:block;width:100%;max-height:420px;object-fit:cover}
 .vid-dur{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.55);color:#fff;border-radius:10px;padding:1px 8px;font-size:13px;direction:ltr}
-.reactions{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;direction:ltr;justify-content:flex-start;align-content:flex-start;text-align:left}
-.pill{height:30px;border-radius:15px;background:#EAF2FB;border:0;display:flex;align-items:center;gap:4px;padding:0 9px;font-size:15px;line-height:1;color:#3390EC;cursor:pointer;font-family:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent;position:relative;z-index:2}
+.reactions{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px;direction:ltr;justify-content:flex-start;align-content:flex-start;text-align:left}
+.pill{height:30px;border-radius:15px;background:#DEEEFB;border:0;display:flex;align-items:center;gap:5px;padding:0 9px;font-size:15px;line-height:1;color:#3390EC;cursor:pointer;font-family:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent;position:relative;z-index:2}
 .pill.sel{background:#3390EC;color:#fff}
 .pill.sel .cnt{color:#fff}
 .pill .em,.pill .cnt{pointer-events:none}
 .bubble{-webkit-touch-callout:none}
 #reactionBar button img,#reactionGrid button img{pointer-events:none}
-.pill .em{font-size:20px;line-height:1;display:inline-flex}
-.pill .em img{width:20px;height:20px;display:block}
-#reactionBar button img{width:28px;height:28px;display:block}
-#reactionGrid button img{width:26px;height:26px;display:block;margin:auto}
-.pill .cnt{font-size:15px;line-height:1;color:#3390EC;font-weight:500}
-.pill.star{background:#F7ECD2;padding:0 8px;position:relative;overflow:visible}
+.pill .em{font-size:21px;line-height:1;display:inline-flex}
+.pill .em img{width:21px;height:21px;display:block}
+#reactionBar button img{width:30px;height:30px;display:block}
+#reactionGrid button img{width:28px;height:28px;display:block;margin:auto}
+.pill .cnt{font-size:15px;line-height:1;color:#3D84C6;font-weight:500;font-variant-numeric:tabular-nums}
+.pill.star{background:#FAEFD5;padding:0 8px;position:relative;overflow:visible}
 .pill.star::before{content:"✦";position:absolute;top:-7px;right:2px;font-size:9px;color:#E8B93C;line-height:1}
 .pill.star::after{content:"✦";position:absolute;bottom:-6px;left:3px;font-size:8px;color:#E8B93C;line-height:1}
 .meta{display:flex;justify-content:flex-end;align-items:center;gap:4px;color:#8A9BA5;font-size:13px;line-height:1.2;margin-top:3px;direction:ltr}
@@ -106,9 +107,11 @@ body.searching .list-head,body.searching .install-banner,body.searching #bottomN
 .mute-ico svg{display:block}
 .mute-pill{flex:1;height:52px;border-radius:26px;background:#fff;border:0;box-shadow:0 1px 4px rgba(0,0,0,.18);font-size:17px;font-family:inherit;cursor:pointer;color:#333}
 #newPill{position:absolute;z-index:5;bottom:86px;right:16px;background:#3390ec;color:#fff;border:0;border-radius:20px;padding:9px 16px;font-size:15px;font-family:inherit;box-shadow:0 2px 8px rgba(0,0,0,.3);cursor:pointer;display:none}
-#reactionBar{position:absolute;z-index:60;touch-action:manipulation;background:#fff;border-radius:24px;box-shadow:0 2px 10px rgba(0,0,0,.18);padding:6px 8px;display:none;gap:2px;align-items:center}
-#reactionBar button{background:none;border:0;font-size:26px;cursor:pointer;padding:4px;border-radius:50%;min-width:40px;min-height:40px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#reactionBar{position:absolute;z-index:60;touch-action:manipulation;background:#fff;border-radius:26px;box-shadow:0 2px 12px rgba(0,0,0,.22);padding:4px 6px;display:none;gap:1px;align-items:center;height:52px}
+#reactionBar button{background:none;border:0;font-size:26px;cursor:pointer;padding:0;border-radius:50%;width:44px;height:44px;display:flex;align-items:center;justify-content:center;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #reactionBar button:active{transform:scale(1.25)}
+#reactionBar button.sel,#reactionGrid button.sel{background:#DEEEFB}
+#reactionBar button[data-expand]{background:#F0F2F5;color:#707579;font-size:20px;width:36px;height:36px;margin-inline-start:2px}
 #reactionGrid{position:absolute;z-index:61;touch-action:manipulation;background:#fff;border-radius:16px;box-shadow:0 4px 18px rgba(0,0,0,.3);padding:10px;display:none;grid-template-columns:repeat(7,40px);gap:2px}
 #reactionGrid button{background:none;border:0;font-size:24px;cursor:pointer;padding:5px;border-radius:10px}
 #toast{position:absolute;z-index:70;pointer-events:none;bottom:96px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.78);color:#fff;border-radius:18px;padding:9px 18px;font-size:15px;display:none;white-space:nowrap}
@@ -144,7 +147,7 @@ body.searching .list-head,body.searching .install-banner,body.searching #bottomN
     <div class="list-head"><h1>Telegram</h1><button class="dots" aria-label="المزيد">⋮</button></div>
     <div class="search">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8a8a8e" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-      <input id="searchInput" placeholder="البحث في المحادثات" autocomplete="off" enterkeyhint="search">
+      <input id="searchInput" placeholder="ابحث بالاسم أو @اسم أي قناة عامة" autocomplete="off" enterkeyhint="search">
       <button class="search-clear" id="searchClear" aria-label="مسح البحث">✕</button>
     </div>
     <div class="install-banner" id="installBanner">
@@ -245,14 +248,20 @@ function dirAvatar(username){
   const e = DIRECTORY.find(d=>d[1].toLowerCase()===String(username||"").toLowerCase());
   return e ? (e[4]||"") : "";
 }
-// Rich color emoji images (Twemoji) like Telegram, not plain phone font.
-function emojiCode(e){ return [...String(e||"")].map(c=>c.codePointAt(0).toString(16)).filter(cp=>cp!=="fe0f").join("-"); }
+// Glossy Apple-style emoji images (closest to Telegram's own set),
+// falling back to Twemoji, then to the phone font.
+function emojiCode(e,keepFe0f){ return [...String(e||"")].map(c=>c.codePointAt(0).toString(16)).filter(cp=>keepFe0f||cp!=="fe0f").join("-"); }
 function emojiImg(e){
-  const code = emojiCode(e);
+  const code = emojiCode(e,true);
   if(!code) return esc(e);
-  return `<img src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/${code}.png" alt="${esc(e)}" data-e="${esc(e)}" loading="lazy" onerror="emojiFallback(this)">`;
+  return `<img src="https://cdn.jsdelivr.net/npm/emoji-datasource-apple@15.1.2/img/apple/64/${code}.png" alt="${esc(e)}" data-e="${esc(e)}" loading="lazy" onerror="emojiFallback(this)">`;
 }
 function emojiFallback(img){
+  if(!img.dataset.stage){
+    img.dataset.stage="1";
+    img.src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/"+emojiCode(img.dataset.e||img.alt)+".png";
+    return;
+  }
   const span=document.createElement("span");
   span.className="em"; span.textContent=img.dataset.e||img.alt||"";
   img.replaceWith(span);
@@ -437,6 +446,54 @@ const DIRECTORY = [
   ["خلفيات","wallpapers","خلفيات صور","Wallpapers","https://cdn4.telesco.pe/file/u5s4nR3fxvbryI8iab71VYSmmhzqIo4Mg-4bTNPWVhiec_OJKwl7sDs9rwDWuthgLyXIneofIpmqPqvKEJzfux7I-FH4SVEJ1dY8h3tVdzcYNqcxUCTWExxLkC_gL2DlX5gZZklHhKLeS8FB_bfkNI2etwewAw1DxymxIenPYdJYzIjRiahxRbIOp7zGbbBoQ4FnCOzL83mMwoRiBSZLylh-LaZKkTtlUTG2I1gjj1_zvhlaHeRKgyCOZ6TIEeRlmyikgSchMBoxeeAe39P9R-iK4o8aTDV3MC9T4B5c_nF2ORMBmY6zaDyyCiQHbE8KpHS27fDy5yBll6KjKqjvkA.jpg"],
   ["علوم","science","علوم","Science","https://cdn4.telesco.pe/file/kYDxpnSLZ7Gj0Rm9P8f73XKoynU4P3pc1NdcaEQUU-ru69yFXWxN9QUx1aT5GzLubDPh6I4B5nqsoOolAMcrfmQhIWCMsuD7bCGZEvidOFOQoW3Hykkt5cM4-5MFY1sPMXJMLqA1_P0nCfSVkVO_3sQItQ0skHUO_1RZY1OxmZwcoKCPE3Qyv-1JlE_iDwLsiG-fT-a1KQ10XheTg523MUcqWE-K9drcpvwl2bKPS3Z2ca2RYP6PzvPWxntXCI_Uu7IW9rMNzcqkTt5YqVxJGceNvdfWVNVCo4rmOEiVC6H_bNAdlFbpd5oUy9nI18ObZp_1fmWpK9vUOgWPq-pxCA.jpg"],
   ["طبيعة","nature","طبيعة","Nature","https://cdn4.telesco.pe/file/qbFxQsEixFflQW8POw6yTvL4MoXIHphGpjDIPd1ESIN0Pk2ba-pPgV5unEnvER5qDxyM3Sv8lleBPodp3nIzBkr9GsquFkBk1H8ubt8XR20TKbNozG7yxlpaP7rQO5yE5kOo-kzkzxi8SqJCFNNnALHVaXxdgwVPjSPyHf6xnbK-yg9R9526WQEzcJOUjbjEuk6fygdbuQKYONjhZFWI3RjVHQuPuIjBwsjTjfnaER5qvPwKJ0dxJ7ofi2eZ0aTNJpDK7FFrcsgKIOq4Z8QgybMNEDqFAI1rvjIGvTE-Nb4xhWRPz3OZolP6A9lsr9lZGa1hRr79hZwHjsRxobAJBQ.jpg"]
+  ["مانشستر يونايتد","manchesterunited","مانشستر MANCHESTER UNITED 🔴","Manchester United","https://cdn4.telesco.pe/file/vHvHaXSBdlgJqE8hyVf8Ko3-OzXoezeWjJwGuh-rgANKviv5qboPp-aoemucznHZePip64FHJmf4MkrHyTtiWY78NNJuWg4K1qWtXUrUkTWS1f2QmkiVJC41MZK8cuIKjv5VGtgPE7hga9N25ixs5sLRdpq1lveLhJD8We8wTh1HO0FIPN-dOSNESae-R5lAJUVN4fmqyLPA2Nq7yZsNtK01ig4Wz5gZYC9cXJgs6hXwxXfmYr83FF7-OgQYFIMIJrf2kpklEATH_BqKjE5qPCeIM7kUIXYq8FCb8nRjE54523GFO5Ymgp2ArceYu9Uz6i_khcHGbamBzCaTnd_Ndw.jpg"],
+  ["تشيلسي","chelseafc","تشلسي Chelsea FC","Chelsea FC","https://cdn4.telesco.pe/file/U8khydeKYv2yF76SloYq_bcxsEBnzdsDFyv5284UJgOEWAAuntyuxs_hAAyC8IQzgnsHCGFf3dEhfnx5w0eLbrjoVBxtXsr7S5jMFTgMw_qpqjuub8JfZHXP0iGdGXnUcpUkpgHJgKd9UxhyIf-x8LYQSNWFPKMF_ef4_EqzHTzB51dCilZb4eYhVJ75okIVdFe6u5XxJXJg-WhE4V-dZa0CzkX5hycpPUAApgs-rhPf-AlJfBWH44GPe-i-s6IVuYdZ7ZP2JMC7ZxI-YLSuPc17Ct7T4KFGK8IkV9EQCAEtvZWfM6JRvXB1dtipsLXU8RH8vm4oDZz-Xl04snxr0g.jpg"],
+  ["فورمولا 1","formula1","سباق سيارات Formula1","Formula 1","https://cdn4.telesco.pe/file/cBGNLvP_c0_9D1g865Re79Hzda8eCtQMnSKgFjVChwzqKorm4fXZR0MHbpxJLmxMf9quUGrIYpBV2pI5zccPb4DkZskUqc9lzaJGzKmxDy4YFx7FkNnqEYk6dsxRbiddOUOj8r_cnKylH2HN-ucpzOQuztsm-VJhpGu1lzBn8lNr8O2vk6ms8pZu1HrutM0rwW8vmXXaHgtzwY6O8Ijh3rH1C_Rc9oXvam9WKqqQ_wMosKmNzXcYTX1GV_4I5b5ptoZoH6W4GLfjKhzzxPyDiJMOy5nkZ6GEC3vqoQf_wbkKIqpPMtEQ1cB6kfRYO3SdRz9zFnRExm7Uz_rsFyew_w.jpg"],
+  ["شاومي","xiaomi","ريدمي Xiaomi Global™ News","Xiaomi","https://cdn5.telesco.pe/file/HVsc4h3nPt2KKI94C_UVWB7q7BxudDOPS5uyhIzDAlQjvOFVOzGRCs5koMasezhqe0igiKlrfMAMpHpoO-NrrTN5V0KLd0JvD7-3hgmRAgTj7GSefveLoXOcsdX_735TURGqhtwLwE0lAB_wowWBLfpSEWdBMNoZjH2ER-i3f2D6JenUwxEPjwZ2PASyKpDoGpULmLvreSJEFkJkb2pBq7_CctsG3ct16DuD2GQTkwBFsE01z6H9diEBYWEboHcLIwde8BQwDsOk-yPDi4SvaAvlSfE373jjNpHKKYVMvBaiRTrbW7jh7a9CwCSJ9eo37I58P5LNtp1vva5AttDdOA.jpg"],
+  ["أندرويد","android","اندرويد Android GameTech","Android","https://cdn4.telesco.pe/file/n1hUPjpOSCl5UokU_liQT5Ymg8f02XmXmuHGDmMfdNHplK2vW8n7j4ImaxSskJyzcZz17aocBWAAwtzqEhK7pDRCY6rHq_U-DTwH1AdWAi5RxwzbiCzIq5SzpNXNPdIgpD7MnrMx3n3scxTYY6p1_RKeVajJu-Hkuu2XF9mawlY_BQWVTUwtPIV2ZFolhGu0IDIFDvaKJykj-ElVIjzu1W9MJtQLGx3f0lzqa_GHU3qRi7vLt5bl1LhcK8rOP5VJD2__df6Bt7YEshzKAmbgZ7D5z20HWBoImikGMfZomByJQ_oeu3XGsUtP-0oilIAAOjhUQv391eVe83Sq8jOuCg.jpg"],
+  ["آيفون","iphone","ايفون Apple News","iPhone","https://cdn4.telesco.pe/file/DbKwC1fTszpQ24xZuX0-F6WBbnBRWaRwNbRSYNOXkxY3DjZrrIbRd6g32qcFAcRVBDkw7sWMq8hd2pAVHeNHpPWVPNarJxagV-LcEFSiUO1CUtkzMyEsihBnAW3m46fO_rLeJZtZdBXMYgO0Xp9Z6S30PFIab49NCPLqk3mg57IQ_SYseCXpiRGh7WDf-K4tUtSo1wedXn5GKI7De7CjmslqsUWh9wLB8f5EtTrkI8Qp_ZmwW1jQJ3J4puXHNgRdPCfJxjfpEVJz7o03mcQG2Rme9uLvVAUA0GI4he3wBfn6GHnz4t4B09Rqj18fBF0VWX-ib5Nx3hChurGVDRtWxw.jpg"],
+  ["غيت هب","github","برمجة جيت هب GitHub Community","GitHub","https://cdn4.telesco.pe/file/EIyF635UKgpQYwHS3SXr6s3halp2vzVUNrYGNYh48b9fkZWvQdm1F12J6B8lubatjKwyHM7y3d-AbctIomuVz6HlUW88DJ29_rlTpuFzx-CVquNzV9n0Pr6KtWQdvdn7a9P7EdRJOQ97MbLPwMdQvBvkfqVeOst9EzYpjsxnMhztsAFLKj65nLfgG2R2g-KmGcUlI3eSZCZD2B4qUbgwVYcmZrVk6_GWHRxCgPFvxY5C7eNf3dbDDeRO4wbL4yDdWN18H_vOqfC79NZDTO4L2_U55q0oay35pUE_WIHujhpNpcFK0HErmjN3IFi-9qv8sBJCgmP8kyFHOQ-HvrLhDQ.jpg"],
+  ["برمجة","programming","مبرمجين Scripts","Programming","https://cdn4.telesco.pe/file/Qo2z6fDS6nT2WXzvnhXLKTsWlhkDBnQ-t7AR5QQxA0t1X_ur-optdSv0psgDRU0qbgQRKnLtNPzg0bh8M89awFFGc8irY2XEeRc5yoRXTfYyFW974uJxeY0JZmirulT57Wu2C0FfmvQwQazAkt7iJvnfYjyoY0sRUKefPskTNULbuxuTbwGOdoPLTLJjPcYU_WNeQrKTlsZ24aH9OoyosXP3Gc-ZsZqyT4Z7Jh_ViTdutXwzgmPh9GvEx6oY9k6ZCHZaed-dppc8GYhAkDU6SVJ-A0k9XMGegezsbDUfDQqg6pgihzEfqfT21cpJOgxH82xeOTtMyw2K7g0lmvdPNQ.jpg"],
+  ["برمجة وكود","coding","كود Coding","Coding","https://cdn4.telesco.pe/file/E20uqg2vvxc_gP5GCSnvYC4dRNp75ak2ISUxpeZ4lNFppf1qMwk9YV3W_ErGS6j72bV2Oea-hc00andliC2smcOzmyFt4WNaHsXEN0KgJcEIUk65FKjA1Oc88gCJ548ZLtZ4v6Y9pOvit9r42dkaL1UURbguexUtKwnDHAarE20g7AGRc2dx-OZE8U4OYfk6TLBdF_tCM7xN25V_wHrUgzd2G0D-BbWQHHocwrqMUYoApoKwhIwQ45NSN9yHZDG-tzqLhBjYuoqRL7Gq5oIGXkAn9ZGDjzQyuPtfcLQiTVyztBl0bA-VEpKL6BT9oHfzLne7G8PJRnrSVc5M0Rojig.jpg"],
+  ["جافا سكريبت","javascript","جافاسكريبت JavaScript","JavaScript","https://cdn4.telesco.pe/file/rQXnrRfuAxkB4dVNPWqIrTL1ee2AbQZ6tbvBT9vhuUpIDktVn344XAtcGmsabvAyg2w4e7vAZWN8ggSRVbn2eEzjCaVyl3-0Ue0xhJUBax0jk9ymoo58nvLfQqF3zWGsuZNBe3SBpJpzJYvqL7B7a6yFWxprEXq7oD41HNPNqt6iMnPw39zxPtRa9z_cfJnGr5pwJ3xRk65Do6oiu4PM5TPra4mWomNJC1ara3T3lYXCfJMjdL-YDsjqHku5drRNBVv-huqvefTYJbAKe5V8Xjxxh67QoNtIQcdMIE2S7IElqahsZxsIt4H4njAo07CxOLjH4I4SUZCH38HrbH_cgA.jpg"],
+  ["نتفليكس","netflix","افلام مسلسلات 𝗡𝗘𝗧𝗙𝗟𝗬 𝗩𝗜𝗕𝗘𝗦 🎬❤️","Netflix","https://cdn4.telesco.pe/file/i3urKV7orbUwsHUz68w8wzrNYuhXHNG9e1q6pXZuDkrvHC9hf4waIU_Ii-bQqV31DVFBnLrPkFzNADGTimE4ga1kvTOgPB4kDLQqy6LHdC0dFF98LTdwKaQDfCJd-Q_WDXBJs7NnWB30TYn1247_36lIV4j45o2EWli2h6atoaNiC5iVEPzqxXwLsVa6CyIu3gAQqI3PKjGfjjYTJIZYzqIGK7YtrCwgIyLNLOcUipIkZtHmPYKAz9RvFN04AO_1zPa6RiC-ofVcdnd1ThxouCJGBuLbfjRSgRpLUnK7Spb-UfRftSJ_lLUn6p0wMEmIaZdv9MDBSfqw8Bt1q1wrgw.jpg"],
+  ["سبوتيفاي","spotify","اغاني 𝗦𝗣𝗢𝗧𝗬 𝗩𝗜𝗕𝗘𝗦 🎧💚","Spotify","https://cdn4.telesco.pe/file/CRx48mMWkrAeE0w2oC_ch80qqWhXHXA0krrInCzNaSpTeHFe9SzZ9B14WR1N18_pZ4D6TMqyZ-ZJn0kCL39XA6sw1DCamZuipr3fQ2ZIc0tqNF7gTlTq5P9h15gkG-cX5qQL0vX43CSgjmOQGleX9CaZ2MILh_Gb7Yzx0eMIE2-jvKS21Th7ALDEHWRzEq2xQQ8RiywO6J41krrok0dNedjATIMDxkhDhBqQ8chghtu27Z1sJyzbnQ5Wdxh_8jXXYIdMfPWIMScvcO3QdvUvxYzDUWvoT_t15oKcNpDKEZa-EhfELEPowz7oxZzoh7LpmhuW7eYVkUtwNPovOKihqg.jpg"],
+  ["مانجا","manga","مانغا انمي manga","Manga","https://cdn4.telesco.pe/file/JkD2MZpLu2R4FZ0vpEcVDIfBuetQnci8xfEr0J3NRt4c1Gw385GMAORf7usby69H2B1nYoqHsgrw1l_REMcWUsz1MHJtKcMTAYNEWVDTaArmMx2npHv_s9QvMJT47uKogphuLuIskbdZ2U_oWt4kHG5Eyv5V3kLDwjc4We7hLwM0fYx3uKadp1vCVdYW69nPW3D0gs6e52f0rGnkyL3WPssNaYKl6Dnf_wXVrNVuuUsKp-r7Apew2AEyyMV_WF2h446A3wZG58UAZF5BiVVEsfE2D9Y7iGicM2MTVGqiaIUapT3x_tmJeR4ICcV19iIu-aFkS4M7bJfMftJIG7IxZQ.jpg"],
+  ["كوميديا","comedy","ضحك نكت Comedy Videos & Funny Memes","Comedy","https://cdn4.telesco.pe/file/NB50NbnU06sZr2Un2Y3IhEmhrkz7zynGNM8JJyRWxiN20kT75BoyHvB5ZQ4-15QREF81acgouWsz0zoS5OOjHeOB1EU2DAU47_S1LaDyisH1LpbxJrNLP_27bgfHVT20mEbIMy7lVYZBgEXKY4EE50G4OpPZ62tv3-nfHEqmEehZF03EoAX6Jvk3jo_8f795RNvx40y0GLueAPe5UFgN1AybPFFs3G1bci6SsnQ-Aa3kTUh5OsKjyzARJx-Fbl7GC6SWUvUqNzWESxKi3BcZhA2xBTgDMuRexuBrnbvsPZZr6kTpQPHoSLeKmLzEipKEdQjhD4nLKR5WnAHVN35kSg.jpg"],
+  ["ميمز","memes","ميم ضحك Memes™ 🎄 2014","Memes","https://cdn4.telesco.pe/file/V7aBZqHZjGG0TY02gUMiysIHTXnPP06-rmxxlEk21GhGTS1qhitZWgVxaFBXGr3VtHTkew5CCvyzvbk_Qu22PbKUJR3FmGh0CUfzL35E9r2yBDGU5tVylzYeKis6Sdy0_Dqmvfb3noWqkqJVMO8Bfl-bi7riStp02GSDxlHoW7mSxBt2h_lUcenfrTRIdbPr6se-iSPG7w24tLEXpU9yruCM1zoewvTz020hpON45mZvX1nui9HepWuZV65PCn2mL6usm5EjHVaFx4DW-SGN0awM3IBFYQoVuP5gSZEBFAPCs5kcWxRGbFoq3yb5h657lV5SczlSxLGEjFuWe1mtCA.jpg"],
+  ["ببجي","pubg","بوبجي PUBG","PUBG","https://cdn4.telesco.pe/file/aBAottWESg7EeAzwUUrKhr-0fSbvZzUnQ44o8fhASw-KG0Qg9eNx-Y7H0WneGsAt3WT_z93QySvEEXuQXfx33GeTlwRFgHSnohO3eEBGcqH-2HVjf77F4MgOgVpJHtv_gIE5cIKozZKoW-9s6-yuouMyu1kr9W0wbSytc-lm6rb_EjSdz9JkhI-0K7eeg2kO67Om4XtbJonI6YlQTNlyBEzlKQmgJC7QtaftZ71rH4QbRNUHu0CQo8FOwfXMdqNd09mak1wRHJtEAiG43GwvxW-Vx1giWh9wjXBtaJ5KM51uz1eEL5Md-_lg9jDJU9mfoIhRlQ8L_WOD5LysSZ8ymA.jpg"],
+  ["فورتنايت","fortnite","فورت نايت @fortnite","Fortnite","https://cdn1.telesco.pe/file/FZUZXG6rZVbpr3epEC0NtOcxW-er-rLLlFUzL__pXMMAWJ31L3P4QnzYZHrOOQcJPl01aR2X6IgMDmx1xFK_v0b8okEcJ_9ZBudhZ7moJ2uHg37BZZuQnxa3SPvDTStgTuT3agKOK-oP0bh0DAGkMTr9T7r9zX4Y0_wz_fz-49GMTf29wHHxTtP6IHBcDjX3cu8T1UZUOrzdf3KoOQSSmyhxbXYJwvqTq15bfS7QkKVc0GfM70GR61sEIlIBT3Wpl1Yj7Q8CTL6csa9MP1KX4FfqjDUhG8YerBhxrcTKKd75dALi5jg7LQTmij-G0-gXbD0zaMI5T9qaokAhgKA26w.jpg"],
+  ["تعلم الإنجليزية","learnenglish","انجليزي Ровный английский🤟🏻","Learn English","https://cdn4.telesco.pe/file/Q9WZ9QoRo40q-tzSXkNLJ1Kb_JJhCIw7tkAC_VuNQ8--9hFlqtgsAANFWcTOpBAspNYb3gCElxEqZtu3AcV8z7vzSRGmf3ZX-95-ljva8R82AzkLzo-_eBgRyuZLQ602zkfyuUoZnEgL7gpWv2Hd1vnbF3KU4QOztL3XJwgSd04Mm5cakaw15rYrA7hHjE5-ituKS31ZAxbSRv2I8hYwPFEHV-oUl2_e7lTDqTo9Bv9rrxasrNUJb_x7-KjUDQKEln5653_7kw-WY2nGvJThrUp8YqtRVU3spLFxy6I6zoHvsGZhNNObP_Oofrt7t2nHJjWV3ORWE5gPrUMjvIWxnQ.jpg"],
+  ["فيزياء","physics","فيزياء Physics","Physics","https://cdn5.telesco.pe/file/REy_k8Ve3OuXZeOYEJ3vcmZiK2kNFEhQju_2B2RSLf_FL2LwR0QBjLMTGUkzeAklpEhDig7NmW0IlDBleb8ertcMraAqXcgnuJScR4AjvGzAQLolebLvpxXrc_5R2ZGeXGRyagtRXujDByORoJF9pq_EG3bCtmdDCTe_0RrCv7KiAyTZU9OG8C2hYookwbm8RBYH-BUVqhRFQoUioc2yrTTjH1TUvPRlT2BA6LIMe_Ym3KPOc_yBK54dr2cYibPY4GGksqlDjw2GEUtCbQP6oWypVcZPYW88n5RQUhXBA21ILd1hF8AEorFyexsFHMxteXM0300CVXIOTwN3H58awQ.jpg"],
+  ["كيمياء","chemistry","كيمياء Chemistry","Chemistry","https://cdn4.telesco.pe/file/RLQH86JCqZvHURPc9AEc9meXbn-cHf4nCQJX2oMX3PnBZiTwPUGNSGsCwQpm_YQCBDDQOTE5Q0Ddi5YwDOWhx0FpcxoL8corV14WBIXMhSMagxHjA5sil5Ilu0wN89l68NDIeDW8iOxi5dXPhjFOS9oiAk6FyrYBtidZpVxl02IGWzV3KgSVcxOj3AO9-nHDSihnNdkFPuKy64uKKh2TN0hJHfuBUyhLwm3BRxc6QLVwb8H9331E5Zw5CGLY4dLlNMtvfgnwEmrOnrei5tcAl1q_VMvnLx1JzTdV39oPMv0UPF37PAFN2L_Z7bKzUJZIT6afwXnfNKhW6yd6_8GgKQ.jpg"],
+  ["تاريخ","history","تاريخ History PDF Books/ Notes-UGC NET CUET UPSC","History","https://cdn5.telesco.pe/file/g1MGy7nsM4hsjkXUE1WrRtBFzN6526u7U2GBxlFs541YmkHNi0SQy1b5EZMkbLMR-uIo20UNa-OPlIMPSF1eOChZZ6Gh0rJ6HiVsGBl1Efs6wK2nnIEXGvgAowp9AVX79K5cIUgdTy4PllZhUqk8Zz52YhGfOP6X51wXxNf31g2yJmpuT7ckDULIjYi2VNXGieKpzjsZO1P4QNseLrFNyGW29sJd9D7c8EQ74XEun7CF7ZitQCEkhQOTavvDdcnwwnAoeYhnM_5p8IgcoBCKGw6f4Guem-ih0uc9uQuW6mr-YiRTWYBcHsydyiahTQ3OHou_sKlltxp3VriGxz8d-g.jpg"],
+  ["اقتباسات","quotes","حكم اقوال Quotes","Quotes","https://cdn5.telesco.pe/file/PKDmHvAeH12H8s18VW7ckXMAEitvfvEOUenSI8tD9Ax2quObEbG3QMXmJ89MBncd7IPfz8tpOoey7Usvml5hc217KGFGpQGkworvqdxA_VqDEtdNEnrkR6ZMm8kflEE36bKxzyQyl1FTAi-zhXlw6K0Lx6tjeUM9-13pCMLnNcrqmOx5vdwPorpDNHkC2CHIB54Lfmeacl0qVVnjh0YPKMVYFCl0-OU708fCLWBUxaZIW33rw3o_XsXT-p5JaQ26yzCHQuIV5xzWOOdU54DdWTfLhajfn7EV0qvSCQ_bkfJ_p-kwZ-OdEedInKgL_f15rOC3pxbNqgGyNT8J2f6MMA.jpg"],
+  ["تصوير","photography","صور فوتوغرافيا photography","Photography","https://cdn4.telesco.pe/file/SxNyy3ltTVKYdd9mD_aO_UluiAWNljm08udBOra6g-aiqCcTKEFMuBOSzf1qm8hW0_cHyfAnsD2mcvHIVJ43L5lrulCd8IEfKAzDg4WEaAwNftI5F4Bq7KHBpWPOPrPmumx6m5XjLKIpUINm4J2g3YJUEo-iiIkwWKhh6DgfvpC-juFZmDCnkX2AOnKx0co6_YeilTSZhPpGHoEhyfBV92n6RNFv6giPRjWAlCvUuwZQPKmR6w_l8zXPqZxhh2e_qUzkhYQXft8RjE_f2jNCul33wePUrpObRDOtNBIQmTcglVx55fLg9tWrDhi3M9WAidNwwGC1kNI6h7kE8OEXcg.jpg"],
+  ["تصميم","design","ديزاين Design | Дизайн | Diseño","Design","https://cdn4.telesco.pe/file/g-8bmWze1W1QfiMVh6npyjrOJcDNuBXcImjmC7wIjYrmXZPxxecXLgQz-h0dm5KNUWsawwKbkJTS21kDBm2QiSXaNbqZLyHjZpEeZX0jfyTVJGVhiRWio3khZVEpj3t1MeHsa019OxmaSJX2UOomiVbARY6qDhwJHoWeFg9i9FwhK_2_i8T9IGzuudPJMFBg8SPPKgvJPETkd3hvWJS0pPoHY3uCkHj9Yd3r7lFAmk_1wLRIe6TCMxKSPnLHfVkOOWg-jKnWnvYXeLS0tpmc2nHcdkjlFGjTf8Q0UaQ4NrAhHBZL1Px8T2sZCCNsZrDZJUh4cxXIgV5FbfBUOjV3mA.jpg"],
+  ["موضة","fashion","ازياء ملابس Fresh Fashion","Fashion","https://cdn4.telesco.pe/file/d0WU2WWXFlIDq5d7rWZGNq8RxgojQ36xmbh4uonsiYODz9nSmGMno3UTIYaU9tp8NF0JXVUvwkqunq6DuidxvC_rTyOF22zjst73IID-D0wj29kVkID4vfONQRjO4HyRfeziZAP4AjcskeAwhKBLSNGu_koUhQoRsPOWlsSi4DzsBK-ILnm1ODTBCW-bs8io2rYw-m2KjRE8G5TV9ZGW4N126oUsVTQydy0wwyKH2MKFlvx5LkZtDkiU3msBfzDZncINLF0vuAB-7nLwKekjxgYk1d0NYZkOHy4723wivp1JGuD__GkepNys0L4vD3YVk6b8BN1MGjh5EbO87L7RsQ.jpg"],
+  ["طبخ","cooking","مطبخ وصفات وصفات طبخ وحلويات","Cooking","https://cdn4.telesco.pe/file/IIR1LjEeVujB9sDzNo--8U5gJWgt2Hoj89Js7Y3uZbrsl6XJJlVwWMNY_0ifgagq7nfwDMKOvUlU82Br5LiQn4ah4mfyKknzSmuqN9l9427hqDG5UCFJNvQrzTD06paW0QxlRXCEtqkaNPZGSuPWm-41Cr-CrkBzxF5kTJ1rWdN8xVd_jVfD8COx5fOd-gTVT_jWQ6AkCQIxv8jI7TMCOc_QGeRiqRyH6xWjt5P2olAasnwcjTX1cXYaHn9ye-i8XYS3xQewkSoIYv9W5iEaVM_mLlAtWmfOUuWL97b_PrblAyoyZ4A7nbfBRcl5jx9Dbw6IC774Lim6aSJf1P8-EQ.jpg"],
+  ["كلاب","dogs","كلاب DOGS Community","Dogs","https://cdn4.telesco.pe/file/ddUsYFJdsXf9pvIqbChi30xqb-9PP920e5bbM7ISL5qk8Ctg3rGkXJ_PMEcNaRlCcefd2ge7_9BfEpOH-9OHTbzVEMSh6oOot-tsf5pDNdeeKEQFFM4TurWxkGOiRowZnkIerTi0BKfrpB3nV_7_NBP8gIFRwhK-QmaWdGsPGm4HC4MagJEDrmqreNLSZppRW2sgAecXa_AVoF3AkCuXkVSbQmDcFNRU-QjqZI_3JOEBXUYYwUm3KZzkaZ8v0-tgR7pvh7wgYaUiZfg88uOutaqGTKRc-ccyx2i-lY83kB3HThqPnMc_mPJ2XiBMp6PlJfwLdh9rqLK6wkIwQQU1AQ.jpg"],
+  ["برشلونة","barcelona","برشلونه البارسا FC Barcelona Channel","Barcelona","https://cdn4.telesco.pe/file/IgoBEJZnGRGEneMXcpiodQIexAJHDG_fRvGedUfDPvF_5laBd955Et8GjP2M4xG--r--YQpDtkl3KI-0AJrqzqW-qalnGgNreA8V1-Ne4xpexwWAJl9VFG4E-UpzhEIEJcjC45HpFnAuEO_A7MScL1GzNKushS-T_oXUi5wdupGpgR4B9vof6E-WmqIXMYLRIywVdM0dth7nZqlnZL4cIwtXtMZ66fZRZWDWGFJg9Wwx90IRikbDew0AghWKKJ4WH0VFLI8lhvIlEX4qFUjPWeKI9gbhmJBgZmNUdjEfjQ2py79buZ0144VrZ7fIEABL5xv1coEI5kYy9xCiWC13rg.jpg"],
+  ["يوفنتوس","juventus","يوفي Juventus","Juventus","https://cdn4.telesco.pe/file/cFhS55bbFla943LPAsU_Yuo361KSlK1EZ53O6t2wqqzqdE3ZQIzLaQrksubUhVZaOv4Ajsb6mWT8jbkElwR2iik_fJ_4yjkNOupQeZ1GSlkTMt8wOktWIsuAUb6bGy1LJtR0rUJvkX8t5l_CZ3ShgllpAsnMZtNLSlED_DExrNjd7cYRDJKe6IfMYwZDaOE9aEPtPFevgFN5563chEQhEm_ooAHiS4vjO2ztdF0kLc9d1nPN17_LQLa8QqXEsRI8wr2Bn13P2xcoowRYrvXn_1EaleBrH4X0_DWRSY7XEGnwcpGBZy4WTvLE1tdo3hfIe-Q_hiowxqJyc3ltzUOHrw.jpg"],
+  ["جي إس إم أرينا","gsmarena","هواتف تقنية GSMArena","GSMArena","https://cdn4.telesco.pe/file/KJFCY-LDwFI7WOmY6BDKJjSAZZVUp7IttwMdS2gmHfhLmJENyVyUfpyL_mZoVwCmP2M8P1tT92KXD61BlOMdcYfOCnZt_DXoMzcTHElB1EER5kmo1xRdUjQxhtccRSKlso1TUczRgphGcQ6DZw_t9c_weyZ-BttLg0t85a6KWdcnZn46go5vnvx5pGp_S8M9X3I7_LXdJ2HWuFRuk-KJYhmfdPSTD37c6zEOcRNUAAbxn77wHNnfS5STVrn3zP2rs4BZktGS6ljGyhK-u2GoAd9fRnUK2s-r7QgqU7EOvGCq7ry9Ie8hfQMBlvI8_HvKJQb61lE9oUhOAjisdvnwPw.jpg"],
+  ["أخبار أوبن إيه آي","openai_news","ذكاء اصطناعي OpenAI News","OpenAI News","https://cdn4.telesco.pe/file/U9ZM8zwf6UhQlyzwvWUt2HZMx_bsjsXV0ZrvYdeMUPXNfSV86t8BF_eTxi-FfDnWTfWuiA8FiesEJA024kqmOdqN-cT4y6LSVGTnpALFW69k_H948T3OL97xxHEr8O0Zi23MrZohZyBrPPuCE7EO4STrdCGftv-au36nb7-MvBNZDBI28OqAhTP_xUyrMjAEPng-ENNx5y--jFqp5GOXMXQE2EgmZTF6cSrN-IBsFjRgg0hd61IkOQ-zqkbj77eBgk52kY53n_5nn-WjkqurvzcjJEOizQxw23DVUXj5Z4UF0_R1LCqXKrhyLv8v-UKPVcjJCnoZ2ICW9g_k8quGzw.jpg"],
+  ["تعلم بايثون","learnpython","بايثون برمجة learnpython","Learn Python",""],
+  ["فيلم","movie","افلام Latest Movies 🎬","Movie","https://cdn4.telesco.pe/file/mo8nLGr_f5t70SqJRaD6lCLQhSmzkr26yG7GmGT17FUZCziZX3pH85f5Qd_7JlnnuWVeQe5kEaWeAO7aRNIpsenVAOCdvbu7ZgtRwc2eFg32nlxmyw0f5cJmXM0kJN6WrWi864280zjkSRIeQCR97YekS-l6Z03DwPEgRWS97TwmcknqqsVmF24F6W1FyUjcYKdpIq4oX0Na9brrpbE0hJPnqSqR7-oI2zA-teoCtREtLSKvEkk0nhSn-KsXiUX7yqb1bmJRXsrx02L9s_Ctceq42dAzbIQiC3vEs77Yc5Tt3D9CGXMxhAU9f5SqODAoogXaQZuyaejg66jWS6jihQ.jpg"],
+  ["أغاني","songs","اغاني موسيقى Songs","Songs","https://cdn4.telesco.pe/file/nk2q-7g-kmChm0cBzLda08oWyLrAQ_J5PxX3hn0VfdJYDqqFJjH0YzGY4VRHVzO_NzPUEx4NK_YAjvM0L7mtEC1aJq3-3NwdJDObROkG0I2i8ZcYPBfNoeJXSxkhKLQE5VOIPLRczJy5YpaLlkTJ2Dwv7opYISjrrE6J1zbsUyc28zZLVkSgZBQshqQ73qVHEPHrPKoqGpnY-FoyXSXgZQa5tLToLRfrELhX51ObX2GL9dGaww006m3uS3Vx3EDJUkD31iurv16Nrka3-MrkuXyrZjUgzvyRv95SNXp4I6r4sT4Fr-akgIRp08RzYc1CuLeLJcb4Bpzdm1ZBMxiq0w.jpg"],
+  ["قيمر","gamer","العاب Геймер","Gamer","https://cdn4.telesco.pe/file/WZOn-xolkGfUEeRFE0O2TA-3IL7BiWz5qmCAEDgVosAcqiE1Cxu6fl1_DijhGwCcr67-0gz4rjl7BNpBlDP6gImXpj0JsZU_56sUk3oX6mwnMBpI9lUtBXbJR5RXXrCKgiA1wNPtmo1YD3jyoTw3GMMDuVMrammY_YutYVt4Xw3sTCUfbwrcMMsJW0CdR9WSDHnPSzANU3U9Ala2KtjECrJx7iLksQYKQZ4yFruJkKrZjcliWCjBscXv_Q1T9BkVy6hgqTW9-iM-M4Ur7tykBdUv_ODyxbxuCnbrF8Q3XIC1nYtNmKNdtrb5QYUKAnqvmPied5lorXNAiSI_IvedFg.jpg"],
+  ["قيمرز","gamers","العاب Gamers","Gamers",""],
+  ["إسلامي","islamic","اسلام دين القناة الإسلامية","Islamic","https://cdn4.telesco.pe/file/KqtFYwn_S7foIGZhjw-cfjsTnIkI8p6F8Ht2D6h-HDzjH41A587qy8F97RUB-dVBPAVyVjTh82dyZ4Ib-eT5ekoyBr6VPTJ-UDuKqVW5hg63NIct4J-ktpPM8Bb8Z1K4MtDAr9dY_DxmQ7bLH1qZcJ9UKex8-SYN4oFDFk13ECTJEQJBWklTn9-5rSx6LKoLLuk2G-a6S7F7YUD1Ym9f5uMEhymhip-to40nexxXaIb0FupqknKhMaFRvUK9Mg13xiYxXFvNSexjPngYya8enY0lA8SkmpmRGn7NkygnAikK_mBpgkLuc7QTYGCeqrqyPqnCfmwmBUgfqbOzW3_bJQ.jpg"],
+  ["أذكار","azkar","اذكار صباح مساء أذكار","Azkar","https://cdn4.telesco.pe/file/v2ZQPqE0lNrFRoFbLkViB1MvGyRc10UV339f46ZVmnI2j_7jON9s-w3aYfUEhbT3_9sAcga0SSSztzCz85V8yR72VATJHynvFURPwL5lT6L-3ocJYRsgLSOrdJEP5pi_6PbMGWr1PrjVK-b_BuLpFcpJ-4ZhAhSgiddp_dS7XLti_wb005eab-NYxxG1QxAy6XXbXPzffhftTbOhzo-yCIvIED1zpnAixWiDXrfLo_ieMYW086cePpYkM7KYQKh2FDAfAX7Ner8JpQ52PR48vUh_ELspBZqgON54W7_8JPrfW7aB3a4mFpliTwTGLDzdLoqV6M84rp9tdBM6ynclYA.jpg"],
+  ["دراسة","study","مذاكرة دراسة Study Everything","Study","https://cdn4.telesco.pe/file/X6TZOqZh5iSIxwjngEEZJEIh6PTVHoexaEQmI4L0XWBtmAfSUckb6YC54Hjd_qm-7A7_YzAzYa3djFa43lOY3pjnCL21n1FhNrxQosHluXHSU8Rya85Sj8aAcPiWGADGx-tuBzeZSzgp7K8Ywz71DOuBRH86sRi1TNHsO5eq8rZx9N6rhyuZEPURCKONxLsrpNsyZq3f6bekyJ7Wd_IvzkLw7VaZN9jtlQ2R-37h6DDlptBupk-mTjHdEo5NWWc4BTBxC7wqCkoldjRhTQ7tIlTTyy1bYkMPcd3s4mKgZPQKxIidCWaBT2HQpuVO3Sf1qyz_3teHCCc2Pgtmvm5FAQ.jpg"],
+  ["تعلم الإنجليزية","englishlearning","انجليزي English Learning Daily","English Learning","https://cdn4.telesco.pe/file/awPxcfyNbhwRDiltzrtwk13nmQLHIW4NHm-mJgfcdenex6D60Keul_C7PfaOqIsL4-P1z5Da6VCB3YKE5YkKUWc_sOgmSaUUgjxvQcNMv70TGb3oIzA7BOfNbyR_duq5uEb3c6I7soNO1PU4ucwHhFaeBuUltzUl2Is1w0NuwwD0x8HkzHuR3F-KhiJaOmga4b7GUIhVcXaFgfY55BzK2fvfKd4_tpH4PqJnkwsiTv293pYCT0xyLS-MOOoQbXNIkieh1Woae_0FUCxiES4dFVhlzSk-W37zq6JS535TNuanc5s-ZXtNAIcnI--PfvcRBVU3PZrlrPWTZmD-Ly2_lw.jpg"],
+  ["استثمار","investing","استثمار مال اسهم investing","Investing","https://cdn4.telesco.pe/file/tZKtxdVAXQOvu82Qc4kBbPbWjs09Qu_tyPbrYLaABdScbfZFN5j60CED5FdpkSPDxTAgW6l4n-ISZLhhHvLTNn1TnZRyxeWSFg5LAQ3g97y-WC2kKjDwTwl-Iln_kKJacNZjuy8Ni6TkbSuTHIdiGPthcDPATT6L39rmKoAds7oZSqjJ8j_iFP_ivTP_EvJD_wKzChyOsw0M84nTIUpi24yxipG_5YxMt8UxCmaVj1nyp0VkbMlDBi9Km3AGrWGBSEhdqQSvh-v5P1TIBVDYGvqpetX8dAX3s5Pzv_u9sG_JzNGG-rH2gH3gElhj2Uxc5nVUFcgopZoHajsyP5eHtA.jpg"],
+  ["أخبار العملات الرقمية","crypto_news","كريبتو بيتكوين Crypto News - Fast Market Moving⚡️","Crypto News","https://cdn4.telesco.pe/file/OXDD1_PxtQPv9_x1jGbg7vYx_RodJzYPsh60ywYGJxfrNHRxgXT_uVRyXr81k5qilhVSHtopOrDe6OTKPWfJizdeOXQ3UIUY5UTWDS4B1DAdGMGlzT9jjEp-NQ_i3zzTKlrQeZ2nJ3pukfj863r9GCFc0lLNsDUom0_vbmPGsNEutbpVtQr9zkGGeo2IWEWCabJOF7g-PLG-i_J_24wmhlz_tSuxWNXotxC2Ov655QomcndemaMy7wOA-V2UYJuA5xvjcLMVVjidLo037NcEy9J_xYnIHd_ywd7h05uj6BL_6crq0ycw74cMECQSEvOhFNbyC8fw0Uy88VPP7sS8WQ.jpg"],
+  ["أخبار البيتكوين","bitcoinnews","بيتكوين عملات Bitcoin ™️ | BTC | News","Bitcoin News","https://cdn4.telesco.pe/file/VeAKQa8PMnksuMOoOj-fNT9OgOSD623UWsJzY5x2fEScxtqsjT-Xgk6jzeb0ZzYYb0PHzvmHNFEWXl_TEPN1t6zqCYqiGD3ZwQvNkEFqxddrcoGdQvPftnHlGCodrGtRKXeRwyE1QE5_s013e2KiXHI2dwMyeLaQrro-ltIkrFgUj2vjJCqPo-4eft8Xi4v2lie-0OmRmPl7x7RabwCUoa7tQ9v2qhdN9OKhYXQ0JmkuYBByYpHsX0NdCI3aCedOwiWViU8pYYmfcAD1IQrNPNDmT7ozg9P5aFM6srsnVVuTvV2fUSIFTo6gk7DicZzpcjU8JIvTKDQs3BI0-UzSRQ.jpg"],
+  ["أسعار الذهب","goldprice","ذهب GOLD PRICE 💵 💶","Gold Price","https://cdn1.telesco.pe/file/lLkgTpm12NN6g8lr6XfL6GokXyeZOLGtMVe9XNjGoZq-biMcoIzsxMURSmh7ZPheafz5icLtlAGUYhXie0XtEBAJlhg4CYdefCRLNr3kRaSKaD5zHMyBL0v72GT8H9qJBfKnP13y6tgdjA0eHJjLKwJ9p3N7DslNSpNv2SaPCSzlKwTiRtBeIEbW3LNFKreLCJNwugC5xnnkiB9AuQeF9mMOMAKKZFbciNslL2bDz8WSoGAIDlgtPiJxjaPLnUbZXBkqWCsf6x61ob2uGF3GEB7zjx9fypywCmbd1nZVCS61jmEMx1Ougx20HM1QGg7jFBw0JlhfCC2WrQJAJyL3ig.jpg"],
+  ["تحفيز رياضي","fitnessmotivation","جيم لياقة Fitness only","Fitness Motivation","https://cdn5.telesco.pe/file/u6dW4JG_ET2RaLVvkbYTEBqRlXNE8eORHEcU4IHrHQoR0N-gfEc0lm3iMh7m0MgicHmdT9LcJe7aZjDk---1iimhzsDUXvHhQJXZqOuSbCOErX_vK6dqp7f6rydqLcxON0MmkGsjFYJjMJ4RQDkuV9WV--FlHGpSsWk5jTbXiZjdKDRe4tpTwb4_94sJ5JA2YdIznhK-MgJ1SNEgSj3JDpTHMrc4MJUl8hVcTaAFqrpBaCjVRu3Ngufik7FzAvtHqHyTbnFCg76WZhzxcKPAnQTCQ0QteCnDJ1E57Ct3uEtBZ_eTTJABYRVyvOXvf-AgBgQJmidJMVZ9oqbva_ELUw.jpg"],
+  ["اقتباسات عربية","quotes_arabic","حكم اقتباسات Quotes arabic","Arabic Quotes","https://cdn5.telesco.pe/file/VCW5-qbz1Vp4heVHCY7gjF_Nkeq63TmuDRlQ293TpkSxIUS2oKlYP1o9ZUMBVzxi7JHO0codbGfO1xN0dQNPYODR2pojNZj9haW1Wu4bJcktD358E8cFclIrZOlNswUZMUXPR_cTMHiXowyfGusgkgU0eXMD5OXIe0KbzjHLdlWFBtALvYO7AOniyIzJ8b1mg4u5TNo_QzIoxF-dx0WwumaegjolLtp1scAqWIop09H019phx0B8mScqSzlFzxr-DgEgT__1_3QCMSlTIVABHOle05AcH3CdEy0JMP_wfVWRAVvwsu4BCkDY1RIJdwkdFyXN-NIKyx-DHLfVXj7MJA.jpg"],
+  ["أخبار فلسطين","palestinenews","فلسطين اخبار مرکز اطلاع‌رسانی فلسطین","Palestine News","https://cdn4.telesco.pe/file/YlxnmJMEuajHIO9qbKvk3x5SzD8sRgJq2ZMaZ0z8HKBn38UaZzRS7IvwnTC_ZICZpozSVtqLpvRP_XjqDF4qNnHqYsyIQZXs-aGV6gcg8zMhNs8Puntuyxeqq02PgXPmlCdjOW2fbt6e5GU0BLCzfqbbry8pQn4c5tTd9yt2xQhjezp4DHr1-nXdYO6HgHksv2YEQFovhK2TgWWOGRfTxPgLbeONSdEkVCUmO-3Dt32wf6sWKnM2mLfaQfISYrHrc793hZ46USLEP4hjofqMNU-dRqGtnA7ayu6XrLnNDe_AORQcr6oE_6Peu5Ve-ZTsEiw6jIKaMUEksmgkFIpHKA.jpg"],
+  ["أخبار البحرين","bahrainnews","بحرين اخبار Bahrain News","Bahrain News",""],
 ];
 function normArabic(t){
   return String(t||"").toLowerCase()
@@ -561,7 +618,7 @@ function renderList(){
         <div class="row-bot"><div class="row-prev">قناة عامة في تيليجرام</div></div>
       </div></div>`;
   }
-  if(searching) h = `<div class="search-count">القنوات (${dirMatches.length + visibleList.length})</div>` + h;
+  if(searching) h = `<div class="search-count">القنوات (${dirMatches.length + visibleList.length})</div><div class="search-hint">أي قناة عامة: اكتب اسمها أو @اسم المستخدم واضغط عليها</div>` + h;
   pane.innerHTML = h;
   if(searching && pane.dataset.q !== rawQ){ pane.scrollTop = 0; pane.dataset.q = rawQ; }
   document.querySelectorAll("[data-open]").forEach(r=>r.onclick=()=>openChannel(r.dataset.open));
@@ -579,7 +636,9 @@ function reactionPills(ch,p){
     const star = (r.e==="⭐"||r.e==="🌟") ? " star" : "";
     const sel = mine.includes(normEmoji(r.e)) ? " sel" : "";
     seen.add(normEmoji(r.e));
-    h += `<button type="button" class="pill${star}${sel}" data-react="${p.id}" data-emoji="${esc(r.e)}" aria-pressed="${sel?"true":"false"}"><span class="em">${emojiImg(r.e)}</span>${r.c?`<span class="cnt">${esc(r.c)}</span>`:""}</button>`;
+    let cnt = r.c;
+    if(sel && /^\d+$/.test(String(cnt||""))) cnt = String(parseInt(cnt,10)+1);
+    h += `<button type="button" class="pill${star}${sel}" data-react="${p.id}" data-emoji="${esc(r.e)}" aria-pressed="${sel?"true":"false"}"><span class="em">${emojiImg(r.e)}</span>${cnt?`<span class="cnt">${esc(cnt)}</span>`:""}</button>`;
   }
   for(const e of (myReactions[ch.username+"/"+p.id]||[])){
     if(seen.has(normEmoji(e))) continue;
@@ -674,15 +733,15 @@ function renderFeed(keepScroll, restorePos){
   feed.querySelectorAll("[data-bubble]").forEach(b=>{
     let timer=null, longPressed=false;
     b.addEventListener("click",e=>{
-      if(longPressed){ longPressed=false; return; }
+      if(longPressed){ longPressed=false; e.preventDefault(); e.stopPropagation(); return; }
       if(e.target.closest("button,video,.author")) return;
-      toggleBar(+b.dataset.bubble,b);
-    });
+      if(barPostId!==null) hideBar();
+    },true);
     b.addEventListener("contextmenu",e=>e.preventDefault());
     b.addEventListener("touchstart",e=>{
-      if(e.target.closest("button,video,.author")) return;
+      if(e.target.closest("video,.author")) return;
       longPressed=false;
-      timer=setTimeout(()=>{ longPressed=true; toggleBar(+b.dataset.bubble,b); },450);
+      timer=setTimeout(()=>{ longPressed=true; if(navigator.vibrate) navigator.vibrate(10); showBar(+b.dataset.bubble,b); },380);
     },{passive:true});
     b.addEventListener("touchend",()=>clearTimeout(timer));
     b.addEventListener("touchcancel",()=>clearTimeout(timer));
@@ -779,6 +838,10 @@ function showBar(postId,anchor){
   buildBarOnce();
   if(barPostId === null && !barEntry){ barEntry = true; pushNav({bar:true}); }
   barPostId = postId; barOpenedAt = Date.now(); barScrollTop = $("feed").scrollTop;
+  const mine = (myReactions[current+"/"+postId]||[]).map(normEmoji);
+  document.querySelectorAll("[data-bar],[data-grid]").forEach(btn=>{
+    btn.classList.toggle("sel", mine.includes(normEmoji(btn.dataset.bar||btn.dataset.grid)));
+  });
   const bar=$("reactionBar"), grid=$("reactionGrid");
   grid.style.display="none";
   bar.style.display="flex";
