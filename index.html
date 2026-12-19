@@ -26,7 +26,12 @@ html,body{margin:0;height:100%;font-family:Roboto,-apple-system,"Segoe UI","Noto
 .search{margin:4px 12px 10px;background:#f1f1f2;border-radius:22px;display:flex;align-items:center;padding:0 14px;gap:8px}
 .search input{flex:1;border:0;background:none;outline:0;height:42px;font-size:16px;font-family:inherit}
 .search svg{flex:none}
-.rows{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.rows{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#searchResults{display:none;flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#fff}
+#searchResults.open{display:block}
+.search-count{padding:8px 16px 2px;font-size:14px;font-weight:600;color:#707579}
+.search-clear{flex:none;border:0;background:#d9d9dc;color:#fff;width:22px;height:22px;border-radius:50%;font-size:13px;line-height:1;cursor:pointer;display:none;align-items:center;justify-content:center;padding:0}
+body.searching .list-head,body.searching .install-banner,body.searching #bottomNav,body.searching #rows{display:none!important}
 .row{display:flex;gap:12px;padding:9px 14px;align-items:center;cursor:pointer}
 .row:active{background:#f4f4f5}
 .avatar{width:54px;height:54px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px;font-weight:600;position:relative;overflow:hidden}
@@ -139,7 +144,8 @@ html,body{margin:0;height:100%;font-family:Roboto,-apple-system,"Segoe UI","Noto
     <div class="list-head"><h1>Telegram</h1><button class="dots" aria-label="المزيد">⋮</button></div>
     <div class="search">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8a8a8e" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-      <input id="searchInput" placeholder="البحث في المحادثات" autocomplete="off">
+      <input id="searchInput" placeholder="البحث في المحادثات" autocomplete="off" enterkeyhint="search">
+      <button class="search-clear" id="searchClear" aria-label="مسح البحث">✕</button>
     </div>
     <div class="install-banner" id="installBanner">
       <div class="install-icon">قا</div>
@@ -147,6 +153,7 @@ html,body{margin:0;height:100%;font-family:Roboto,-apple-system,"Segoe UI","Noto
       <button class="install-btn" id="installBtn">تثبيت</button>
       <button class="install-close" id="installClose" aria-label="إغلاق">✕</button>
     </div>
+    <div id="searchResults" aria-live="polite"></div>
     <div class="rows" id="rows"></div>
     <nav class="bottom-nav" id="bottomNav"></nav>
   </section>
@@ -512,14 +519,18 @@ function renderList(){
   const uname = cleanUsername(rawQ);
   const list = order.map(k=>channels[k]).filter(ch=>!q || fuzzyScore(normArabic(rawQ),normArabic(ch.name))>0 || fuzzyScore(normLatin(rawQ),normLatin(ch.name+" "+ch.username.replace(/_/g," ")))>0);
   const showOpenRow = /^[A-Za-z0-9_]{3,}$/.test(uname) && !order.some(k=>k.toLowerCase()===uname.toLowerCase());
-  const searching = document.activeElement===$("searchInput") || !!rawQ;
+  const searching = searchActive || !!rawQ;
+  document.body.classList.toggle("searching", searching);
+  $("searchClear").style.display = searching ? "flex" : "none";
   const dirMatches = searching ? directoryMatches(rawQ) : [];
   // A channel shown as a directory result must not also render as a chat-list
   // row (Yemen Net channels are in both); keep the single directory row.
   const dirUsernames = new Set(dirMatches.map(([,u])=>u.toLowerCase()));
   const visibleList = searching ? list.filter(ch=>!dirUsernames.has(ch.username.toLowerCase())) : list;
   const banner=$("installBanner"); if(banner){ if(searching) banner.style.display="none"; else if(typeof updateInstallBanner==="function") updateInstallBanner(); }
-  if(!visibleList.length && !showOpenRow && !dirMatches.length){ $("rows").innerHTML = `<div class="empty">لا توجد نتائج<br><small>اكتب اسم قناة بالعربي أو اسم مستخدم قناة عامة</small></div>`; return; }
+  const pane = searching ? $("searchResults") : $("rows");
+  $("searchResults").classList.toggle("open", searching);
+  if(!visibleList.length && !showOpenRow && !dirMatches.length){ pane.innerHTML = `<div class="empty">لا توجد نتائج<br><small>اكتب اسم قناة بالعربي أو اسم مستخدم قناة عامة</small></div>`; return; }
   let h = visibleList.map(ch=>{
     const p = lastPost(ch);
     return `<div class="row" data-open="${esc(ch.username)}">
@@ -550,8 +561,9 @@ function renderList(){
         <div class="row-bot"><div class="row-prev">قناة عامة في تيليجرام</div></div>
       </div></div>`;
   }
-  $("rows").innerHTML = h;
-  if(searching) $("rows").scrollTop = 0;
+  if(searching) h = `<div class="search-count">القنوات (${dirMatches.length + visibleList.length})</div>` + h;
+  pane.innerHTML = h;
+  if(searching && pane.dataset.q !== rawQ){ pane.scrollTop = 0; pane.dataset.q = rawQ; }
   document.querySelectorAll("[data-open]").forEach(r=>r.onclick=()=>openChannel(r.dataset.open));
   document.querySelectorAll("[data-search-open]").forEach(r=>r.onclick=()=>openSearchUsername(r.dataset.searchOpen));
 }
@@ -873,10 +885,23 @@ $("feed").addEventListener("scroll",()=>{
 document.addEventListener("visibilitychange",()=>{ if(document.hidden) updateReadPos(); });
 window.addEventListener("pagehide",updateReadPos);
 $("newPill").onclick=()=>{ const f=$("feed"); f.scrollTo({top:f.scrollHeight,behavior:"smooth"}); $("newPill").style.display="none"; };
+let searchActive = false;
 $("searchInput").addEventListener("input",renderList);
-$("searchInput").addEventListener("focus",renderList);
-$("searchInput").addEventListener("keyup",renderList);
+$("searchInput").addEventListener("focus",()=>{ searchActive = true; renderList(); fitViewport(); });
+$("searchInput").addEventListener("blur",()=>{ if(!$("searchInput").value.trim()){ searchActive = false; renderList(); } });
 $("searchInput").addEventListener("compositionend",renderList);
+$("searchClear").onclick=()=>{ $("searchInput").value=""; searchActive=false; renderList(); $("searchInput").blur(); };
+/* Keep the app inside the visible area so the on-screen keyboard
+   never covers the search results (WhatsApp/in-app browsers). */
+function fitViewport(){
+  const vv = window.visualViewport;
+  if(vv) $("app").style.height = vv.height + "px";
+}
+if(window.visualViewport){
+  window.visualViewport.addEventListener("resize", fitViewport);
+  window.visualViewport.addEventListener("scroll", fitViewport);
+}
+fitViewport();
 $("searchInput").addEventListener("keydown",e=>{
   if(e.key!=="Enter") return;
   e.preventDefault();
@@ -975,12 +1000,12 @@ async function poll(){
         else { const pill=$("newPill"); pill.textContent="منشورات جديدة ("+added+") ↓"; pill.style.display="block"; }
       } else {
         refreshUnread(key);
-        if(screen==="list") renderList();
+        if(screen==="list" && !searchActive && !$("searchInput").value.trim()) renderList();
       }
     } else if(screen==="channel" && current===key){
       for(const id of changed) updateReactionPills(id);
     }
-    else if(screen==="list") renderList();
+    else if(screen==="list" && !searchActive && !$("searchInput").value.trim()) renderList();
   }
   } finally { polling = false; }
 }
@@ -1030,8 +1055,15 @@ setTimeout(poll,1500);
 </script>
 <script>
 if ("serviceWorker" in navigator) {
+  let swReloaded = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if(swReloaded) return; swReloaded = true;
+    try{ if(sessionStorage.getItem("swReloaded")) return; sessionStorage.setItem("swReloaded","1"); }catch(e){}
+    location.reload();
+  });
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js").catch(() => {});
+    navigator.serviceWorker.register("sw.js", { updateViaCache: "none" })
+      .then(reg => reg.update()).catch(() => {});
   });
 }
 </script>
