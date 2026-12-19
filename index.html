@@ -527,6 +527,9 @@ body.dark .set-profile{background:#17212b}
 .set-profile-sub{font-size:14px;color:#707579;line-height:1.4;margin-top:1px}
 body.dark .set-profile-sub{color:#7f91a4}
 .set-profile-edit{margin-inline-start:auto;color:#3390ec;display:flex}
+.tg-main-btn{margin-inline-start:auto;background:#3390ec;color:#fff;text-decoration:none;border-radius:999px;padding:8px 12px;font-size:13.5px;font-weight:600;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;flex:none}
+.tg-main-btn:active{background:#2a7fc9}
+a.info-action{text-decoration:none}
 .set-page .set-row{position:relative;gap:18px;padding:11px 16px;min-height:52px;font-size:16px;line-height:1.35}
 .set-page .set-row::after{content:"";position:absolute;inset-inline-start:64px;inset-inline-end:0;bottom:0;height:1px;background:rgba(0,0,0,.06)}
 body.dark .set-page .set-row::after{background:rgba(255,255,255,.06)}
@@ -1367,6 +1370,7 @@ function settingsPageHtml(page){
         <div class="set-main"><div class="set-profile-name">حسابي</div>
         <div class="set-profile-sub">بدون حساب تيليجرام</div>
         <div class="set-profile-sub">الإعدادات والمحفوظة على هذا الجهاز</div></div>
+        <a class="tg-main-btn" href="https://t.me/" target="_blank" rel="noopener" onclick="event.stopPropagation()">✈️ فتح تيليجرام الأساسي</a>
         <span class="set-profile-edit"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 4.5l3 3L8 19l-4 1 1-4z"/></svg></span>
       </div>
       <div class="set-card">
@@ -1389,7 +1393,7 @@ function settingsPageHtml(page){
         ${sRow("help","مساعدة",{page:"set-help"})}
         ${sRow("plane","ميزات تيليجرام",{page:"set-features"})}
       </div>
-      <div class="set-footer" data-set-action="visitors">نافذة قناة اليمن نت • الإصدار 52<br><span id="visitorCountSub">${visitorCountText()}</span></div>
+      <div class="set-footer" data-set-action="visitors">نافذة قناة اليمن نت • الإصدار 53<br><span id="visitorCountSub">${visitorCountText()}</span></div>
     </div>`;
   }
   if(page==="set-notify"){
@@ -1539,7 +1543,7 @@ function settingsPageHtml(page){
       <div class="set-card">
         ${sRow("plane","ميزات تيليجرام",{page:"set-features"})}
         ${sRow("download","تثبيت التطبيق",{action:"install"})}
-        ${sRow("info","حول",{action:"about",value:"الإصدار 52"})}
+        ${sRow("info","حول",{action:"about",value:"الإصدار 53"})}
         ${sRow("users","عدد الزوار",{action:"visitors",sub:'<span id="visitorCountSub">'+visitorCountText()+"</span>"})}
       </div>
     </div>`;
@@ -1605,7 +1609,7 @@ function bindSettingsPage(rows){
     if(a.startsWith("folder:")){ chatFolder=a.slice(7); try{localStorage.setItem("chatFolder",chatFolder);}catch(e){} show("list"); renderList(); return; }
     if(a==="install"){ const b=$("installBtn"); if(b) b.click(); else toast("من قائمة المتصفح اختر: إضافة إلى الشاشة الرئيسية"); return; }
     if(a==="visitors"){ initVisitorCounter(); toast(visitorCountText()); return; }
-    if(a==="about"){ toast("نافذة لقراءة القنوات العامة في تيليجرام • الإصدار 52"); return; }
+    if(a==="about"){ toast("نافذة لقراءة القنوات العامة في تيليجرام • الإصدار 53"); return; }
     if(a==="storage"){ (async()=>{
       let txt="غير متاح";
       try{ if(navigator.storage&&navigator.storage.estimate){ const e=await navigator.storage.estimate(); txt=((e.usage||0)/1048576).toFixed(2)+" MB مستخدمة"; } }catch(e){}
@@ -1782,6 +1786,7 @@ function renderSimple(nav){
         <button class="info-action" id="profSearch"><span>🔎</span>بحث</button>
         <button class="info-action" id="profSettings"><span>⚙️</span>الإعدادات</button>
         <button class="info-action" id="profContacts"><span>👥</span>جهات الاتصال</button>
+        <a class="info-action" href="https://t.me/" target="_blank" rel="noopener"><span>✈️</span>فتح تيليجرام الأساسي</a>
       </div>
       <div class="set-page"><div class="set-card">
       <div class="set-row" id="profSaved">${sIco("saved")}<div style="flex:1">الرسائل المحفوظة<div class="set-sub">${savedPosts.length} منشور محفوظ</div></div><span>›</span></div>
