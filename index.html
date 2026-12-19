@@ -421,10 +421,60 @@ function bellIcon(isMuted){
    anchor restores the exact spot left, even when re-reading older posts. */
 let readPos = {}, unreadDivider = {};
 try { readPos = JSON.parse(localStorage.getItem("channelReadPos") || "{}") || {}; } catch(e) { readPos = {}; }
+if(typeof readPos!=="object" || Array.isArray(readPos)) readPos = {};
+/* Unread accumulation across visits, without any cap: the IDs of every
+   unseen post ever merged are persisted per pinned channel, together
+   with knownMax (highest post id ever merged). The badge is therefore
+   exact on reload before any fetch — 118, 1000, or more — instead of
+   resetting to the ~20 embedded posts, and it keeps growing visit
+   after visit until the posts are actually read. IDs are pruned only
+   when lastSeenId passes them. knownMax also lets catch-up detect a
+   hole below the loaded range (e.g. a newer embedded snapshot after
+   a long absence) and fetch every missing post down to it. */
+let unreadMeta = {};
+try { unreadMeta = JSON.parse(localStorage.getItem("channelUnreadMeta") || "{}") || {}; } catch(e) { unreadMeta = {}; }
+if(typeof unreadMeta!=="object" || Array.isArray(unreadMeta)) unreadMeta = {};
+function unreadMetaFor(key){
+  let m = unreadMeta[key];
+  if(!m || typeof m!=="object" || Array.isArray(m)) m = unreadMeta[key] = {ids:[], knownMax:0};
+  if(!Array.isArray(m.ids)) m.ids = [];
+  m.ids = [...new Set(m.ids.map(Number).filter(n=>Number.isFinite(n) && n>0))];
+  m.knownMax = Number(m.knownMax) || 0;
+  return m;
+}
+function saveUnreadMeta(){
+  const out={};
+  for(const k of Object.keys(unreadMeta)) if(isPinned(k)) out[k]=unreadMeta[k];
+  try{ localStorage.setItem("channelUnreadMeta", JSON.stringify(out)); }catch(e){}
+}
+function lastSeenOf(key){ return (readPos[key] && Number(readPos[key].lastSeenId)) || 0; }
+function noteMergedPosts(key, posts){
+  if(!isPinned(key) || !posts || !posts.length) return;
+  const m = unreadMetaFor(key), seen = lastSeenOf(key);
+  const set = new Set(m.ids);
+  for(const post of posts){
+    if(post.id > m.knownMax) m.knownMax = post.id;
+    if(post.id > seen) set.add(post.id);
+  }
+  m.ids = [...set].filter(id=>id>seen).sort((a,b)=>a-b);
+  saveUnreadMeta();
+}
+function pruneUnread(key){
+  if(!isPinned(key)) return;
+  const m = unreadMetaFor(key), seen = lastSeenOf(key);
+  const before = m.ids.length;
+  m.ids = m.ids.filter(id=>id>seen);
+  if(m.ids.length!==before) saveUnreadMeta();
+}
 function unreadCount(ch){
-  const pos = readPos[ch.username];
-  if(!pos || !pos.lastSeenId) return ch.posts.length;
-  return ch.posts.filter(p=>p.id > pos.lastSeenId).length;
+  const seen = lastSeenOf(ch.username);
+  if(!isPinned(ch.username)){
+    if(!seen) return ch.posts.length;
+    return ch.posts.filter(p=>p.id > seen).length;
+  }
+  const set = new Set(unreadMetaFor(ch.username).ids.filter(id=>id>seen));
+  for(const p of ch.posts) if(p.id > seen) set.add(p.id);
+  return set.size;
 }
 function refreshUnread(key){ const ch=channels[key]; if(ch) unread[key]=unreadCount(ch); }
 let persistPosTimer=null;
@@ -438,10 +488,25 @@ function schedulePersistReadPos(){
   clearTimeout(persistPosTimer);
   persistPosTimer=setTimeout(persistReadPos,250);
 }
-for (const k of PINNED_CHANNELS) { if(EMBEDDED[k]){ channels[k] = EMBEDDED[k]; order.push(k); refreshUnread(k); } }
+for (const k of PINNED_CHANNELS) { if(EMBEDDED[k]){
+  channels[k] = EMBEDDED[k]; order.push(k);
+  const m = unreadMetaFor(k), seen = lastSeenOf(k);
+  const ids = EMBEDDED[k].posts.map(p=>p.id);
+  const embMin = Math.min(...ids), embMax = Math.max(...ids);
+  const set = new Set(m.ids);
+  for(const id of ids) if(id > seen) set.add(id);
+  m.ids = [...set].filter(id=>id>seen).sort((a,b)=>a-b);
+  /* Only advance knownMax over the snapshot when it is contiguous with
+     what was known before; a jump leaves knownMax behind so poll()
+     fetches the whole hole below the snapshot, however large. */
+  if(!m.knownMax || embMin <= m.knownMax+1) m.knownMax = Math.max(m.knownMax, embMax);
+  refreshUnread(k);
+} }
 for (const k of Object.keys(muted)) if(!isPinned(k)) delete muted[k];
 for (const k of Object.keys(readPos)) if(!isPinned(k)) delete readPos[k];
+for (const k of Object.keys(unreadMeta)) if(!isPinned(k)) delete unreadMeta[k];
 saveMuted();
+saveUnreadMeta();
 persistReadPos();
 
 const $ = id => document.getElementById(id);
@@ -1954,12 +2019,13 @@ function updateReadPos(){
   const anchor = locked
     ? {anchorId: locked.anchorId, anchorOffset: locked.anchorOffset}
     : (captureAnchor(feed) || {});
-  readPos[current] = {
+  readPos[current] = Object.assign({}, prev, {
     lastSeenId: Math.max(prev.lastSeenId||0, furthest),
     scrollTop: Math.round(feed.scrollTop),
     anchorId: anchor.anchorId || prev.anchorId || null,
     anchorOffset: (anchor.anchorOffset!=null ? Math.round(anchor.anchorOffset) : (prev.anchorOffset||0))
-  };
+  });
+  pruneUnread(current);
   syncUnreadUI();
   if(isPinned(current)) schedulePersistReadPos();
 }
@@ -2148,6 +2214,7 @@ async function loadOlder(username,force){
   const pos=readPos[key];
   if(!pos || !pos.lastSeenId){
     readPos[key]=Object.assign({},pos,{lastSeenId:beforeId-1});
+    pruneUnread(key);
   }
   ch.posts=older.concat(ch.posts).sort((a,b)=>a.id-b.id);
   if(current===key && screen==="channel" && !filterText){
@@ -2999,7 +3066,10 @@ function saveCatchUp(){ try { localStorage.setItem("channelCatchUp", JSON.string
 async function fetchGapPages(key, target, cursor, onPage){
   const collected = [];
   let pages = 0;
-  while(cursor > target && pages < 500){
+  /* No page cap: accumulate/fetch indefinitely (1000+ posts and far
+     beyond). Progress is persisted after every page, so an interrupted
+     catch-up resumes instead of restarting or losing the middle. */
+  while(cursor > target){
     const page = await fetchOlderPage(key, cursor);
     if(page === null) return {posts:collected, complete:false, cursor};
     if(!page.length) return {posts:collected, complete:true, cursor};
@@ -3028,14 +3098,31 @@ async function poll(){
     if(!fresh || !fresh.posts.length) continue;
     const ch=channels[key]; if(!ch) continue;
     const prevMax=ch.posts.length?ch.posts.reduce((m,x)=>Math.max(m,x.id),0):0;
+    const prevMin=ch.posts.length?ch.posts.reduce((m,x)=>Math.min(m,x.id),Infinity):Infinity;
     const freshMin=fresh.posts.reduce((m,x)=>Math.min(m,x.id),Infinity);
     const saved=catchUpState[key];
     const hasSavedGap=!!(saved && saved.target>0 && saved.cursor>saved.target);
-    const target=hasSavedGap?saved.target:prevMax;
-    const cursor=hasSavedGap?saved.cursor:freshMin;
-    /* Gap exists when the fresh page starts above everything we hold
-       (no overlap), or a previous catch-up was interrupted. */
-    const needGap=target>0 && cursor>target && (hasSavedGap || freshMin>prevMax);
+    const seenId=lastSeenOf(key);
+    const knownMax=isPinned(key)?unreadMetaFor(key).knownMax:0;
+    /* Where catch-up must reach: the lowest point that keeps the held
+       range contiguous with everything seen/known before this visit.
+       This covers a fresh page above all we hold, a newer embedded
+       snapshot with a hole below it, and unread posts below the loaded
+       range after a reload — however many thousands are missing. */
+    let target=prevMax, cursor=freshMin, needGap=false;
+    if(hasSavedGap){ target=saved.target; cursor=saved.cursor; needGap=true; }
+    else if(prevMax && freshMin>prevMax){
+      target=Math.min(prevMax, knownMax||prevMax);
+      if(seenId && seenId<target && prevMin>seenId) target=seenId;
+      cursor=freshMin; needGap=cursor>target;
+    } else if(prevMin!==Infinity && seenId && prevMin>seenId+1){
+      /* Hole below the loaded range down to the last read post. */
+      target=seenId; cursor=prevMin; needGap=true;
+    } else if(prevMin!==Infinity && knownMax && prevMin>knownMax+1){
+      /* Snapshot jumped past everything known on the previous visit. */
+      target=knownMax; cursor=prevMin; needGap=true;
+    }
+    if(needGap){ catchUpState[key]={target,cursor}; saveCatchUp(); }
     let added=0; const changed=[];
     const atChannel=screen==="channel" && current===key;
     const f=atChannel?$("feed"):null;
@@ -3052,10 +3139,11 @@ async function poll(){
         } else { ch.posts.push(post); known.set(post.id,post); n++; }
       }
       if(n) ch.posts.sort((a,b)=>a.id-b.id);
+      noteMergedPosts(key, posts);
       added+=n;
       return n;
     }
-    function updateUI(){
+    function updateUI(render=true){
       refreshUnread(key);
       if(screen==="channel" && current===key){
         hideBar();
@@ -3064,6 +3152,7 @@ async function poll(){
           const firstNew=ch.posts.find(x=>x.id>seen);
           if(firstNew) unreadDivider[key]=firstNew.id;
         }
+        if(!render){ syncUnreadUI(); return; }
         renderFeed(true);
         if(exactBottom){ cancelAnchorLock(); const feed=$("feed"); setFeedScrollTop(feed,feed.scrollHeight); scheduleSaveReadPos(); }
         else syncUnreadUI();
@@ -3077,12 +3166,19 @@ async function poll(){
     const freshAdded=mergePosts(fresh.posts);
     if(freshAdded) updateUI();
     if(needGap){
-      /* Record the gap before fetching: even if this poll is cut off,
-         the next one resumes from the saved cursor. */
-      catchUpState[key]={target,cursor}; saveCatchUp();
+      /* Gap was recorded before merging/fetching: even if this poll is
+         cut off, the next one resumes from the saved cursor. */
+      let lastGapRender=0;
       const result=await fetchGapPages(key,target,cursor,page=>{
-        if(mergePosts(page)) updateUI();
+        if(mergePosts(page)){
+          /* Badge/list update every page; full feed render throttled so
+             a 1000+ post catch-up stays smooth instead of O(n^2). */
+          const now=Date.now();
+          updateUI(now-lastGapRender>700);
+          if(now-lastGapRender>700) lastGapRender=now;
+        }
       });
+      updateUI();
       if(result.complete){ delete catchUpState[key]; }
       else { catchUpState[key]={target,cursor:result.cursor}; }
       saveCatchUp();
