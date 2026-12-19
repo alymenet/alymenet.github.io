@@ -77,9 +77,6 @@ body.searching .list-head,body.searching .install-banner,body.searching #bottomN
 .pinned-title{color:#3390EC;font-size:14.5px;font-weight:600;line-height:1.3}
 .pinned-prev{color:#707579;font-size:14.5px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .feed{position:relative;z-index:2;flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;scroll-behavior:smooth;padding:8px 8px 14px}
-.older-loader{position:sticky;top:6px;z-index:6;height:0;display:flex;justify-content:center;pointer-events:none}
-.older-loader .ol-pill{pointer-events:auto;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.96);color:#3390EC;border:0;border-radius:18px;padding:7px 14px;font-size:14px;font-weight:600;font-family:inherit;box-shadow:0 2px 8px rgba(0,0,0,.2);cursor:pointer}
-.older-loader .ol-spin{width:16px;height:16px;flex:none;border:2.5px solid #cfe3f5;border-top-color:#3390ec;border-radius:50%;animation:olspin .8s linear infinite}
 @keyframes olspin{to{transform:rotate(360deg)}}
 .older-end{width:max-content;margin:10px auto 4px;background:rgba(90,140,80,.55);color:#fff;border-radius:15px;padding:4px 13px;font-size:17px;font-weight:600;line-height:1.25}
 .date-pill{width:max-content;margin:12px auto 8px;background:rgba(90,140,80,.55);color:#fff;border-radius:17px;padding:5px 15px;font-size:20px;font-weight:800;line-height:1.25}
@@ -1853,13 +1850,7 @@ function renderFeed(keepScroll, restorePos){
     <div style="min-width:0"><div class="head-name">${esc(ch.name)}${bellIcon(!!muted[ch.username])}</div>
     <div class="head-subs">${esc(ch.subs)} مشترك</div></div>`;
   let h="", lastDay="";
-  if(!filterText){
-    const ost=olderSt(current);
-    if(ost.loading) h += `<div class="older-loader" id="olderLoader"><span class="ol-pill"><span class="ol-spin"></span>جارٍ تحميل المنشورات السابقة…</span></div>`;
-    else if(ost.failedAt) h += `<div class="older-loader" id="olderLoader"><button type="button" class="ol-pill" id="olderRetry">تعذّر التحميل — اضغط للمحاولة مجددًا</button></div>`;
-    else if(ost.done && ch.posts.length) h += `<div class="older-end">بداية القناة</div>`;
-    else if(ch.posts.length) h += `<div class="older-loader" id="olderLoader"><button type="button" class="ol-pill" id="olderBtn">⬆ المنشورات السابقة</button></div>`;
-  }
+  if(!filterText && olderSt(current).done && ch.posts.length) h += `<div class="older-end">بداية القناة</div>`;
   const posts = filterText ? ch.posts.filter(p=>p.text.includes(filterText)) : ch.posts;
   for(const p of posts){
     if(!filterText && unreadDivider[current]===p.id) h += `<div class="unread-divider" id="unreadDivider"><span>رسائل جديدة (${unreadCount(ch)})</span></div>`;
@@ -1877,8 +1868,6 @@ function renderFeed(keepScroll, restorePos){
     </div><button class="share-btn" data-share="${p.id}" aria-label="مشاركة"><svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M3 11.5L21 3l-6.5 18-3.2-7.3L3 11.5zm8.9.6l1.9 4.3 3.7-10.2-5.6 5.9z"/></svg></button></div>`;
   }
   feed.innerHTML = h || `<div class="empty">لا توجد منشورات</div>`;
-  const retryBtn=$("olderRetry")||$("olderBtn");
-  if(retryBtn) retryBtn.onclick=e=>{ e.stopPropagation(); const st=olderSt(current); st.failedAt=0; loadOlder(current,true); };
   bindReactionPills(feed);
   feed.querySelectorAll("[data-star]").forEach(b=>b.onclick=e=>{e.stopPropagation();toggleBar(+b.dataset.star,b);});
   feed.querySelectorAll("[data-share]").forEach(b=>b.onclick=async()=>{
@@ -1985,24 +1974,10 @@ async function fetchOlderPage(username,beforeId){
   try{ return await Promise.any(attempts); }catch(e){ return null; }
 }
 function setOlderLoader(username){
-  if(current!==username || screen!=="channel") return;
-  const feed=$("feed"); if(!feed) return;
-  let el=$("olderLoader");
-  const st=olderSt(username);
-  if(st.loading || st.failedAt || !st.done){
-    if(!el){
-      el=document.createElement("div");
-      el.className="older-loader"; el.id="olderLoader";
-      feed.insertBefore(el,feed.firstChild);
-    }
-    el.innerHTML = st.loading
-      ? `<span class="ol-pill"><span class="ol-spin"></span>جارٍ تحميل المنشورات السابقة…</span>`
-      : st.failedAt
-      ? `<button type="button" class="ol-pill" id="olderRetry">تعذّر التحميل — اضغط للمحاولة مجددًا</button>`
-      : `<button type="button" class="ol-pill" id="olderBtn">⬆ المنشورات السابقة</button>`;
-    const rb=$("olderRetry")||$("olderBtn");
-    if(rb) rb.onclick=e=>{ e.stopPropagation(); st.failedAt=0; loadOlder(username,true); };
-  } else if(el) el.remove();
+  /* Seamless: no button, label or spinner for older posts. Loading
+     happens silently in the background once armed (see maybeLoadOlder);
+     failures retry automatically on further scrolling. */
+  const el=$("olderLoader"); if(el) el.remove();
 }
 function prefetchOlder(username){
   const key=username||current;
@@ -2088,7 +2063,28 @@ async function loadOlder(username,force){
 }
 function maybeLoadOlder(){
   if(screen!=="channel" || !current || filterText) return;
-  const f=$("feed"); if(f.scrollTop<Math.max(2500,f.clientHeight*2)) loadOlder(current); else prefetchOlder(current);
+  const ch=channels[current]; if(!ch || !ch.posts.length) return;
+  const f=$("feed"), st=olderSt(current);
+  if(st.peakScrollTop==null) st.peakScrollTop=f.scrollTop;
+  st.peakScrollTop=Math.max(st.peakScrollTop,f.scrollTop);
+  const scrolledUp=st.peakScrollTop-f.scrollTop;
+  if(!st.armed){
+    /* Arm only after the user has scrolled up through a long stretch
+       (about 1-2 weeks of posts): either several screens upward, or
+       the topmost visible post is already a week older than the newest.
+       Never on open / at the first post. */
+    const newest=Date.parse(ch.posts[ch.posts.length-1].time)||0;
+    let visibleOld=false;
+    const anchor=captureAnchor(f);
+    if(anchor && newest){
+      const vp=ch.posts.find(x=>x.id===anchor.anchorId);
+      const vt=vp?Date.parse(vp.time):0;
+      if(vt && newest-vt>=7*24*3600*1000) visibleOld=true;
+    }
+    if(visibleOld || scrolledUp>f.clientHeight*4 || (f.scrollTop<300 && scrolledUp>f.clientHeight)) st.armed=true;
+    else { prefetchOlder(current); return; }
+  }
+  if(f.scrollTop<Math.max(2500,f.clientHeight*2)) loadOlder(current); else prefetchOlder(current);
 }
 function openChannel(username){
   if(!channels[username]) return;
@@ -2110,14 +2106,51 @@ function openChannel(username){
   fabUnread=unreadCount(channels[username]);
   updateFab();
   scheduleSaveReadPos();
-  requestAnimationFrame(()=>{ maybeLoadOlder(); prefetchOlder(username); });
+  const ost=olderSt(username); ost.armed=false; ost.peakScrollTop=null;
+  requestAnimationFrame(()=>{ prefetchOlder(username); });
 }
+let pillTimer=null, pillLong=false, pillHandledAt=0;
 function bindReactionPills(scope){
-  scope.querySelectorAll("[data-react]").forEach(b=>b.onclick=e=>{
+  /* Delegated once on the feed, so re-renders never lose the handler.
+     Short tap on a pill toggles it (+1 / highlight) on pointerup;
+     long-press on a pill (or the post) opens the reaction bar and the
+     following click is suppressed so it does not also toggle. */
+  if(!scope || scope._reactBound) return;
+  scope._reactBound=true;
+  scope.addEventListener("touchstart",e=>{
+    if(e.target.closest && e.target.closest("[data-react]")) e.stopPropagation();
+  },{passive:true,capture:true});
+  scope.addEventListener("pointerdown",e=>{
+    const b=e.target.closest && e.target.closest("[data-react]");
+    if(!b) return;
+    pillLong=false;
+    clearTimeout(pillTimer);
+    pillTimer=setTimeout(()=>{
+      pillLong=true;
+      if(navigator.vibrate) navigator.vibrate(10);
+      const bubble=b.closest("[data-bubble]")||b;
+      showBar(+b.dataset.react,bubble);
+    },450);
+  });
+  scope.addEventListener("pointerup",e=>{
+    const b=e.target.closest && e.target.closest("[data-react]");
+    clearTimeout(pillTimer);
+    if(!b) return;
     e.preventDefault(); e.stopPropagation();
+    pillHandledAt=Date.now();
+    if(pillLong){ pillLong=false; return; }
     if(barPostId!==null) hideBar();
     toggleReaction(+b.dataset.react, b.dataset.emoji);
   });
+  scope.addEventListener("pointercancel",()=>clearTimeout(pillTimer));
+  scope.addEventListener("click",e=>{
+    const b=e.target.closest && e.target.closest("[data-react]");
+    if(!b) return;
+    e.preventDefault(); e.stopPropagation();
+    if(Date.now()-pillHandledAt<600) return; /* already handled on pointerup */
+    if(barPostId!==null) hideBar();
+    toggleReaction(+b.dataset.react, b.dataset.emoji);
+  },true);
 }
 function updateReactionPills(postId){
   const ch = channels[current]; if(!ch) return;
@@ -2125,14 +2158,16 @@ function updateReactionPills(postId){
   const box = $("feed").querySelector(`[data-bubble="${postId}"] .reactions`);
   if(!box) return;
   box.innerHTML = reactionPills(ch, post);
-  bindReactionPills(box);
 }
 function toggleReaction(postId,emoji){
+  if(!current || !postId || !emoji) return;
   const key = current+"/"+postId;
-  const arr = myReactions[key] || (myReactions[key]=[]);
+  if(!Array.isArray(myReactions[key])) myReactions[key]=[];
+  const arr = myReactions[key];
   const i = arr.findIndex(e=>normEmoji(e)===normEmoji(emoji));
   if(i>=0) arr.splice(i,1); else arr.push(emoji);
   try{ localStorage.setItem("myReactions",JSON.stringify(myReactions)); }catch(e){}
+  if(navigator.vibrate) navigator.vibrate(8);
   updateReactionPills(postId);
 }
 let barOpenedAt=0, barScrollTop=0;
