@@ -91,6 +91,8 @@ html,body{margin:0;height:100%;font-family:Roboto,-apple-system,"Segoe UI","Noto
 .meta svg{flex:none;display:block}
 .share-btn{width:44px;height:44px;border-radius:50%;border:0;background:#6dbe45;color:#fff;font-size:20px;cursor:pointer;flex:none;box-shadow:0 1px 3px rgba(0,0,0,.2)}
 .chan-bottom{position:relative;z-index:3;display:flex;align-items:center;gap:10px;padding:6px 12px calc(10px + env(safe-area-inset-bottom))}
+.mute-ico{display:inline-flex;vertical-align:-3px;margin-inline-start:5px;color:#8a9ba5}
+.mute-ico svg{display:block}
 .mute-pill{flex:1;height:52px;border-radius:26px;background:#fff;border:0;box-shadow:0 1px 4px rgba(0,0,0,.18);font-size:17px;font-family:inherit;cursor:pointer;color:#333}
 #newPill{position:absolute;z-index:5;bottom:86px;right:16px;background:#3390ec;color:#fff;border:0;border-radius:20px;padding:9px 16px;font-size:15px;font-family:inherit;box-shadow:0 2px 8px rgba(0,0,0,.3);cursor:pointer;display:none}
 #reactionBar{position:absolute;z-index:9;background:#fff;border-radius:24px;box-shadow:0 2px 10px rgba(0,0,0,.18);padding:6px 8px;display:none;gap:2px;align-items:center}
@@ -154,7 +156,7 @@ html,body{margin:0;height:100%;font-family:Roboto,-apple-system,"Segoe UI","Noto
     <button id="newPill"></button>
     <div class="chan-bottom">
       <button class="circle-btn" id="chanSearchBtn" aria-label="بحث">🔍</button>
-      <button class="mute-pill" id="muteBtn">إلغاء كتم الصوت</button>
+      <button class="mute-pill" id="muteBtn">كتم الصوت</button>
       <button class="circle-btn" id="giftBtn" aria-label="هدية">🎁</button>
     </div>
   </section>
@@ -185,6 +187,16 @@ const channels = {};
 const order = [];
 let current = null, screen = "list", muted = {}, unread = {}, myReactions = {}, barPostId = null, infoTab = "media", filterText = "";
 try { myReactions = JSON.parse(localStorage.getItem("myReactions") || "{}"); } catch(e) {}
+/* Per-channel mute state, saved on this visitor's device only.
+   Default is unmuted (normal); only muted channels are stored. */
+try { muted = JSON.parse(localStorage.getItem("channelMuted") || "{}") || {}; } catch(e) { muted = {}; }
+if(typeof muted!=="object" || Array.isArray(muted)) muted = {};
+function saveMuted(){ try { localStorage.setItem("channelMuted", JSON.stringify(muted)); } catch(e) {} }
+function bellIcon(isMuted){
+  const bell = '<path d="M12 3a5 5 0 0 0-5 5v3.2L5.6 15a1 1 0 0 0 .9 1.5h11a1 1 0 0 0 .9-1.5L17 11.2V8a5 5 0 0 0-5-5z"/><path d="M10 19a2.2 2.2 0 0 0 4 0"/>';
+  const slash = isMuted ? '<path d="M4 4l16 16" stroke-linecap="round"/>' : '';
+  return `<span class="mute-ico" aria-label="${isMuted?"مكتوم":"غير مكتوم"}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">${bell}${slash}</svg></span>`;
+}
 /* Per-channel read position, saved on this visitor's device only:
    { username: {lastSeenId, scrollTop, anchorId, anchorOffset} }.
    lastSeenId only ever moves forward (furthest post reached); the scroll
@@ -284,6 +296,72 @@ function renderNav(active){
 function cleanUsername(raw){
   return (raw||"").trim().replace(/\s+/g,"").replace(/^@+/,"").replace(/^https?:\/\/t\.me\/(s\/)?/i,"").replace(/^t\.me\/(s\/)?/i,"").split("/")[0].replace(/^@+/,"");
 }
+/* Arabic channel directory for search by Arabic name.
+   Only usernames verified to have a public t.me/s preview with posts
+   (checked 2026-12-19); uncertain/unverifiable ones are omitted. */
+const DIRECTORY = [
+  ["قناة اليمن نت","ALYMENET","اليمن نت الرسمية"],
+  ["وسائط قناة اليمن نت","ALYEMENNET","وسائط اليمن نت"],
+  ["العربية","AlArabiya","قناة العربية"],
+  ["الحدث","AlHadath","قناة الحدث"],
+  ["عاجل العربية","AlArabiya_Brk","العربية عاجل"],
+  ["الميادين","almayadeen","قناة الميادين"],
+  ["المنار","almanarnews","قناة المنار"],
+  ["المسيرة مباشر","almasirah_live","المسيرة"],
+  ["وكالة سبأ","sabaagency","سبأ الأنباء اليمنية"],
+  ["المشهد اليمني","almashhadalyemeni","المشهد"],
+  ["عدن الغد","adenalghad_news","صحيفة عدن الغد"],
+  ["عدن تايم","aden_time","عدن"],
+  ["المصدر أونلاين","almasdaronline","المصدر"],
+  ["المساء برس","almasapress","المساء"],
+  ["قناة بلقيس","belqees_tv","بلقيس"],
+  ["قناة سهيل","suhailtv","سهيل"],
+  ["الحديدة نت","hodeidah","الحديدة"],
+  ["بي بي سي عربي","bbcarabic","BBC عربي"],
+  ["فرانس 24","france24_arabic","فرانس24"],
+  ["قناة العربي","alaraby_tv","العربي"],
+  ["يورونيوز عربي","euronews_arabic","يورونيوز"],
+  ["تي آر تي عربي","trtarabi","TRT عربي"],
+  ["وكالة الأناضول","aa_arabic","الأناضول"],
+  ["صحيفة الشرق","alsharqnews","الشرق"],
+  ["الشرق نيوز","alsharq_news","الشرق"],
+  ["صحيفة سبق","sabqorg","سبق"],
+  ["صحيفة المرصد","almarsdnews","المرصد"],
+  ["المركز الفلسطيني للإعلام","palinfo","فلسطين المركز الفلسطيني"],
+  ["وكالة صفا","safaps","صفا فلسطين"],
+  ["وكالة معا","maannews","معا فلسطين"],
+  ["شبكة قدس الإخبارية","qudsn","قدس فلسطين"],
+  ["رووداو عربية","rudawarabic","رووداو"],
+  ["قناة السومرية","alsumariatv","السومرية العراق"],
+  ["قناة الجديد","aljadeed_news","الجديد لبنان"],
+  ["إل بي سي آي","lbci_lebanon","LBCI لبنان"],
+  ["جريدة الأخبار","alakhbar_news","الأخبار لبنان"],
+  ["كويت نيوز","kuwaitnews","الكويت"],
+  ["خرطوم نيوز","khartoumnews","الخرطوم السودان"],
+  ["أخبار الإمارات","uaenews","الإمارات"],
+  ["البصرة","basranews","البصرة العراق"],
+  ["دمشق","damascus","دمشق سوريا"],
+  ["قرآن","quran","القرآن الكريم"],
+  ["الجزيرة الوثائقية","aljazeeradocumentary","الجزيرة وثائقية"],
+  ["البيان","albayannews","صحيفة البيان"],
+  ["النهار","annahar","صحيفة النهار لبنان"]
+];
+function normArabic(t){
+  return String(t||"").toLowerCase()
+    .replace(/[\u064B-\u0652\u0640]/g,"")
+    .replace(/[إأآا]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/ؤ/g,"و").replace(/ئ/g,"ي")
+    .replace(/\s+/g," ").trim();
+}
+function directoryMatches(rawQ){
+  const q = normArabic(rawQ);
+  if(!q) return [];
+  const tokens = q.split(" ").filter(w=>w && w!=="قناه" && w!=="قناة");
+  return DIRECTORY.filter(([name,username,alias])=>{
+    if(order.some(k=>k.toLowerCase()===username.toLowerCase())) return false;
+    const hay = normArabic(name+" "+(alias||"")+" "+username);
+    return hay.includes(q) || (tokens.length && tokens.every(w=>hay.includes(w)));
+  });
+}
 async function openSearchUsername(raw){
   const username = cleanUsername(raw);
   if(!username) return;
@@ -303,18 +381,25 @@ function renderList(){
   const uname = cleanUsername(rawQ);
   const list = order.map(k=>channels[k]).filter(ch=>!q || ch.name.toLowerCase().includes(q) || ch.username.toLowerCase().includes(uname.toLowerCase()));
   const showOpenRow = /^[A-Za-z0-9_]{3,}$/.test(uname) && !order.some(k=>k.toLowerCase()===uname.toLowerCase());
-  if(!list.length && !showOpenRow){ $("rows").innerHTML = `<div class="empty">لا توجد نتائج<br><small>اكتب اسم مستخدم قناة عامة واضغط إدخال لفتحها</small></div>`; return; }
+  const dirMatches = directoryMatches(rawQ);
+  if(!list.length && !showOpenRow && !dirMatches.length){ $("rows").innerHTML = `<div class="empty">لا توجد نتائج<br><small>اكتب اسم قناة بالعربي أو اسم مستخدم قناة عامة</small></div>`; return; }
   let h = list.map(ch=>{
     const p = lastPost(ch);
     return `<div class="row" data-open="${esc(ch.username)}">
       <div class="avatar" style="background:${esc(ch.color)}">${esc(ch.avatar)}</div>
       <div class="row-main">
-        <div class="row-top"><div class="row-name">${esc(ch.name)} ${muted[ch.username]?"🔕":""}</div><div class="row-time">${esc(fmtTime(p&&p.time))}</div></div>
+        <div class="row-top"><div class="row-name">${esc(ch.name)}${muted[ch.username]?bellIcon(true):""}</div><div class="row-time">${esc(fmtTime(p&&p.time))}</div></div>
         <div class="row-bot"><div class="row-prev">${esc((p&&p.text||"").replace(/\n/g," ").slice(0,60))}</div>
-        ${unreadCount(ch)?`<div class="badge new">${unreadCount(ch)}</div>`:""}</div>
+        ${unreadCount(ch)?`<div class="badge${muted[ch.username]?"":" new"}">${unreadCount(ch)}</div>`:""}</div>
       </div></div>`;
   }).join("");
-  if(showOpenRow){
+  h += dirMatches.map(([name,username])=>`<div class="row" data-search-open="${esc(username)}">
+      <div class="avatar" style="background:linear-gradient(180deg,#72d5fd,#2a9ef1)">${esc(name.replace(/^قناة\s+/,"").slice(0,2))}</div>
+      <div class="row-main">
+        <div class="row-top"><div class="row-name">${esc(name)}</div></div>
+        <div class="row-bot"><div class="row-prev">@${esc(username)} • قناة عامة في تيليجرام</div></div>
+      </div></div>`).join("");
+  if(showOpenRow && !dirMatches.some(([,u])=>u.toLowerCase()===uname.toLowerCase())){
     h += `<div class="row" data-search-open="${esc(uname)}">
       <div class="avatar" style="background:linear-gradient(180deg,#72d5fd,#2a9ef1)">@</div>
       <div class="row-main">
@@ -380,7 +465,7 @@ function renderFeed(keepScroll, restorePos){
   const prevTop = feed.scrollTop;
   const prevAnchor = (keepScroll && !wasBottom) ? captureAnchor(feed) : null;
   $("headPill").innerHTML = `<div class="avatar" style="background:${esc(ch.color)}">${esc(ch.avatar)}</div>
-    <div style="min-width:0"><div class="head-name">${esc(ch.name)} ${muted[ch.username]?"🔕":""}</div>
+    <div style="min-width:0"><div class="head-name">${esc(ch.name)}${bellIcon(!!muted[ch.username])}</div>
     <div class="head-subs">${esc(ch.subs)} مشترك</div></div>`;
   let h="", lastDay="";
   const posts = filterText ? ch.posts.filter(p=>p.text.includes(filterText)) : ch.posts;
@@ -402,11 +487,24 @@ function renderFeed(keepScroll, restorePos){
   feed.innerHTML = h || `<div class="empty">لا توجد منشورات</div>`;
   feed.querySelectorAll("[data-react]").forEach(b=>b.onclick=e=>{e.stopPropagation();toggleReaction(+b.dataset.react,b.dataset.emoji);});
   feed.querySelectorAll("[data-star]").forEach(b=>b.onclick=e=>{e.stopPropagation();showBar(+b.dataset.star,b);});
-  feed.querySelectorAll("[data-share]").forEach(b=>b.onclick=()=>{
+  feed.querySelectorAll("[data-share]").forEach(b=>b.onclick=async()=>{
     const p=ch.posts.find(x=>x.id===+b.dataset.share);
-    const txt=(p&&p.text)||ch.name;
-    if(navigator.clipboard) navigator.clipboard.writeText(txt).then(()=>toast("تم نسخ المنشور")).catch(()=>toast("تم نسخ المنشور"));
-    else toast("تم نسخ المنشور");
+    const title=ch.name.replace(/^📹\s*/,"");
+    const txt=(((p&&p.text)||title).replace(/https?:\/\/\S+/gi,"").replace(/\bwww\.\S+/gi,"").replace(/\n{3,}/g,"\n\n").trim())||title;
+    if(navigator.share){
+      try{ await navigator.share({title,text:txt}); return; }
+      catch(e){ if(e&&e.name==="AbortError") return; }
+    }
+    try{
+      if(navigator.clipboard&&navigator.clipboard.writeText) await navigator.clipboard.writeText(txt);
+      else{
+        const ta=document.createElement("textarea");
+        ta.value=txt; ta.style.position="fixed"; ta.style.opacity="0";
+        document.body.appendChild(ta); ta.select();
+        document.execCommand("copy"); ta.remove();
+      }
+      toast("تم نسخ المنشور");
+    }catch(e){ toast("تم نسخ المنشور"); }
   });
   feed.querySelectorAll("[data-author]").forEach(a=>a.onclick=e=>{e.stopPropagation();openInfo();});
   feed.querySelectorAll("[data-bubble]").forEach(b=>{
@@ -538,7 +636,7 @@ $("infoBtn").onclick=openInfo;
 $("headPill").onclick=openInfo;
 $("infoBackBtn").onclick=goBack;
 $("pinnedBar").onclick=()=>{ const f=$("feed"); f.scrollTop=0; };
-$("muteBtn").onclick=()=>{ muted[current]=!muted[current]; renderFeed(true); toast(muted[current]?"تم كتم الصوت":"تم إلغاء كتم الصوت"); };
+$("muteBtn").onclick=()=>{ if(!current) return; if(muted[current]) delete muted[current]; else muted[current]=true; saveMuted(); renderFeed(true); renderList(); toast(muted[current]?"تم كتم الصوت":"تم إلغاء كتم الصوت"); };
 $("giftBtn").onclick=()=>toast("🎁");
 $("chanSearchBtn").onclick=()=>{
   const q=prompt("البحث في القناة");
@@ -556,7 +654,10 @@ $("searchInput").addEventListener("input",renderList);
 $("searchInput").addEventListener("keydown",e=>{
   if(e.key!=="Enter") return;
   e.preventDefault();
-  openSearchUsername($("searchInput").value);
+  const v=$("searchInput").value;
+  const dm=directoryMatches(v);
+  if(dm.length && !/^[A-Za-z0-9_@.\/\s]+$/.test(v.trim())) openSearchUsername(dm[0][1]);
+  else openSearchUsername(v);
 });
 
 function parseChannelHtml(username,htmlText){
