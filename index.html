@@ -79,14 +79,14 @@ body.searching .list-head,body.searching .install-banner,body.searching #bottomN
 .pinned-txt{flex:1;min-width:0}
 .pinned-title{color:#3390EC;font-size:14.5px;font-weight:600;line-height:1.3}
 .pinned-prev{color:#707579;font-size:14.5px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.feed{position:relative;z-index:2;flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;scroll-behavior:smooth;padding:8px 8px 14px}
+.feed{position:relative;z-index:2;flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overflow-anchor:none;padding:8px 8px 14px}
 @keyframes olspin{to{transform:rotate(360deg)}}
 .older-end{width:max-content;margin:10px auto 4px;background:rgba(90,140,80,.55);color:#fff;border-radius:15px;padding:4px 13px;font-size:17px;font-weight:600;line-height:1.25}
 .date-pill{width:max-content;margin:12px auto 8px;background:rgba(90,140,80,.55);color:#fff;border-radius:17px;padding:5px 15px;font-size:20px;font-weight:800;line-height:1.25}
 .unread-divider{display:flex;align-items:center;gap:10px;margin:14px 2px 8px;color:#fff;font-size:13.5px;font-weight:600}
 .unread-divider::before,.unread-divider::after{content:"";flex:1;height:1px;background:rgba(255,255,255,.55)}
 .unread-divider span{background:rgba(84,124,72,.55);border-radius:13px;padding:3px 12px;line-height:1.3}
-.msg-row{display:flex;align-items:flex-end;gap:6px;margin:6px 0;direction:ltr}
+.msg-row{display:flex;align-items:flex-end;gap:6px;margin:6px 0;direction:ltr;overflow-anchor:none}
 .bubble{background:#fff;border-radius:18px 18px 18px 5px;box-shadow:0 1px 2px rgba(0,0,0,.13);padding:8px 11px;max-width:min(92%,calc(100% - 52px));width:fit-content;min-width:180px;direction:rtl;position:relative}
 .author{color:#3390EC;font-size:15px;font-weight:600;line-height:1.3;text-align:right;direction:rtl;margin-bottom:1px;cursor:pointer}
 .msg-text{color:#111;font-weight:400;font-size:17px;line-height:1.35;letter-spacing:0;white-space:pre-wrap;word-break:break-word;-webkit-user-select:text;user-select:text;-webkit-touch-callout:default;cursor:text}
@@ -133,29 +133,29 @@ body.searching .list-head,body.searching .install-banner,body.searching #bottomN
 .set-row{display:flex;align-items:center;gap:12px;padding:14px 18px;cursor:pointer;font-size:16px}
 .set-row .set-sub{font-size:13px;color:#8a9ba5}
 .set-row:active{background:#f4f4f5}
-#reactionBar{position:absolute;z-index:90;max-width:calc(100% - 16px);overflow-x:auto;scrollbar-width:none;animation:barPop .25s cubic-bezier(.22,1,.36,1) both;will-change:transform,opacity;transform-origin:50% 100%;backface-visibility:hidden;-webkit-backface-visibility:hidden;touch-action:manipulation;background:#fff;border-radius:26px;box-shadow:0 2px 12px rgba(0,0,0,.22);padding:4px 6px;display:none;gap:1px;align-items:center;height:52px}
+#reactionBar{position:absolute;z-index:90;max-width:calc(100% - 16px);overflow-x:auto;scrollbar-width:none;animation:barPop .28s cubic-bezier(.22,1,.36,1) .14s both;will-change:transform,opacity;transform-origin:50% 100%;backface-visibility:hidden;-webkit-backface-visibility:hidden;touch-action:manipulation;background:#fff;border-radius:26px;box-shadow:0 2px 12px rgba(0,0,0,.22);padding:4px 6px;display:none;gap:1px;align-items:center;height:52px}
 #reactionBar button{background:none;border:0;font-size:26px;cursor:pointer;padding:0;border-radius:50%;width:44px;height:44px;display:flex;align-items:center;justify-content:center;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .18s cubic-bezier(.22,1,.36,1)}
 #reactionBar button:active{transform:scale(1.25)}
 #reactionBar button.sel,#reactionGrid button.sel{background:#DEEEFB}
 #reactionBar button[data-expand]{background:#F0F2F5;color:#707579;font-size:20px;width:36px;height:36px;margin-inline-start:2px}
-#reactionGrid{position:absolute;z-index:91;max-width:calc(100% - 16px);animation:barPop .25s cubic-bezier(.22,1,.36,1) both;will-change:transform,opacity;transform-origin:50% 0;backface-visibility:hidden;-webkit-backface-visibility:hidden;touch-action:manipulation;background:#fff;border-radius:16px;box-shadow:0 4px 18px rgba(0,0,0,.3);padding:10px;display:none;grid-template-columns:repeat(7,40px);gap:2px}
+#reactionGrid{position:absolute;z-index:91;max-width:calc(100% - 16px);animation:barPop .28s cubic-bezier(.22,1,.36,1) .06s both;will-change:transform,opacity;transform-origin:50% 0;backface-visibility:hidden;-webkit-backface-visibility:hidden;touch-action:manipulation;background:#fff;border-radius:16px;box-shadow:0 4px 18px rgba(0,0,0,.3);padding:10px;display:none;grid-template-columns:repeat(7,40px);gap:2px}
 #reactionGrid button{background:none;border:0;font-size:24px;cursor:pointer;padding:5px;border-radius:10px}
-@keyframes barPop{from{opacity:0;transform:translate3d(0,10px,0) scale(.92)}60%{opacity:1}to{opacity:1;transform:translate3d(0,0,0) scale(1)}}
+@keyframes barPop{from{opacity:0;pointer-events:none;transform:translate3d(0,10px,0) scale(.92)}60%{opacity:1}to{opacity:1;pointer-events:auto;transform:translate3d(0,0,0) scale(1)}}
 /* Telegram cascade: each emoji springs in, staggered left-to-right.
    Applied to the <img> so the button :active scale still works. */
-#reactionBar button img{animation:barEmoji .2s cubic-bezier(.34,1.56,.64,1) both;will-change:transform,opacity}
-#reactionBar button:nth-child(2) img{animation-delay:15ms}
-#reactionBar button:nth-child(3) img{animation-delay:30ms}
-#reactionBar button:nth-child(4) img{animation-delay:45ms}
-#reactionBar button:nth-child(5) img{animation-delay:60ms}
-#reactionBar button:nth-child(6) img{animation-delay:75ms}
-#reactionBar button:nth-child(7) img{animation-delay:90ms}
+#reactionBar button img{animation:barEmoji .22s cubic-bezier(.34,1.56,.64,1) .14s both;will-change:transform,opacity}
+#reactionBar button:nth-child(2) img{animation-delay:155ms}
+#reactionBar button:nth-child(3) img{animation-delay:170ms}
+#reactionBar button:nth-child(4) img{animation-delay:185ms}
+#reactionBar button:nth-child(5) img{animation-delay:200ms}
+#reactionBar button:nth-child(6) img{animation-delay:215ms}
+#reactionBar button:nth-child(7) img{animation-delay:230ms}
 @keyframes barEmoji{from{opacity:0;transform:translate3d(0,8px,0) scale(.55)}to{opacity:1;transform:translate3d(0,0,0) scale(1)}}
 @media (prefers-reduced-motion:reduce){#reactionBar,#reactionGrid,#postMenu,#reactionBar button img{animation:none}}
 .bubble{cursor:pointer}
 .author,.meta,.reactions{-webkit-user-select:none;user-select:none}
 /* Long-press post menu (Telegram-style): reactions bar + copy options */
-#postMenu{position:absolute;z-index:92;width:min(360px,calc(100% - 24px));background:#fff;border-radius:22px;box-shadow:0 8px 34px rgba(0,0,0,.30);overflow:hidden;display:none;animation:barPop .25s cubic-bezier(.22,1,.36,1) both;will-change:transform,opacity;transform-origin:50% 0;padding:8px 0}
+#postMenu{position:absolute;z-index:92;width:min(360px,calc(100% - 24px));background:#fff;border-radius:22px;box-shadow:0 8px 34px rgba(0,0,0,.30);overflow:hidden;display:none;animation:barPop .28s cubic-bezier(.22,1,.36,1) .14s both;will-change:transform,opacity;transform-origin:50% 0;padding:8px 0}
 #postMenu.open{display:block}
 #postMenu button{display:flex;align-items:center;gap:22px;width:100%;border:0;background:#fff;font-family:inherit;font-size:20px;line-height:1.2;padding:17px 26px;cursor:pointer;text-align:right;color:#000;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #postMenu button:active{background:#f1f1f2}
@@ -1828,6 +1828,61 @@ function captureAnchor(feed){
   }
   return null;
 }
+/* Exact scroll-position lock: after returning to a channel (or any
+   re-render: new posts arriving, older posts loading, mute, …) the
+   post that was on screen stays at the exact same pixel offset.
+   Lazy images/videos above it change heights as they load, so the
+   anchor is re-applied on media load and on a short timer ladder
+   until it settles. Any touch/wheel from the user cancels the lock
+   instantly, so it never fights real scrolling. */
+let feedAnchorLock = null; // {channel, anchorId, anchorOffset, until}
+function setFeedScrollTop(feed, top){
+  feed.style.scrollBehavior = "auto";
+  feed.scrollTop = Math.max(0, top);
+  feed.style.scrollBehavior = "";
+}
+function applyAnchorLock(fromMedia){
+  const lock = feedAnchorLock;
+  if(!lock) return false;
+  /* A late-loading image/video still re-anchors (user touch/wheel
+     would have cancelled the lock); plain timers stop at `until`. */
+  if(Date.now() > lock.until && !fromMedia) return false;
+  if(fromMedia) lock.until = Math.max(lock.until, Date.now() + 2000);
+  if(screen !== "channel" || current !== lock.channel || filterText) return false;
+  const feed = $("feed");
+  const row = feed.querySelector(`[data-post-row="${lock.anchorId}"]`);
+  if(!row){
+    /* Anchor post is older than everything loaded (e.g. page was
+       reloaded after scrolling far up): pull older pages in until
+       it exists, then the lock lands on it exactly. */
+    const ch = channels[lock.channel];
+    if(ch && ch.posts.length && lock.anchorId < ch.posts[0].id && !olderSt(lock.channel).done){
+      olderSt(lock.channel).armed = true;
+      loadOlder(lock.channel);
+    }
+    return false;
+  }
+  const diff = (row.offsetTop - feed.scrollTop) - lock.anchorOffset;
+  if(Math.abs(diff) > 0.5) setFeedScrollTop(feed, feed.scrollTop + diff);
+  return true;
+}
+function lockFeedAnchor(channel, anchorId, anchorOffset, durationMs){
+  if(!channel || !anchorId) { feedAnchorLock = null; return; }
+  feedAnchorLock = {channel, anchorId, anchorOffset: anchorOffset || 0,
+    until: Date.now() + (durationMs || 3000)};
+  applyAnchorLock();
+  requestAnimationFrame(()=>applyAnchorLock());
+  for(const ms of [60,180,400,800,1500,2500,4000,7000,12000])
+    setTimeout(()=>applyAnchorLock(), ms);
+  const feed = $("feed");
+  feed.querySelectorAll("img,video").forEach(m=>{
+    if(m.tagName === "IMG" && !m.complete)
+      m.addEventListener("load", ()=>applyAnchorLock(true), {once:true});
+    if(m.tagName === "VIDEO")
+      m.addEventListener("loadedmetadata", ()=>applyAnchorLock(true), {once:true});
+  });
+}
+function cancelAnchorLock(){ feedAnchorLock = null; }
 /* Live unread sync: as posts enter the viewport while scrolling they are
    subtracted from the unseen count everywhere at once — the badge on the
    scroll-to-bottom arrow, the chat-list badge, and the "new messages"
@@ -1873,6 +1928,7 @@ function syncUnreadUI(){
     }
   }
   updateFab();
+  applyAnchorLock();
 }
 function updateReadPos(){
   if(screen!=="channel" || !current || filterText) return;
@@ -1884,7 +1940,15 @@ function updateReadPos(){
     if(row.offsetTop < viewBottom - 24 && row.offsetTop + row.offsetHeight > viewTop) furthest = Math.max(furthest, +row.dataset.postRow);
   }
   const prev = readPos[current] || {};
-  const anchor = captureAnchor(feed) || {};
+  /* If a restore/re-render lock is holding the exact spot, do not let
+     a save triggered by that same render (or by late-loading media
+     shifting heights) overwrite the anchor with a drifted one. */
+  const locked = (feedAnchorLock && feedAnchorLock.channel === current
+    && Date.now() <= feedAnchorLock.until) ? feedAnchorLock : null;
+  if(locked) applyAnchorLock();
+  const anchor = locked
+    ? {anchorId: locked.anchorId, anchorOffset: locked.anchorOffset}
+    : (captureAnchor(feed) || {});
   readPos[current] = {
     lastSeenId: Math.max(prev.lastSeenId||0, furthest),
     scrollTop: Math.round(feed.scrollTop),
@@ -1903,9 +1967,10 @@ function scheduleSaveReadPos(){
 function renderFeed(keepScroll, restorePos){
   const ch = channels[current]; if(!ch) return;
   const feed = $("feed");
-  const wasBottom = feed.scrollHeight - feed.scrollTop - feed.clientHeight < 120;
   const prevTop = feed.scrollTop;
-  const prevAnchor = (keepScroll && !wasBottom) ? captureAnchor(feed) : null;
+  /* Exact position on every re-render — even near the bottom and even
+     when new posts just arrived below: never jump down or up. */
+  const prevAnchor = keepScroll ? captureAnchor(feed) : null;
   $("headPill").innerHTML = `${avatarHtml(ch.avatarImg||dirAvatar(ch.username),ch.avatar,ch.color)}
     <div style="min-width:0"><div class="head-name">${esc(ch.name)}${bellIcon(!!muted[ch.username])}</div>
     <div class="head-subs">${esc(ch.subs)} مشترك</div></div>`;
@@ -1959,19 +2024,24 @@ function renderFeed(keepScroll, restorePos){
     const pos = readPos[current];
     const row = pos.anchorId ? feed.querySelector(`[data-post-row="${pos.anchorId}"]`) : null;
     const divider = feed.querySelector("#unreadDivider");
-    feed.style.scrollBehavior = "auto";
-    if(row) feed.scrollTop = Math.max(0, rowTopInFeed(feed,row) - (pos.anchorOffset||0));
-    else if(divider) feed.scrollTop = Math.max(0, rowTopInFeed(feed,divider) - 70);
-    else feed.scrollTop = Math.min(pos.scrollTop||0, feed.scrollHeight);
-    feed.style.scrollBehavior = "";
+    if(row) setFeedScrollTop(feed, rowTopInFeed(feed,row) - (pos.anchorOffset||0));
+    else if(pos.anchorId && channels[current].posts.length && pos.anchorId < channels[current].posts[0].id){
+      /* Saved spot is in older posts not loaded yet: show the closest
+         loaded spot meanwhile; the lock pulls older pages in and then
+         lands exactly on the saved post, new posts below notwithstanding. */
+      setFeedScrollTop(feed, 0);
+    }
+    else if(divider) setFeedScrollTop(feed, rowTopInFeed(feed,divider) - 70);
+    else setFeedScrollTop(feed, Math.min(pos.scrollTop||0, feed.scrollHeight));
+    if(pos.anchorId) lockFeedAnchor(current, pos.anchorId, pos.anchorOffset||0, 15000);
+    else { const a = captureAnchor(feed); if(a) lockFeedAnchor(current, a.anchorId, a.anchorOffset, 3000); }
   }
-  else if(keepScroll && !wasBottom){
+  else if(keepScroll){
     const row = prevAnchor ? feed.querySelector(`[data-post-row="${prevAnchor.anchorId}"]`) : null;
-    feed.style.scrollBehavior = "auto";
-    feed.scrollTop = row ? Math.max(0, rowTopInFeed(feed,row) - prevAnchor.anchorOffset) : prevTop;
-    feed.style.scrollBehavior = "";
+    setFeedScrollTop(feed, row ? rowTopInFeed(feed,row) - prevAnchor.anchorOffset : prevTop);
+    if(prevAnchor) lockFeedAnchor(current, prevAnchor.anchorId, prevAnchor.anchorOffset, 3000);
   }
-  else feed.scrollTop = feed.scrollHeight;
+  else setFeedScrollTop(feed, feed.scrollHeight);
   $("muteBtn").textContent = muted[ch.username] ? "إلغاء كتم الصوت" : "كتم الصوت";
   updatePinnedBar(ch); requestAnimationFrame(()=>{ syncUnreadUI(); });
 }
@@ -2081,23 +2151,13 @@ async function loadOlder(username,force){
     renderFeed(true);
     /* Images above the anchor load lazily and change heights;
        re-anchor briefly so the reading spot does not jump. */
-    if(anchor){
-      const fix=()=>{
-        if(current!==key || screen!=="channel") return;
-        const row=feed.querySelector(`[data-post-row="${anchor.anchorId}"]`);
-        if(!row) return;
-        const diff=(row.offsetTop-feed.scrollTop)-anchor.anchorOffset;
-        if(Math.abs(diff)>1 && Math.abs(diff)<feed.clientHeight){
-          feed.style.scrollBehavior="auto";
-          feed.scrollTop+=diff;
-          feed.style.scrollBehavior="";
-        }
-      };
-      feed.querySelectorAll("img").forEach(im=>{
-        if(!im.complete) im.addEventListener("load",fix,{once:true});
-      });
-      setTimeout(fix,350); setTimeout(fix,1000);
-    }
+    if(anchor) lockFeedAnchor(key, anchor.anchorId, anchor.anchorOffset, 4000);
+    /* Still hunting for a saved restore anchor further back: keep
+       pulling older pages until it is loaded, then lock lands on it. */
+    if(feedAnchorLock && feedAnchorLock.channel===key
+       && !feed.querySelector(`[data-post-row="${feedAnchorLock.anchorId}"]`)
+       && ch.posts.length && feedAnchorLock.anchorId < ch.posts[0].id
+       && !olderSt(key).done) setTimeout(()=>loadOlder(key), 60);
     syncUnreadUI();
   }
   prefetchOlder(key);
@@ -2143,10 +2203,9 @@ function openChannel(username){
   pushNav({screen:"channel", channel:username,
     fromSearch: searchActive || !!$("searchInput").value.trim(),
     searchQuery: $("searchInput").value});
+  if(!pos) cancelAnchorLock();
   show("channel"); renderFeed(false, !!pos);
-  if(!pos){
-    const f=$("feed"); f.style.scrollBehavior="auto"; f.scrollTop=0; f.style.scrollBehavior="";
-  }
+  if(!pos) setFeedScrollTop($("feed"), 0);
   fabUnread=unreadCount(channels[username]);
   updateFab();
   scheduleSaveReadPos();
@@ -2280,6 +2339,10 @@ function showBar(postId,anchor){
   const bar=$("reactionBar"), grid=$("reactionGrid");
   grid.style.display="none";
   bar.style.display="flex";
+  bar.style.animation="none"; void bar.offsetWidth; bar.style.animation="";
+  bar.querySelectorAll("button img").forEach(im=>{
+    im.style.animation="none"; void im.offsetWidth; im.style.animation="";
+  });
   const app=$("app").getBoundingClientRect(), r=anchor.getBoundingClientRect();
   const bw = bar.offsetWidth || 330;
   bar.style.left = Math.max(8, Math.min(r.left-app.left, Math.max(8, app.width-bw-8)))+"px";
@@ -2310,6 +2373,7 @@ function hidePostMenu(){ const m=$("postMenu"); if(m) m.classList.remove("open")
 function showPostMenu(postId,anchor){
   const menu=$("postMenu"); if(!menu || !anchor) return;
   postMenuPostId=postId;
+  menu.classList.remove("open"); void menu.offsetWidth;
   menu.classList.add("open");
   const app=$("app").getBoundingClientRect(), r=anchor.getBoundingClientRect();
   const mw=menu.offsetWidth||340, mh=menu.offsetHeight||340;
@@ -2711,6 +2775,7 @@ function updatePinnedBar(ch){
   if(prev) prev.textContent=txt;
 }
 function highlightPost(id){
+  cancelAnchorLock();
   const feed=$("feed");
   const row=feed.querySelector(`[data-post-row="${id}"]`);
   if(!row) return false;
@@ -2793,8 +2858,10 @@ $("giftClose").onclick=closeGiftPicker;
 $("giftOverlay").addEventListener("click",e=>{ if(e.target===$("giftOverlay")) closeGiftPicker(); });
 $("chanSearchBtn").onclick=()=>{
   const q=prompt("البحث في القناة");
+  cancelAnchorLock();
   filterText=(q||"").trim(); renderFeed(false);
 };
+["touchstart","wheel","pointerdown","keydown"].forEach(ev=>$("feed").addEventListener(ev,cancelAnchorLock,{passive:true}));
 $("feed").addEventListener("scroll",()=>{
   const f=$("feed");
   if(barPostId!==null && Math.abs(f.scrollTop-barScrollTop)>2) hideBar();
@@ -2804,7 +2871,7 @@ $("feed").addEventListener("scroll",()=>{
 },{passive:true});
 document.addEventListener("visibilitychange",()=>{ if(document.hidden){ updateReadPos(); persistReadPos(); } });
 window.addEventListener("pagehide",()=>{ updateReadPos(); persistReadPos(); });
-$("newPill").onclick=()=>{ const f=$("feed"); f.scrollTo({top:f.scrollHeight,behavior:"smooth"}); };
+$("newPill").onclick=()=>{ cancelAnchorLock(); const f=$("feed"); f.scrollTo({top:f.scrollHeight,behavior:"smooth"}); };
 let searchActive = false;
 $("searchInput").addEventListener("input",()=>{ renderList(); scheduleLiveSearch($("searchInput").value); });
 $("searchInput").addEventListener("focus",()=>{ searchActive = true; renderList(); fitViewport(); });
@@ -2915,14 +2982,15 @@ async function poll(){
     if(fresh.desc) ch.desc=fresh.desc;
     if(added>0){
       if(screen==="channel" && current===key){
-        const f=$("feed"), atBottom=f.scrollHeight-f.scrollTop-f.clientHeight<160;
+        const f=$("feed"), distBottom=f.scrollHeight-f.scrollTop-f.clientHeight;
+        const atBottom=distBottom<160, exactBottom=distBottom<=4;
         hideBar();
         if(!atBottom){
           const firstNew=ch.posts[ch.posts.length-added];
           if(firstNew && !unreadDivider[key]) unreadDivider[key]=firstNew.id;
         }
         renderFeed(true);
-        if(atBottom) scheduleSaveReadPos();
+        if(exactBottom){ cancelAnchorLock(); setFeedScrollTop(f,f.scrollHeight); scheduleSaveReadPos(); }
         else syncUnreadUI();
       } else {
         refreshUnread(key);
