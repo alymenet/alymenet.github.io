@@ -89,7 +89,9 @@ body.searching .list-head,body.searching .install-banner,body.searching #bottomN
 .msg-row{display:flex;align-items:flex-end;gap:6px;margin:6px 0;direction:ltr}
 .bubble{background:#fff;border-radius:18px 18px 18px 5px;box-shadow:0 1px 2px rgba(0,0,0,.13);padding:8px 11px;max-width:min(92%,calc(100% - 52px));width:fit-content;min-width:180px;direction:rtl;position:relative}
 .author{color:#3390EC;font-size:15px;font-weight:600;line-height:1.3;text-align:right;direction:rtl;margin-bottom:1px;cursor:pointer}
-.msg-text{color:#111;font-weight:400;font-size:17px;line-height:1.35;letter-spacing:0;white-space:pre-wrap;word-break:break-word}
+.msg-text{color:#111;font-weight:400;font-size:17px;line-height:1.35;letter-spacing:0;white-space:pre-wrap;word-break:break-word;-webkit-user-select:text;user-select:text;-webkit-touch-callout:default;cursor:text}
+.msg-text::selection{background:rgba(51,144,236,.32)}
+#mvCaption,.info-desc{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 .post-link{display:inline-block;max-width:100%;color:#3390ec;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px;cursor:pointer;overflow-wrap:anywhere;vertical-align:baseline;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .post-link:focus-visible{outline:2px solid rgba(51,144,236,.45);outline-offset:2px;border-radius:3px}
 .post-link.shaking{animation:postLinkShake .38s ease-in-out}
@@ -106,7 +108,7 @@ body.searching .list-head,body.searching .install-banner,body.searching #bottomN
 .pill.sel{background:#3390EC;color:#fff}
 .pill.sel .cnt{color:#fff}
 .pill .em,.pill .cnt{pointer-events:none}
-.bubble{-webkit-touch-callout:none}
+.bubble{-webkit-touch-callout:default}
 #reactionBar button img,#reactionGrid button img{pointer-events:none}
 .pill .em{font-size:21px;line-height:1;display:inline-flex}
 .pill .em img{width:21px;height:21px;display:block}
@@ -139,7 +141,14 @@ body.searching .list-head,body.searching .install-banner,body.searching #bottomN
 #reactionGrid{position:absolute;z-index:91;max-width:calc(100% - 16px);animation:barPop .16s ease;touch-action:manipulation;background:#fff;border-radius:16px;box-shadow:0 4px 18px rgba(0,0,0,.3);padding:10px;display:none;grid-template-columns:repeat(7,40px);gap:2px}
 #reactionGrid button{background:none;border:0;font-size:24px;cursor:pointer;padding:5px;border-radius:10px}
 @keyframes barPop{from{opacity:0;transform:translateY(8px) scale(.94)}to{opacity:1;transform:none}}
-.bubble{cursor:pointer;-webkit-user-select:none;user-select:none}
+.bubble{cursor:pointer}
+.author,.meta,.reactions{-webkit-user-select:none;user-select:none}
+/* Long-press post menu (Telegram-style): reactions bar + copy options */
+#postMenu{position:absolute;z-index:92;min-width:228px;max-width:calc(100% - 16px);background:#fff;border-radius:16px;box-shadow:0 6px 28px rgba(0,0,0,.28);overflow:hidden;display:none;animation:barPop .16s ease}
+#postMenu.open{display:block}
+#postMenu button{display:flex;align-items:center;gap:14px;width:100%;border:0;background:#fff;font-family:inherit;font-size:16.5px;padding:14px 18px;cursor:pointer;text-align:right;color:#000;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#postMenu button:active{background:#f1f1f2}
+#postMenu button svg{flex:none;color:#707579}
 #toast{position:absolute;z-index:70;pointer-events:none;bottom:96px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.78);color:#fff;border-radius:18px;padding:9px 18px;font-size:15px;display:none;white-space:nowrap}
 /* info */
 .info-head{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 12px 6px}
@@ -278,6 +287,11 @@ body.searching .list-head,body.searching .install-banner,body.searching #bottomN
 
   <div id="reactionBar"></div>
   <div id="reactionGrid"></div>
+  <div id="postMenu" role="menu" aria-label="خيارات المنشور">
+    <button type="button" data-post-menu="copy"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>نسخ النص</button>
+    <button type="button" data-post-menu="select"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7V5a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v2M12 4v16M9 20h6"/></svg>تحديد النص</button>
+    <button type="button" data-post-menu="share"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3L10.5 13.5M21 3l-6.8 18-3.7-7.5L3 9.8z"/></svg>مشاركة</button>
+  </div>
   <div id="toast"></div>
   <div id="photoViewer" role="dialog" aria-label="صورة القناة"><button id="photoClose" aria-label="إغلاق">✕</button><div id="photoViewerBody" style="display:contents"></div><div class="pv-name" id="photoViewerName"></div></div>
   <div id="mediaViewer" role="dialog" aria-modal="true" aria-label="عارض الوسائط">
@@ -2141,6 +2155,7 @@ function bindBubbleGestures(feed){
       suppressBubbleClickUntil=Date.now()+700;
       if(navigator.vibrate) navigator.vibrate(12);
       showBar(+b.dataset.bubble,b);
+      showPostMenu(+b.dataset.bubble,b);
       clear();
     },350);
   },{passive:true});
@@ -2155,9 +2170,14 @@ function bindBubbleGestures(feed){
     e.preventDefault();
     suppressBubbleClickUntil=Date.now()+700;
     showBar(+b.dataset.bubble,b);
+    showPostMenu(+b.dataset.bubble,b);
   });
   feed.addEventListener("click",e=>{
     if(Date.now()<suppressBubbleClickUntil) return;
+    /* A finished text selection is not a tap: leave it (and the native
+       copy handles) alone instead of toggling the reaction bar. */
+    const sel=window.getSelection&&window.getSelection();
+    if(sel && !sel.isCollapsed && String(sel).trim()) return;
     if(excluded(e)) return;
     const b=e.target.closest && e.target.closest("[data-bubble]");
     if(!b) return;
@@ -2228,6 +2248,7 @@ function buildBarOnce(){
   };
 }
 function showBar(postId,anchor){
+  hidePostMenu();
   buildBarOnce();
   if(!anchor || !document.contains(anchor))
     anchor = $("feed").querySelector(`[data-bubble="${postId}"]`) || anchor;
@@ -2248,7 +2269,7 @@ function showBar(postId,anchor){
   if(top < 64) top = Math.min(r.bottom-app.top+6, app.height-118);
   bar.style.top = Math.max(64, Math.min(top, Math.max(64, app.height-118)))+"px";
 }
-function hideBarUI(){ $("reactionBar").style.display="none"; $("reactionGrid").style.display="none"; barPostId=null; }
+function hideBarUI(){ $("reactionBar").style.display="none"; $("reactionGrid").style.display="none"; hidePostMenu(); barPostId=null; }
 function hideBar(){
   if(barPostId === null && !barEntry) return;
   hideBarUI();
@@ -2260,8 +2281,82 @@ function hideBar(){
     try{ history.back(); }catch(e){ suppressPop--; }
   }
 }
+
+/* ---- Long-press post menu: copy / select / share, like Telegram ----
+   Copying uses shareText(), so links inside the post stay exactly as
+   published and the channel's own t.me post link is appended. The post
+   text itself is also directly selectable (.msg-text user-select:text),
+   so a partial selection can be copied with the native handles. */
+let postMenuPostId=null;
+function hidePostMenu(){ const m=$("postMenu"); if(m) m.classList.remove("open"); postMenuPostId=null; }
+function showPostMenu(postId,anchor){
+  const menu=$("postMenu"); if(!menu || !anchor) return;
+  postMenuPostId=postId;
+  menu.classList.add("open");
+  const app=$("app").getBoundingClientRect(), r=anchor.getBoundingClientRect();
+  const mw=menu.offsetWidth||228, mh=menu.offsetHeight||168;
+  menu.style.left=Math.max(8,Math.min(r.left-app.left,Math.max(8,app.width-mw-8)))+"px";
+  const belowTop=r.bottom-app.top+6, aboveTop=r.top-app.top-mh-6;
+  let top;
+  if(belowTop+mh<=app.height-8){
+    top=belowTop;
+    /* Reaction bar sits below the bubble when it is near the top. */
+    const barTop=parseFloat($("reactionBar").style.top)||0;
+    if(Math.abs(barTop-belowTop)<58 && top+58+mh<=app.height-8) top+=58;
+  }else{
+    top=Math.max(64,aboveTop);
+    const barTop=parseFloat($("reactionBar").style.top)||0;
+    if(top+mh>barTop && top-58>=64) top-=58;
+  }
+  menu.style.top=Math.max(64,Math.min(top,Math.max(64,app.height-mh-8)))+"px";
+}
+async function copyTextToClipboard(txt,msg){
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText) await navigator.clipboard.writeText(txt);
+    else{
+      const ta=document.createElement("textarea");
+      ta.value=txt; ta.style.position="fixed"; ta.style.opacity="0";
+      document.body.appendChild(ta); ta.focus(); ta.select();
+      const ok=document.execCommand("copy"); ta.remove();
+      if(!ok) throw new Error("copy failed");
+    }
+    toast(msg||"تم نسخ النص"); return true;
+  }catch(e){ toast("تعذّر النسخ"); return false; }
+}
+function postById(postId){
+  const ch=current?channels[current]:null;
+  return ch?{ch,p:ch.posts.find(x=>x.id===postId)}:{ch:null,p:null};
+}
+document.querySelectorAll("[data-post-menu]").forEach(btn=>{
+  btn.addEventListener("click",async e=>{
+    e.preventDefault(); e.stopPropagation();
+    const postId=postMenuPostId, action=btn.dataset.postMenu;
+    const {ch,p}=postById(postId);
+    if(!ch||!p){ hideBar(); return; }
+    if(action==="copy"){
+      hideBar();
+      await copyTextToClipboard(shareText(ch,p),"تم نسخ المنشور");
+    }else if(action==="select"){
+      hideBar();
+      const el=$("feed").querySelector(`[data-bubble="${postId}"] .msg-text`);
+      if(el && window.getSelection){
+        const range=document.createRange(); range.selectNodeContents(el);
+        const sel=window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
+        toast("تم تحديد النص");
+      }else toast("لا يوجد نص في هذا المنشور");
+    }else if(action==="share"){
+      hideBar();
+      const title=ch.name.replace(/^📹\s*/,""), txt=shareText(ch,p);
+      if(navigator.share){
+        try{ await navigator.share({title,text:txt}); return; }
+        catch(err){ if(err&&err.name==="AbortError") return; }
+      }
+      await copyTextToClipboard(txt,"تم نسخ المنشور");
+    }
+  });
+});
 function closeBarOnOutside(e){
-  if(barPostId!==null && !e.target.closest("#reactionBar,#reactionGrid,[data-bubble],[data-star],[data-react]")) hideBar();
+  if(barPostId!==null && !e.target.closest("#reactionBar,#reactionGrid,#postMenu,[data-bubble],[data-star],[data-react]")) hideBar();
 }
 document.addEventListener("pointerdown",closeBarOnOutside);
 document.addEventListener("click",closeBarOnOutside);
