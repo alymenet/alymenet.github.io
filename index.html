@@ -2,6 +2,9 @@
 <html lang="ar" dir="rtl" translate="no">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2812,16 +2815,43 @@ setTimeout(poll,1500);
 </script>
 <script>
 if ("serviceWorker" in navigator) {
-  let swReloaded = false;
+  // Reload exactly once when a NEW worker takes control (not on first
+  // install). No sessionStorage guard: that blocked every later update
+  // in the same tab session, leaving stale HTML on screen.
+  const hadController = !!navigator.serviceWorker.controller;
+  let swReloading = false;
   navigator.serviceWorker.addEventListener("controllerchange", () => {
-    if(swReloaded) return; swReloaded = true;
-    try{ if(sessionStorage.getItem("swReloaded")) return; sessionStorage.setItem("swReloaded","1"); }catch(e){}
+    if (!hadController || swReloading) return;
+    swReloading = true;
     location.reload();
   });
-  window.addEventListener("load", () => {
+  const registerSW = () => {
     navigator.serviceWorker.register("sw.js", { updateViaCache: "none" })
-      .then(reg => reg.update()).catch(() => {});
-  });
+      .then((reg) => {
+        const check = () => { try { reg.update(); } catch (e) {} };
+        const kick = (w) => { if (w) w.postMessage({ type: "SKIP_WAITING" }); };
+        kick(reg.waiting);
+        reg.addEventListener("updatefound", () => {
+          const w = reg.installing;
+          if (!w) return;
+          w.addEventListener("statechange", () => {
+            if (w.state === "installed" && navigator.serviceWorker.controller) kick(w);
+          });
+        });
+        check();
+        // Poll for updates so an open page picks up new versions fast,
+        // and re-check whenever the user returns to the tab/app.
+        setInterval(check, 60000);
+        document.addEventListener("visibilitychange", () => {
+          if (document.visibilityState === "visible") check();
+        });
+        window.addEventListener("focus", check);
+        window.addEventListener("online", check);
+      })
+      .catch(() => {});
+  };
+  if (document.readyState === "complete") registerSW();
+  else window.addEventListener("load", registerSW);
 }
 </script>
 </body>
