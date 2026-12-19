@@ -3,7 +3,7 @@
    latest page; cache-first for other same-origin assets so the
    installed app opens instantly and works offline. Cross-origin
    requests (channel data, media) always go to the network. */
-const CACHE = "alymenet-v5";
+const CACHE = "alymenet-v6";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg"];
 
 self.addEventListener("install", (event) => {
