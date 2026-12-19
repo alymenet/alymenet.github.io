@@ -576,11 +576,8 @@ body.dark .set-search{background:#242f3d}
 body.dark .quick-reactions button{background:#202b36}
 .quick-reactions button.on{background:#deeeff;box-shadow:inset 0 0 0 2px #3390ec}
 .quick-reactions img{width:28px;height:28px;pointer-events:none}
-/* ===== v45 long posts: collapsed with «عرض المزيد» like Telegram ===== */
+/* ===== v46 long posts: collapsed, tap the post itself to expand (no label) ===== */
 .msg-text.collapsed{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:10;max-height:calc(var(--msg-font-size,17px)*1.42*10);overflow:hidden;cursor:pointer}
-.show-more{display:block;border:0;background:none;padding:3px 0 1px;margin:0;color:#3390ec;font:inherit;font-size:16px;line-height:1.35;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.show-more:active{opacity:.6}
-body.dark .show-more{color:#64b5ef}
 </style>
 </head>
 <body class="notranslate">
@@ -1160,7 +1157,7 @@ function settingsPageHtml(page){
         ${sRow("help","مساعدة",{page:"set-help"})}
         ${sRow("plane","ميزات تيليجرام",{page:"set-features"})}
       </div>
-      <div class="set-footer" data-set-action="visitors">نافذة قناة اليمن نت • الإصدار 45<br><span id="visitorCountSub">${visitorCountText()}</span></div>
+      <div class="set-footer" data-set-action="visitors">نافذة قناة اليمن نت • الإصدار 46<br><span id="visitorCountSub">${visitorCountText()}</span></div>
     </div>`;
   }
   if(page==="set-notify"){
@@ -1309,7 +1306,7 @@ function settingsPageHtml(page){
       <div class="set-card">
         ${sRow("plane","ميزات تيليجرام",{page:"set-features"})}
         ${sRow("download","تثبيت التطبيق",{action:"install"})}
-        ${sRow("info","حول",{action:"about",value:"الإصدار 45"})}
+        ${sRow("info","حول",{action:"about",value:"الإصدار 46"})}
         ${sRow("users","عدد الزوار",{action:"visitors",sub:'<span id="visitorCountSub">'+visitorCountText()+"</span>"})}
       </div>
     </div>`;
@@ -1374,7 +1371,7 @@ function bindSettingsPage(rows){
     if(a.startsWith("folder:")){ chatFolder=a.slice(7); try{localStorage.setItem("chatFolder",chatFolder);}catch(e){} show("list"); renderList(); return; }
     if(a==="install"){ const b=$("installBtn"); if(b) b.click(); else toast("من قائمة المتصفح اختر: إضافة إلى الشاشة الرئيسية"); return; }
     if(a==="visitors"){ initVisitorCounter(); toast(visitorCountText()); return; }
-    if(a==="about"){ toast("نافذة لقراءة القنوات العامة في تيليجرام • الإصدار 45"); return; }
+    if(a==="about"){ toast("نافذة لقراءة القنوات العامة في تيليجرام • الإصدار 46"); return; }
     if(a==="storage"){ (async()=>{
       let txt="غير متاح";
       try{ if(navigator.storage&&navigator.storage.estimate){ const e=await navigator.storage.estimate(); txt=((e.usage||0)/1048576).toFixed(2)+" MB مستخدمة"; } }catch(e){}
@@ -1445,8 +1442,9 @@ function saveSaved(){try{localStorage.setItem("savedPosts",JSON.stringify(savedP
 function saveChatPrefs(){try{localStorage.setItem("chatPrefs",JSON.stringify(chatPrefs));}catch(e){}}
 function savePollVotes(){try{localStorage.setItem("pollVotes",JSON.stringify(pollVotes));}catch(e){}}
 let selectMode=false; const selectedPosts=new Set();
-/* Long posts stay collapsed behind «عرض المزيد» like Telegram;
-   expanded state survives feed re-renders (live polling etc.). */
+/* Long posts stay collapsed with no label; tapping the collapsed
+   post expands it in full. Expanded state survives feed re-renders
+   (live polling etc.). */
 const expandedPosts=new Set();
 function postLineEstimate(text){
   return String(text||"").split("\n").reduce((n,l)=>n+Math.max(1,Math.ceil(l.length/42)),0);
@@ -1454,24 +1452,16 @@ function postLineEstimate(text){
 function isLongPost(p){
   return !!(p && p.text) && (p.text.length>650 || postLineEstimate(p.text)>11);
 }
-function togglePostExpand(postId,btn){
+function togglePostExpand(postId){
   if(!current || !postId) return;
   const key=current+"/"+postId;
-  const bubble=(btn&&btn.closest&&btn.closest("[data-bubble]"))
-    || document.querySelector(`#feed [data-bubble="${postId}"]`);
-  const textEl=bubble&&bubble.querySelector(".msg-text");
-  const moreBtn=btn||(bubble&&bubble.querySelector("[data-show-more]"));
+  if(expandedPosts.has(key)) return;
+  const bubble=document.querySelector(`#feed [data-bubble="${postId}"]`);
+  const textEl=bubble&&bubble.querySelector(".msg-text.collapsed");
+  if(!textEl) return;
   if(typeof cancelAnchorLock==="function") cancelAnchorLock();
-  if(expandedPosts.has(key)){
-    expandedPosts.delete(key);
-    if(textEl) textEl.classList.add("collapsed");
-    if(moreBtn){ moreBtn.textContent="عرض المزيد"; moreBtn.setAttribute("aria-expanded","false"); }
-    if(bubble) bubble.scrollIntoView({block:"nearest"});
-  }else{
-    expandedPosts.add(key);
-    if(textEl) textEl.classList.remove("collapsed");
-    if(moreBtn){ moreBtn.textContent="عرض أقل"; moreBtn.setAttribute("aria-expanded","true"); }
-  }
+  expandedPosts.add(key);
+  textEl.classList.remove("collapsed");
   if(typeof scheduleSaveReadPos==="function") scheduleSaveReadPos();
 }
 function updateSelectBar(){
@@ -2963,7 +2953,7 @@ function renderFeed(keepScroll, restorePos){
       ${p.audio?`<div class="audio-card"><button type="button" class="audio-play" data-audio-play="${p.id}" aria-label="تشغيل الصوت">▶</button><span class="audio-main"><span class="audio-name">${esc(p.audio)}</span><span class="audio-track" style="display:block"><span class="audio-fill" style="display:block"></span></span></span>${p.audioUrl?`<audio preload="none" src="${esc(p.audioUrl)}"></audio>`:""}</div>`:""}
       ${p.stickerImg?`<img class="sticker-img" src="${esc(p.stickerImg)}" alt="${esc(p.sticker||"ملصق")}" loading="lazy">`:p.sticker?`<div style="font-size:64px;line-height:1.1">${esc(p.sticker)}</div>`:""}
       ${p.poll?pollHtml(ch,p):""}
-      ${p.text?`<div class="msg-text${longPost&&!expandedPost?" collapsed":""}">${p.html||formatPostText(p.text)}</div>${longPost?`<button type="button" class="show-more" data-show-more="${p.id}" aria-expanded="${expandedPost}">${expandedPost?"عرض أقل":"عرض المزيد"}</button>`:""}`:""}
+      ${p.text?`<div class="msg-text${longPost&&!expandedPost?" collapsed":""}"${longPost&&!expandedPost?` aria-expanded="false"`:""}>${p.html||formatPostText(p.text)}</div>`:""}
       ${p.linkPreview?`<div class="link-preview" data-post-link="1">${p.linkPreview.site?`<div class="lp-site">${esc(p.linkPreview.site)}</div>`:""}${p.linkPreview.title?`<div class="lp-title">${esc(p.linkPreview.title)}</div>`:""}${p.linkPreview.desc?`<div class="lp-desc">${esc(p.linkPreview.desc)}</div>`:""}${p.linkPreview.img&&okMedia(p.linkPreview.img)?`<img src="${esc(p.linkPreview.img)}" loading="lazy" alt="">`:""}</div>`:""}
       ${p.inlineButtons&&p.inlineButtons.length?`<div class="inline-btns">${p.inlineButtons.map(b=>`<button type="button" class="inline-btn" data-inline-btn="${esc(b)}">${esc(b)}</button>`).join("")}</div>`:""}
       <div class="reactions" dir="ltr">${reactionPills(ch,p)}</div>
@@ -3208,10 +3198,6 @@ function pollHtml(ch,p){
     }).join("")+`</div>`;
 }
 function bindRichContent(feed,ch){
-  feed.querySelectorAll("[data-show-more]").forEach(b=>b.onclick=e=>{
-    e.stopPropagation(); e.preventDefault();
-    togglePostExpand(+b.dataset.showMore,b);
-  });
   feed.querySelectorAll(".spoiler").forEach(el=>el.onclick=e=>{e.stopPropagation();el.classList.toggle("revealed");});
   feed.querySelectorAll("[data-inline-btn]").forEach(b=>b.onclick=e=>{e.stopPropagation();shakePostLink(b);toast("لا تستطيع استخدام هذا الزر عبر الرابط");});
   feed.querySelectorAll("[data-doc-url]").forEach(d=>{
@@ -3311,7 +3297,7 @@ function bindBubbleGestures(feed){
     /* Tapping a collapsed long post expands it in full, like Telegram,
        instead of opening the reaction bar. */
     if(e.target.closest && e.target.closest(".msg-text.collapsed")){
-      togglePostExpand(+b.dataset.bubble,b.querySelector("[data-show-more]"));
+      togglePostExpand(+b.dataset.bubble);
       return;
     }
     toggleBar(+b.dataset.bubble,b);
@@ -4199,7 +4185,7 @@ async function poll(){
       target=knownMax; cursor=prevMin; needGap=true;
     }
     if(needGap){ catchUpState[key]={target,cursor}; saveCatchUp(); }
-    let added=0; const changed=[];
+    let added=0; const changed=[]; const contentChanged=[];
     const atChannel=screen==="channel" && current===key;
     const f=atChannel?$("feed"):null;
     const distBottom=f?f.scrollHeight-f.scrollTop-f.clientHeight:Infinity;
@@ -4211,6 +4197,11 @@ async function poll(){
         if(known.has(post.id)){
           const old=known.get(post.id);
           if(JSON.stringify(old.reactions)!==JSON.stringify(post.reactions) || old.views!==post.views) changed.push(post.id);
+          /* Edited in the channel: text/media/«معدلة» must refresh live,
+             not only when a newer post happens to trigger a re-render. */
+          const norm=v=>(v===undefined||v===null||v==="")?"":JSON.stringify(v);
+          const fields=["edited","text","html","photo","video","poster","duration","poll","linkPreview","inlineButtons","forwardedFrom","replyText","document","audio","sticker","audioUrl","docUrl","docSize","stickerImg","time"];
+          if(fields.some(f=>norm(old[f])!==norm(post[f]))) contentChanged.push(post.id);
           Object.assign(old,post);
         } else { ch.posts.push(post); known.set(post.id,post); n++; }
       }
@@ -4247,7 +4238,7 @@ async function poll(){
          cut off, the next one resumes from the saved cursor. */
       let lastGapRender=0;
       const result=await fetchGapPages(key,target,cursor,page=>{
-        if(mergePosts(page)){
+        if(mergePosts(page) || contentChanged.length){
           /* Badge/list update every page; full feed render throttled so
              a 1000+ post catch-up stays smooth instead of O(n^2). */
           const now=Date.now();
@@ -4272,7 +4263,13 @@ async function poll(){
     }
     if(!added){
       if(screen==="channel" && current===key){
-        for(const id of changed) updateReactionPills(id);
+        if(contentChanged.length){
+          /* Re-render in place (scroll anchor preserved) so the edited
+             text and «معدلة» appear immediately. */
+          hideBar(); renderFeed(true); syncUnreadUI();
+        } else {
+          for(const id of changed) updateReactionPills(id);
+        }
       }
       else if(screen==="list" && !searchActive && !$("searchInput").value.trim()) renderList();
     }
