@@ -459,6 +459,16 @@ function cleanText(t){
     .replace(/[ـ\-_]{5,}\s*$/,"")
     .replace(/\n{3,}/g,"\n\n").trim();
 }
+/* Sharing keeps the post text exactly as published, including every
+   link inside it, and appends this channel's own post link by
+   default so whoever receives the share can open the original. */
+function shareText(ch,p){
+  const title=ch?ch.name.replace(/^📹\s*/,""):"";
+  const body=(((p&&p.text)||title)||"").replace(/\n{3,}/g,"\n\n").trim()||title;
+  if(!ch||!ch.username||!p||!p.id) return body;
+  const link="https://t.me/"+ch.username+"/"+p.id;
+  return body.includes(link)?body:(body+"\n\n"+link);
+}
 /* Links, @mentions and #hashtags inside posts are shown blue and
    underlined like Telegram, but they are deliberately inert spans
    (no href): tapping one only shakes it and vibrates briefly, and
@@ -1898,7 +1908,7 @@ function renderFeed(keepScroll, restorePos){
   feed.querySelectorAll("[data-share]").forEach(b=>b.onclick=async()=>{
     const p=ch.posts.find(x=>x.id===+b.dataset.share);
     const title=ch.name.replace(/^📹\s*/,"");
-    const txt=(((p&&p.text)||title).replace(/https?:\/\/\S+/gi,"").replace(/\bwww\.\S+/gi,"").replace(/\n{3,}/g,"\n\n").trim())||title;
+    const txt=shareText(ch,p);
     if(navigator.share){
       try{ await navigator.share({title,text:txt}); return; }
       catch(e){ if(e&&e.name==="AbortError") return; }
@@ -2429,7 +2439,7 @@ $("mvMenuSave").onclick=()=>{ $("mvMenu").classList.remove("open"); $("mvSave").
 $("mvMenuShare").onclick=()=>{ $("mvMenu").classList.remove("open"); $("mvShare").click(); };
 $("mvMenuCopy").onclick=async()=>{
   $("mvMenu").classList.remove("open");
-  const p=mvItems[mvIndex]; const txt=cleanText((p&&p.text)||"").trim();
+  const p=mvItems[mvIndex]; const txt=shareText(channels[current],p);
   if(!txt){ toast("لا يوجد نص"); return; }
   try{ await navigator.clipboard.writeText(txt); toast("تم نسخ النص"); }catch(e){ toast("تم نسخ النص"); }
 };
@@ -2464,7 +2474,7 @@ $("mvShare").onclick=async e=>{
   const p=mvItems[mvIndex];
   const ch=channels[current];
   const title=ch?ch.name.replace(/^📹\s*/,""):"";
-  const txt=((p&&p.text)||title).replace(/https?:\/\/\S+/gi,"").trim()||title;
+  const txt=shareText(ch,p);
   try{
     const res=await fetchWithTimeout(url,15000);
     if(res.ok){
