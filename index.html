@@ -377,10 +377,69 @@ body.dark .info-action{background:#202b36}body.dark .doc-card{background:#202b36
 body.dark .tabs{border-bottom-color:#0e1621}body.dark .gift-item{background:#202b36}body.dark .gift-price{background:#17212b;color:#fff}
 body.no-anim *,body.no-anim *::before,body.no-anim *::after{animation-duration:.001ms!important;transition-duration:.001ms!important}
 @media (prefers-reduced-motion:reduce){#appMenu,#chanSearchBar{animation:none}}
+
+/* ---- final Telegram audit additions ---- */
+.msg-text b,.msg-text strong{font-weight:700}.msg-text i,.msg-text em{font-style:italic}
+.msg-text u{text-decoration:underline}.msg-text s,.msg-text strike{text-decoration:line-through}
+.msg-text code{font-family:ui-monospace,Menlo,monospace;background:rgba(0,0,0,.06);border-radius:4px;padding:0 4px;font-size:.92em}
+.msg-text pre{font-family:ui-monospace,Menlo,monospace;background:rgba(0,0,0,.06);border-radius:8px;padding:8px;overflow-x:auto;white-space:pre-wrap}
+.msg-text blockquote{margin:4px 0;padding:4px 10px;border-inline-start:3px solid #3390ec;background:rgba(51,144,236,.08);border-radius:6px}
+.spoiler{background:#8a9ba5;color:transparent;border-radius:4px;padding:0 3px;cursor:pointer;user-select:none}
+.spoiler.revealed{background:transparent;color:inherit;user-select:text}
+.inline-emoji{width:1.25em;height:1.25em;vertical-align:-.28em;object-fit:contain}
+.link-preview{margin-top:8px;border-inline-start:3px solid #3390ec;padding:2px 10px;cursor:pointer}
+.link-preview .lp-site{color:#3390ec;font-weight:600;font-size:14px}
+.link-preview .lp-title{font-weight:600;font-size:15px}
+.link-preview .lp-desc{color:#707579;font-size:14px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.link-preview img{max-width:100%;border-radius:10px;margin-top:6px;display:block}
+.inline-btns{margin-top:8px;display:flex;flex-direction:column;gap:4px}
+.inline-btn{background:rgba(51,144,236,.12);color:#3390ec;border:0;border-radius:10px;padding:10px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit}
+.poll{margin-top:6px;min-width:min(320px,72vw)}
+.poll-q{font-weight:600;font-size:16px}.poll-sub{color:#8a9ba5;font-size:13px;margin:2px 0 10px}
+.poll-opt{display:block;width:100%;text-align:start;background:none;border:0;padding:7px 0;cursor:pointer;font-family:inherit;color:inherit}
+.poll-bar{height:5px;background:#e3edf7;border-radius:3px;overflow:hidden;margin-top:5px}
+.poll-fill{height:100%;background:#3390ec;border-radius:3px;transition:width .35s ease}
+.poll-row{display:flex;justify-content:space-between;gap:10px;font-size:15px}
+.poll-opt.voted .poll-row{font-weight:700}
+.sticker-img{width:160px;height:160px;object-fit:contain;display:block}
+.audio-card{display:flex;align-items:center;gap:10px;margin-top:6px;min-width:min(300px,70vw)}
+.audio-play{width:46px;height:46px;border-radius:50%;border:0;background:#3390ec;color:#fff;font-size:18px;cursor:pointer;flex:none}
+.audio-main{flex:1;min-width:0}.audio-name{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.audio-track{height:4px;background:#e3edf7;border-radius:2px;margin-top:7px}.audio-fill{height:100%;width:0;background:#3390ec;border-radius:2px}
+#floatingDate{position:absolute;top:132px;left:50%;transform:translateX(-50%);z-index:30;background:rgba(90,120,80,.82);color:#fff;border-radius:14px;padding:4px 14px;font-size:14px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s}
+#floatingDate.show{opacity:1}
+#offlineBar{display:none;background:#e75480;color:#fff;text-align:center;font-size:13px;padding:5px;z-index:40;position:relative}
+#offlineBar.show{display:block}
+#selectBar{display:none;align-items:center;gap:8px;padding:10px 14px;background:#fff;border-top:1px solid #e6e6e8;z-index:35}
+#selectBar.open{display:flex}
+#selectBar button{border:0;background:#3390ec;color:#fff;border-radius:18px;padding:9px 16px;font-weight:700;cursor:pointer;font-family:inherit}
+#selectBar button.ghost{background:#f1f1f2;color:#000}
+.msg-row.selected .bubble{outline:2px solid #3390ec;background:#eaf4fd}
+.select-check{display:none;width:26px;height:26px;border-radius:50%;border:2px solid #fff;background:#3390ec;color:#fff;align-items:center;justify-content:center;flex:none;align-self:center;font-weight:800}
+body.selecting .select-check{display:flex}
+.pin-ico{color:#8a9ba5;font-size:13px;margin-inline-start:4px}
+.verified{color:#3390ec;font-size:15px;margin-inline-start:3px}
+.nav-badge{position:absolute;top:-4px;inset-inline-end:-14px;background:#3390ec;color:#fff;border-radius:10px;min-width:20px;height:20px;padding:0 5px;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.nav-item .ic{position:relative}
+.wall-swatches{display:flex;gap:8px;padding:4px 0}
+.wall-swatch{width:34px;height:34px;border-radius:50%;border:2px solid #ddd;cursor:pointer}
+.wall-swatch.on{border-color:#3390ec;box-shadow:0 0 0 2px #bfe0fa}
+body.wall-blue #channelScreen{background:linear-gradient(180deg,#cfe4f7,#9fc7ec)}
+body.wall-pink #channelScreen{background:linear-gradient(180deg,#f7d9e3,#eeb3c8)}
+body.wall-sand #channelScreen{background:linear-gradient(180deg,#f3e5c3,#e0c48f)}
+.skeleton{margin:10px 14px;height:74px;border-radius:16px;background:linear-gradient(90deg,#eee,#f7f7f7,#eee);background-size:200% 100%;animation:sk 1.2s infinite}
+@keyframes sk{to{background-position:-200% 0}}
+#pullRefresh{display:none;text-align:center;color:#3390ec;font-size:13px;padding:8px}
+body.dark .link-preview .lp-desc,body.dark .poll-sub{color:#7f91a4}
+body.dark #selectBar{background:#17212b;border-top-color:#0e1621}
+body.dark #selectBar button.ghost{background:#202b36;color:#fff}
+body.dark .msg-row.selected .bubble{background:#1d2b3a}
+body.dark .msg-text code,body.dark .msg-text pre{background:rgba(255,255,255,.08)}
 </style>
 </head>
 <body class="notranslate">
 <div id="app">
+  <div id="offlineBar">لا يوجد اتصال بالإنترنت</div>
   <section class="screen active" id="listScreen">
     <div class="list-head"><h1 id="listTitle">Telegram</h1><button class="dots" id="listDots" aria-label="المزيد">⋮</button></div>
     <div class="search">
@@ -396,7 +455,7 @@ body.no-anim *,body.no-anim *::before,body.no-anim *::after{animation-duration:.
       <button class="install-close" id="installClose" aria-label="إغلاق">✕</button>
     </div>
     <div id="searchResults" aria-live="polite"></div>
-    <div class="rows" id="rows"></div>
+    <div id="pullRefresh">جارٍ التحديث…</div><div class="rows" id="rows"></div>
     <nav class="bottom-nav" id="bottomNav"></nav>
   </section>
 
@@ -421,8 +480,9 @@ body.no-anim *,body.no-anim *::before,body.no-anim *::after{animation-duration:.
       <button class="chan-search-btn" id="chanSearchPrev" aria-label="النتيجة السابقة">⌃</button>
       <button class="chan-search-btn" id="chanSearchNext" aria-label="النتيجة التالية">⌄</button>
     </div>
-    <div class="feed" id="feed"></div>
+    <div id="floatingDate"></div><div class="feed" id="feed"></div>
     <button id="newPill" aria-label="النزول للأسفل">↓<span class="fab-badge" id="fabBadge"></span></button>
+    <div id="selectBar"><b id="selectCount">0</b><span style="flex:1">محددة</span><button type="button" class="ghost" id="selectCancel">إلغاء</button><button type="button" id="selectCopy">نسخ</button><button type="button" id="selectForward">تحويل</button></div>
     <div class="chan-bottom">
       <button class="circle-btn" id="chanSearchBtn" aria-label="بحث"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#707579" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
       <button class="mute-pill" id="muteBtn">كتم الصوت</button>
@@ -445,6 +505,8 @@ body.no-anim *,body.no-anim *::before,body.no-anim *::after{animation-duration:.
     <button type="button" data-post-menu="copy"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>نسخ</button>
     <button type="button" data-post-menu="copy-link"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 10a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>نسخ الرابط</button>
     <button type="button" data-post-menu="forward"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 17l6-6-6-6M21 11H10a7 7 0 0 0-7 7v1"/></svg>تحويل</button>
+    <button type="button" data-post-menu="save"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg>حفظ</button>
+    <button type="button" data-post-menu="select"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg>تحديد</button>
     <button type="button" data-post-menu="report"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5h.01"/></svg>إبلاغ</button>
   </div>
   <div id="appMenu" role="menu"></div>
@@ -712,7 +774,7 @@ function fmtTime(iso){ if(!iso) return ""; const d=new Date(iso); if(isNaN(d)) r
   const h=parts.find(x=>x.type==="hour").value, m=parts.find(x=>x.type==="minute").value, ap=parts.find(x=>x.type==="dayPeriod").value;
   return "\u2066"+(ap==="AM"?"ص":"م")+" "+h+":"+m+"\u2069"; }
 function fmtDay(iso){ const d=new Date(iso); if(isNaN(d)) return "";
-  return new Intl.DateTimeFormat("en-US",{day:"numeric",month:"long",timeZone:"Asia/Riyadh"}).format(d); }
+  return new Intl.DateTimeFormat((typeof uiPrefs!=="undefined"&&uiPrefs.lang==="en")?"en-US":"ar",{day:"numeric",month:"long",timeZone:"Asia/Riyadh"}).format(d); }
 function dayKey(iso){ const d=new Date(iso); return isNaN(d)?"":d.toDateString(); }
 function toast(msg){ const t=$("toast"); t.textContent=msg; t.style.display="block"; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display="none",1800); }
 function cleanText(t){
@@ -760,7 +822,13 @@ function formatPostText(text){
     out+=`<span class="post-link" role="link" tabindex="0" data-post-link="1">${esc(token)}</span>${esc(suffix)}`;
     last=start+m[0].length;
   }
-  return out+esc(src.slice(last));
+  return emojiInline(out+esc(src.slice(last)));
+}
+function emojiInline(html){
+  return String(html).replace(/\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic}\uFE0F?)*/gu,m=>{
+    const code=emojiCode(m); if(!code) return m;
+    return `<img class="inline-emoji" alt="${esc(m)}" data-e="${esc(m)}" src="https://cdn.jsdelivr.net/gh/iamcal/emoji-data@master/img-apple-64/${code}.png" onerror="emojiFallback(this)">`;
+  });
 }
 function shakePostLink(el){
   if(!el) return;
@@ -836,11 +904,47 @@ window.addEventListener("popstate", e=>{
 
 function setIcon(bg,path){return `<span class="set-ico" style="background:${bg}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${path}</svg></span>`;}
 function switchHtml(on){return `<span class="switch${on?" on":""}" aria-hidden="true"></span>`;}
+
+/* Saved posts, chat pin/archive, poll votes: local to this device. */
+let savedPosts=[]; try{savedPosts=JSON.parse(localStorage.getItem("savedPosts")||"[]");if(!Array.isArray(savedPosts))savedPosts=[];}catch(e){savedPosts=[];}
+let chatPrefs={}; try{chatPrefs=JSON.parse(localStorage.getItem("chatPrefs")||"{}")||{};}catch(e){chatPrefs={};}
+let pollVotes={}; try{pollVotes=JSON.parse(localStorage.getItem("pollVotes")||"{}")||{};}catch(e){pollVotes={};}
+function saveSaved(){try{localStorage.setItem("savedPosts",JSON.stringify(savedPosts.slice(0,500)));}catch(e){}}
+function saveChatPrefs(){try{localStorage.setItem("chatPrefs",JSON.stringify(chatPrefs));}catch(e){}}
+function savePollVotes(){try{localStorage.setItem("pollVotes",JSON.stringify(pollVotes));}catch(e){}}
+let selectMode=false; const selectedPosts=new Set();
+function updateSelectBar(){
+  document.body.classList.toggle("selecting",selectMode);
+  const bar=$("selectBar"); if(bar) bar.classList.toggle("open",selectMode);
+  const c=$("selectCount"); if(c) c.textContent=String(selectedPosts.size);
+  document.querySelectorAll("[data-post-row]").forEach(r=>r.classList.toggle("selected",selectedPosts.has(+r.dataset.postRow)));
+}
+function exitSelect(){ selectMode=false; selectedPosts.clear(); updateSelectBar(); }
+function selectedText(){
+  const ch=channels[current]; if(!ch) return "";
+  return ch.posts.filter(p=>selectedPosts.has(p.id)).map(p=>shareText(ch,p)).join("\n\n———\n\n");
+}
 function renderSimple(nav){
   const rows=$("rows");
   const title=$("listTitle");
   if(title) title.textContent=nav==="contacts"?"جهات الاتصال":nav==="settings"?"الإعدادات":"الملف الشخصي";
-  if(nav==="contacts"){
+  if(nav==="saved"){
+    if(title) title.textContent="الرسائل المحفوظة";
+    rows.innerHTML=savedPosts.length?savedPosts.map((sp,i)=>`<div class="row" data-saved-open="${i}">
+      <div class="avatar" style="background:linear-gradient(180deg,#72d5fd,#2a9ef1)">🔖</div>
+      <div class="row-main"><div class="row-top"><div class="row-name">${esc(sp.channelName||sp.username)}</div><div class="row-time">${esc(fmtListTime(sp.time))}</div></div>
+      <div class="row-bot"><div class="row-prev">${esc((sp.text||"وسائط").replace(/\n/g," ").slice(0,80))}</div></div></div>
+      <button type="button" class="hist-del" data-saved-del="${i}" aria-label="حذف">✕</button></div>`).join("")
+      :`<div class="empty">لا توجد رسائل محفوظة<br><small>اضغط مطولًا على منشور ثم «حفظ»</small></div>`;
+    rows.querySelectorAll("[data-saved-open]").forEach(r=>r.onclick=e=>{
+      if(e.target.closest("[data-saved-del]"))return;
+      const sp=savedPosts[+r.dataset.savedOpen]; if(!sp)return;
+      const known=order.find(k=>k.toLowerCase()===sp.username.toLowerCase());
+      const go=()=>{ setTimeout(()=>highlightPost(sp.id),350); };
+      if(known){ openChannel(known); go(); } else { openSearchUsername(sp.username).then(go); }
+    });
+    rows.querySelectorAll("[data-saved-del]").forEach(b=>b.onclick=e=>{e.stopPropagation();savedPosts.splice(+b.dataset.savedDel,1);saveSaved();renderSimple("saved");});
+  } else if(nav==="contacts"){
     const items=[...order.filter(isPinned).map(k=>channels[k]).filter(Boolean),
       ...searchHistory.filter(h=>!isPinned(h.username)).map(h=>({username:h.username,name:h.name,avatarImg:h.avatarImg,avatar:h.avatar,color:h.color}))];
     rows.innerHTML=`<div class="search-count">القنوات وجهات الاتصال</div>`+(items.length?items.map(ch=>`<div class="row" data-search-open="${esc(ch.username)}">
@@ -854,9 +958,11 @@ function renderSimple(nav){
     rows.innerHTML=`<div class="simple-list">
       <div class="set-section">الحساب</div>
       <div class="set-row" id="setInstall">${setIcon("#3390ec",'<path d="M12 3v12M6.5 10.5L12 16l5.5-5.5M4 20h16"/>')}<div style="flex:1">تثبيت التطبيق<div class="set-sub">يُفتح كتطبيق تيليجرام من دون شريط المتصفح</div></div><span>›</span></div>
-      <div class="set-row">${setIcon("#7b5cff",'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/>')}<div style="flex:1">اللغة<div class="set-sub">العربية</div></div><span>›</span></div>
+      <div class="set-row" id="setLang">${setIcon("#7b5cff",'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/>')}<div style="flex:1">اللغة<div class="set-sub" id="langSub">${uiPrefs.lang==="en"?"English (التواريخ والأيام)":"العربية"}</div></div><span>›</span></div>
       <div class="set-section">الإشعارات والأصوات</div>
       <div class="set-row" id="setMuteAll">${setIcon("#e75480",'<path d="M12 3a5 5 0 0 0-5 5v3.2L5.6 15a1 1 0 0 0 .9 1.5h11a1 1 0 0 0 .9-1.5L17 11.2V8a5 5 0 0 0-5-5z"/><path d="M10 19a2.2 2.2 0 0 0 4 0"/>')}<div style="flex:1">كتم كل القنوات<div class="set-sub">القنوات المثبتة على هذا الجهاز</div></div>${switchHtml(allMuted)}</div>
+      <div class="set-row" id="setNotify">${setIcon("#3390ec",'<path d="M12 3a5 5 0 0 0-5 5v3.2L5.6 15a1 1 0 0 0 .9 1.5h11a1 1 0 0 0 .9-1.5L17 11.2V8a5 5 0 0 0-5-5z"/><path d="M10 19a2.2 2.2 0 0 0 4 0"/>')}<div style="flex:1">إشعارات المنشورات الجديدة<div class="set-sub">أثناء فتح الصفحة، للقنوات غير المكتومة</div></div>${switchHtml(uiPrefs.notify)}</div>
+      <div class="set-row" id="setVibrate">${setIcon("#f08c2e",'<path d="M7 4v16M12 2v20M17 4v16"/>')}<div style="flex:1">الاهتزاز<div class="set-sub">عند التفاعل والضغط المطوّل</div></div>${switchHtml(uiPrefs.vibrate!==false)}</div>
       <div class="set-section">الخصوصية والأمان</div>
       <div class="set-row" id="setClearHist">${setIcon("#2eb872",'<path d="M4 6h16M9 6V4h6v2M6 6l1 15h10l1-15"/>')}<div style="flex:1">مسح سجل البحث<div class="set-sub">${searchHistory.length} قناة في السجل</div></div><span>›</span></div>
       <div class="set-row" id="setClearReact">${setIcon("#f08c2e",'<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>')}<div style="flex:1">مسح تفاعلاتي<div class="set-sub">التفاعلات محلية على هذا الجهاز</div></div><span>›</span></div>
@@ -867,9 +973,15 @@ function renderSimple(nav){
       <div class="set-section">البيانات والتخزين</div>
       <div class="set-row" id="setAutoplay">${setIcon("#2eb872",'<path d="M8 5v14l11-7z"/>')}<div style="flex:1">تشغيل الفيديو تلقائيًا<div class="set-sub">من دون صوت داخل القناة</div></div>${switchHtml(uiPrefs.autoplay)}</div>
       <div class="set-row" id="setClearCache">${setIcon("#8a9ba5",'<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/>')}<div style="flex:1">مسح ذاكرة التخزين المؤقت<div class="set-sub">لا يحذف موضع القراءة أو التفاعلات</div></div><span>›</span></div>
-      <div class="set-section">حول</div>
-      <div class="set-row"><div style="flex:1">عدد الزوار<div class="set-sub" id="visitorCountSub">${visitorCountText()}</div></div></div>
-      <div class="set-row"><div style="flex:1">حول<div class="set-sub">قناة اليمن نت — نسخة ويب</div></div></div>
+      <div class="set-row" id="setDataSaver">${setIcon("#2eb872",'<path d="M12 3v12M6.5 10.5L12 16l5.5-5.5M4 20h16"/>')}<div style="flex:1">توفير البيانات<div class="set-sub">إيقاف التشغيل التلقائي وتحميل الصور عند الضغط</div></div>${switchHtml(uiPrefs.dataSaver)}</div>
+      <div class="set-row" id="setStorage">${setIcon("#5b6b7c",'<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/>')}<div style="flex:1">استخدام التخزين<div class="set-sub" id="storageSub">اضغط للحساب</div></div><span>›</span></div>
+      <div class="set-row" id="setExport">${setIcon("#3390ec",'<path d="M12 15V3M6.5 8.5L12 3l5.5 5.5M4 20h16"/>')}<div style="flex:1">تصدير بياناتي<div class="set-sub">المحفوظة وسجل البحث والإعدادات (JSON)</div></div><span>›</span></div>
+      <div class="set-row" id="setReset">${setIcon("#e75480",'<path d="M4 6h16M9 6V4h6v2M6 6l1 15h10l1-15"/>')}<div style="flex:1">إعادة تعيين كل شيء<div class="set-sub">يحذف البيانات المحلية على هذا الجهاز</div></div><span>›</span></div>
+      <div class="set-section">المحفوظة وحول</div>
+      <div class="set-row"><div style="flex:1">خلفية المحادثة<div class="set-sub">لون خلفية القناة</div><div class="wall-swatches">${[["green","linear-gradient(135deg,#c5cd91,#91b587)"],["blue","linear-gradient(135deg,#cfe4f7,#9fc7ec)"],["pink","linear-gradient(135deg,#f7d9e3,#eeb3c8)"],["sand","linear-gradient(135deg,#f3e5c3,#e0c48f)"]].map(([k,bg])=>`<button type="button" class="wall-swatch${(uiPrefs.wallpaper||"green")===k?" on":""}" data-wall="${k}" style="background:${bg}" aria-label="خلفية ${k}"></button>`).join("")}</div></div></div>
+      <div class="set-row" id="setSaved">${setIcon("#3390ec",'<path d="M6 3h12v18l-6-4-6 4z"/>')}<div style="flex:1">الرسائل المحفوظة<div class="set-sub">${savedPosts.length} منشور محفوظ</div></div><span>›</span></div>
+      <div class="set-row" id="setAbout">${setIcon("#8a9ba5",'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>')}<div style="flex:1">حول<div class="set-sub">نافذة قناة عامة • الإصدار 39</div></div><span>›</span></div>
+      <div class="set-row" id="setVisitors"><div style="flex:1">عدد الزوار<div class="set-sub" id="visitorCountSub">${visitorCountText()} • اضغط للتحديث</div></div><span>›</span></div>
     </div>`;
     const si=$("setInstall"); if(si) si.onclick=()=>{ const b=$("installBtn"); if(b) b.click(); else toast("من قائمة المتصفح اختر: إضافة إلى الشاشة الرئيسية"); };
     const sh=$("setClearHist"); if(sh) sh.onclick=()=>{ clearSearchHistory(); renderSimple("settings"); toast("تم مسح سجل البحث"); };
@@ -880,6 +992,32 @@ function renderSimple(nav){
     const sa=$("setAnim"); if(sa) sa.onclick=()=>{ uiPrefs.animations=!uiPrefs.animations; saveUiPrefs(); applyUiPrefs(); renderSimple("settings"); };
     const sp=$("setAutoplay"); if(sp) sp.onclick=()=>{ uiPrefs.autoplay=!uiPrefs.autoplay; saveUiPrefs(); applyUiPrefs(); renderSimple("settings"); if(!uiPrefs.autoplay) document.querySelectorAll("#feed video").forEach(v=>v.pause()); };
     const sc=$("setClearCache"); if(sc) sc.onclick=async()=>{ try{ if(window.caches){ const keys=await caches.keys(); await Promise.all(keys.map(k=>caches.delete(k))); } toast("تم مسح ذاكرة التخزين المؤقت"); }catch(e){ toast("تعذّر مسح ذاكرة التخزين المؤقت"); } };
+    const sl=$("setLang"); if(sl) sl.onclick=()=>{ uiPrefs.lang=uiPrefs.lang==="en"?"ar":"en"; saveUiPrefs(); renderSimple("settings"); toast(uiPrefs.lang==="en"?"Dates in English":"التواريخ بالعربية"); };
+    const sn=$("setNotify"); if(sn) sn.onclick=async()=>{
+      if(!uiPrefs.notify && "Notification" in window && Notification.permission==="default"){ try{ await Notification.requestPermission(); }catch(e){} }
+      uiPrefs.notify=!uiPrefs.notify; saveUiPrefs(); renderSimple("settings");
+      toast(uiPrefs.notify?("Notification" in window&&Notification.permission==="granted"?"تم تفعيل الإشعارات":"فعّل إشعارات المتصفح لهذا الموقع"):"تم إيقاف الإشعارات");
+    };
+    const sv=$("setVibrate"); if(sv) sv.onclick=()=>{ uiPrefs.vibrate=uiPrefs.vibrate===false; saveUiPrefs(); applyUiPrefs(); renderSimple("settings"); if(uiPrefs.vibrate&&navigator.vibrate)navigator.vibrate(20); };
+    const sds=$("setDataSaver"); if(sds) sds.onclick=()=>{ uiPrefs.dataSaver=!uiPrefs.dataSaver; saveUiPrefs(); applyUiPrefs(); renderSimple("settings"); toast(uiPrefs.dataSaver?"تم تفعيل توفير البيانات":"تم إيقاف توفير البيانات"); };
+    const sst=$("setStorage"); if(sst) sst.onclick=async()=>{
+      let txt="غير متاح";
+      try{ if(navigator.storage&&navigator.storage.estimate){ const e=await navigator.storage.estimate(); txt=((e.usage||0)/1048576).toFixed(2)+" MB مستخدمة"; } }catch(e){}
+      const el=$("storageSub"); if(el) el.textContent=txt; toast(txt);
+    };
+    const sex=$("setExport"); if(sex) sex.onclick=()=>{
+      const data={savedPosts,searchHistory,uiPrefs,chatPrefs,exportedAt:new Date().toISOString()};
+      const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+      const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="alymenet-data.json";
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+      toast("تم تصدير بياناتك");
+    };
+    const srs=$("setReset"); if(srs) srs.onclick=()=>{
+      if(!confirm("حذف كل البيانات المحلية وإعادة التعيين؟"))return;
+      ["savedPosts","searchHistory","uiPrefs","chatPrefs","pollVotes","myReactions","channelMuted","channelReadPos","channelUnreadMeta","channelCatchUp","chatFolder","installBannerDismissed"].forEach(k=>{try{localStorage.removeItem(k);}catch(e){}});
+      toast("تمت إعادة التعيين"); setTimeout(()=>location.reload(),500);
+    };
+    const svi=$("setVisitors"); if(svi) svi.onclick=()=>{ initVisitorCounter(); toast(visitorCountText()); };
   }else if(nav==="profile"){
     rows.innerHTML=`<div class="info-top"><div class="avatar" style="background:linear-gradient(180deg,#72d5fd,#2a9ef1)">👤</div>
       <div class="info-name">حسابي</div><div class="info-subs">بدون حساب تيليجرام</div></div>
@@ -889,29 +1027,41 @@ function renderSimple(nav){
         <button class="info-action" id="profContacts"><span>👥</span>جهات الاتصال</button>
       </div>
       <div class="simple-list">
+      <div class="set-row" id="profSaved"><div style="flex:1">الرسائل المحفوظة<div class="set-sub">${savedPosts.length} منشور محفوظ</div></div><span>›</span></div>
       <div class="set-row" id="profHist"><div style="flex:1">سجل البحث<div class="set-sub">${searchHistory.length} قناة فتحتها من البحث</div></div><span>›</span></div>
-      <div class="set-row"><div style="flex:1">القنوات المثبتة<div class="set-sub">قناة اليمن نت ووسائطها</div></div></div>
-      <div class="set-row"><div style="flex:1">عدد الزوار<div class="set-sub">${visitorCountText()}</div></div></div>
+      <div class="set-row" id="profPinned"><div style="flex:1">القنوات المثبتة<div class="set-sub">قناة اليمن نت ووسائطها</div></div></div>
+      <div class="set-row" id="profVisitors"><div style="flex:1">عدد الزوار<div class="set-sub">${visitorCountText()}</div></div></div>
       </div>`;
     const ph=$("profHist"); if(ph) ph.onclick=()=>{ show("list"); renderNav("chats"); searchActive=true; renderList(); $("searchInput").focus(); };
     const ps=$("profSearch"); if(ps) ps.onclick=()=>{ if(ph) ph.onclick(); };
     const pg=$("profSettings"); if(pg) pg.onclick=()=>renderSimple("settings");
     const pc=$("profContacts"); if(pc) pc.onclick=()=>renderSimple("contacts");
   }
+  document.querySelectorAll("[data-wall]").forEach(b=>b.onclick=()=>{uiPrefs.wallpaper=b.dataset.wall;saveUiPrefs();applyUiPrefs();renderSimple("settings");});
+  const ss=$("setSaved"); if(ss) ss.onclick=()=>renderSimple("saved");
+  const sa=$("setAbout"); if(sa) sa.onclick=()=>toast("نافذة لقراءة القنوات العامة في تيليجرام");
+  const psv=$("profSaved"); if(psv) psv.onclick=()=>renderSimple("saved");
+  const pp=$("profPinned"); if(pp) pp.onclick=()=>{ show("list"); renderList(); };
+  const pv=$("profVisitors"); if(pv) pv.onclick=()=>{ initVisitorCounter(); toast(visitorCountText()); };
   renderNav(nav); show("simple");
 }
 function renderNav(active){
   const ic=(d)=>`<svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
   const items=[["chats",ic('<path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/><circle cx="8.5" cy="12" r=".6" fill="currentColor"/><circle cx="12.5" cy="12" r=".6" fill="currentColor"/><circle cx="16.5" cy="12" r=".6" fill="currentColor"/>'),"المحادثات"],["contacts",ic('<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/>'),"جهات الاتصال"],["settings",ic('<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/>'),"الإعدادات"],["profile",ic('<circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r=".7" fill="currentColor"/><circle cx="15" cy="10" r=".7" fill="currentColor"/><path d="M8 15c1 1.4 2.4 2 4 2s3-.6 4-2"/>'),"الملف الشخصي"]];
   $("bottomNav").innerHTML = items.map(([k,ic,label]) =>
-    `<button class="nav-item ${k===active?"on":""}" data-nav="${k}"><span class="ic">${ic}</span>${label}</button>`).join("");
+    `<button class="nav-item ${k===active?"on":""}" data-nav="${k}"><span class="ic">${ic}${k==="chats"&&PINNED_CHANNELS.reduce((n,key)=>n+(channels[key]?unreadCount(channels[key]):0),0)?`<span class="nav-badge">${PINNED_CHANNELS.reduce((n,key)=>n+(channels[key]?unreadCount(channels[key]):0),0)}</span>`:""}</span>${label}</button>`).join("");
   document.querySelectorAll("[data-nav]").forEach(b=>b.onclick=()=>{
     if(b.dataset.nav==="chats"){ if(screen==="simple") goBack(); else { renderList(); show("list"); } }
     else { if(screen!=="simple") pushNav({screen:"simple", nav:b.dataset.nav, label:b.textContent.trim()}); else { const t=navStack[navStack.length-1]; if(t&&t.screen==="simple"){ t.nav=b.dataset.nav; t.label=b.textContent.trim(); } } renderSimple(b.dataset.nav); }
   });
 }
 function cleanUsername(raw){
-  return (raw||"").trim().replace(/\s+/g,"").replace(/^@+/,"").replace(/^https?:\/\/t\.me\/(s\/)?/i,"").replace(/^t\.me\/(s\/)?/i,"").split("/")[0].replace(/^@+/,"");
+  let t=String(raw||"").trim();
+  const tg=t.match(/tg:\/\/resolve\?domain=([A-Za-z0-9_]+)/i); if(tg) return tg[1];
+  t=t.replace(/\s+/g,"").replace(/^@+/,"")
+     .replace(/^https?:\/\/(?:www\.)?(?:t\.me|telegram\.me|telegram\.dog)\/(?:s\/|joinchat\/)?/i,"")
+     .replace(/^(?:www\.)?(?:t\.me|telegram\.me|telegram\.dog)\/(?:s\/)?/i,"");
+  return t.split(/[/?#]/)[0].replace(/^@+/,"");
 }
 /* Arabic channel directory for search by Arabic name.
    Only usernames verified to have a public t.me/s preview with posts
@@ -1874,8 +2024,8 @@ function liveGuesses(raw){
   const squashed=String(raw||"").trim().replace(/\s+/g,"").replace(/[^A-Za-z0-9_]/g,"");
   const b=base||squashed;
   if(!/^[A-Za-z][A-Za-z0-9_]{2,}$/.test(b)) return [];
-  const out=[b,b+"news",b+"_news",b+"tv",b+"_tv",b+"official",b+"_official",b+"channel","the"+b,b+"arabic",b+"_arabic",b+"live",b+"24"];
-  return [...new Set(out.map(x=>x.toLowerCase()))].slice(0,10);
+  const out=[b,b+"news",b+"_news",b+"tv",b+"_tv",b+"official",b+"_official",b+"channel",b+"_channel","the"+b,b+"arabic",b+"_arabic",b+"live",b+"_live",b+"24",b+"_24",b+"media",b+"_media",b+"arab",b+"_arab"];
+  return [...new Set(out.map(x=>x.toLowerCase()))].filter(x=>x.length<=32).slice(0,14);
 }
 async function fetchWithTimeout(url,ms){
   const ctl=new AbortController();
@@ -1989,7 +2139,10 @@ function renderList(){
   const rawQ = $("searchInput").value.trim();
   const q = rawQ.toLowerCase();
   const uname = cleanUsername(rawQ);
-  const list = order.filter(isPinned).map(k=>channels[k]).filter(Boolean).filter(ch=>chatFolder!=="unread" || unreadCount(ch)>0).filter(ch=>!q || fuzzyScore(normArabic(rawQ),normArabic(ch.name))>0 || fuzzyScore(normLatin(rawQ),normLatin(ch.name+" "+ch.username.replace(/_/g," ")))>0);
+  const list = order.filter(isPinned).map(k=>channels[k]).filter(Boolean)
+    .filter(ch=>chatFolder==="archived" ? !!(chatPrefs[ch.username]&&chatPrefs[ch.username].archived) : !(chatPrefs[ch.username]&&chatPrefs[ch.username].archived))
+    .filter(ch=>chatFolder!=="unread" || unreadCount(ch)>0)
+    .sort((a,b)=>((chatPrefs[b.username]&&chatPrefs[b.username].pinned)?1:0)-((chatPrefs[a.username]&&chatPrefs[a.username].pinned)?1:0)).filter(ch=>!q || fuzzyScore(normArabic(rawQ),normArabic(ch.name))>0 || fuzzyScore(normLatin(rawQ),normLatin(ch.name+" "+ch.username.replace(/_/g," ")))>0);
   const showOpenRow = /^[A-Za-z0-9_]{3,}$/.test(uname) && !order.some(k=>k.toLowerCase()===uname.toLowerCase());
   const searching = searchActive || !!rawQ;
   document.body.classList.toggle("searching", searching);
@@ -2026,7 +2179,7 @@ function renderList(){
     return `<div class="row" data-open="${esc(ch.username)}">
       ${avatarHtml(ch.avatarImg||dirAvatar(ch.username),ch.avatar,ch.color)}
       <div class="row-main">
-        <div class="row-top"><div class="row-name">${esc(ch.name)}${muted[ch.username]?bellIcon(true):""}</div><div class="row-time">${esc(fmtListTime(p&&p.time))}</div></div>
+        <div class="row-top"><div class="row-name">${esc(ch.name)}${chatPrefs[ch.username]&&chatPrefs[ch.username].pinned?'<span class="pin-ico">📌</span>':""}${muted[ch.username]?bellIcon(true):""}</div><div class="row-time">${esc(fmtListTime(p&&p.time))}</div></div>
         <div class="row-bot"><div class="row-prev">${esc(postPreview(p))}</div>
         ${unreadCount(ch)?`<div class="badge${muted[ch.username]?"":" new"}">${unreadCount(ch)}</div>`:""}</div>
       </div></div>`;
@@ -2261,7 +2414,7 @@ function renderFeed(keepScroll, restorePos){
      when new posts just arrived below: never jump down or up. */
   const prevAnchor = keepScroll ? captureAnchor(feed) : null;
   $("headPill").innerHTML = `${avatarHtml(ch.avatarImg||dirAvatar(ch.username),ch.avatar,ch.color)}
-    <div style="min-width:0"><div class="head-name">${esc(ch.name)}${bellIcon(!!muted[ch.username])}</div>
+    <div style="min-width:0"><div class="head-name">${esc(ch.name)}${ch.verified?'<span class="verified">✔</span>':""}${bellIcon(!!muted[ch.username])}</div>
     <div class="head-subs">${esc(ch.subs)} مشترك</div></div>`;
   let h="", lastDay="";
   if(!filterText && olderSt(current).done && ch.posts.length) h += `<div class="older-end">بداية القناة</div>`;
@@ -2272,18 +2425,23 @@ function renderFeed(keepScroll, restorePos){
     if(dk && dk!==lastDay){ h += `<div class="date-pill">${esc(fmtDay(p.time))}</div>`; lastDay=dk; }
     let media="";
     if(p.video && okMedia(p.video)) media = `<div class="msg-media" data-media-open="${p.id}"><video src="${esc(p.video)}" ${okMedia(p.poster)?`poster="${esc(p.poster)}"`:""} preload="none" muted playsinline></video><div class="mv-play"><span>▶</span></div>${p.duration?`<span class="vid-dur">${esc(p.duration)}</span>`:""}</div>`;
-    else if(p.photo && okMedia(p.photo)) media = `<div class="msg-media" data-media-open="${p.id}"><img src="${esc(p.photo)}" loading="lazy" alt=""></div>`;
-    h += `<div class="msg-row" data-post-row="${p.id}"><div class="bubble" data-bubble="${p.id}">
+    else if(p.photo && okMedia(p.photo)) media = (typeof uiPrefs!=="undefined"&&uiPrefs.dataSaver)
+      ? `<div class="msg-media" data-media-open="${p.id}" style="min-height:180px;display:flex;align-items:center;justify-content:center;background:#e8eef2;color:#707579">📷 اضغط لتحميل الصورة</div>`
+      : `<div class="msg-media" data-media-open="${p.id}"><img src="${esc(p.photo)}" loading="lazy" alt=""></div>`;
+    h += `<div class="msg-row${selectedPosts.has(p.id)?" selected":""}" data-post-row="${p.id}"><span class="select-check">✓</span><div class="bubble" data-bubble="${p.id}">
       <div class="author" data-author="1">${esc(ch.name.replace(/^📹\s*/,""))}</div>
       ${p.forwardedFrom?`<div class="forwarded">تمت إعادة توجيهها من <b>${esc(p.forwardedFrom)}</b></div>`:""}
       ${p.replyText?`<div class="reply-quote"><b>${esc(ch.name.replace(/^📹\s*/,""))}</b><br>${esc(p.replyText)}</div>`:""}
       ${media}
-      ${p.document?`<div class="doc-card"><span class="doc-ico">📄</span><span class="doc-main"><span class="doc-name">${esc(p.document)}</span><br><span class="doc-sub">ملف</span></span></div>`:""}
-      ${p.audio?`<div class="doc-card"><span class="doc-ico">🎵</span><span class="doc-main"><span class="doc-name">${esc(p.audio)}</span><br><span class="doc-sub">صوت</span></span></div>`:""}
-      ${p.sticker?`<div style="font-size:64px;line-height:1.1">${esc(p.sticker)}</div>`:""}
-      ${p.text?`<div class="msg-text">${formatPostText(p.text)}</div>`:""}
+      ${p.document?`<div class="doc-card" ${p.docUrl?`data-doc-url="${esc(p.docUrl)}" role="button" tabindex="0"`:""}><span class="doc-ico">📄</span><span class="doc-main"><span class="doc-name">${esc(p.document)}</span><br><span class="doc-sub">${esc(p.docSize||"ملف")}</span></span></div>`:""}
+      ${p.audio?`<div class="audio-card"><button type="button" class="audio-play" data-audio-play="${p.id}" aria-label="تشغيل الصوت">▶</button><span class="audio-main"><span class="audio-name">${esc(p.audio)}</span><span class="audio-track" style="display:block"><span class="audio-fill" style="display:block"></span></span></span>${p.audioUrl?`<audio preload="none" src="${esc(p.audioUrl)}"></audio>`:""}</div>`:""}
+      ${p.stickerImg?`<img class="sticker-img" src="${esc(p.stickerImg)}" alt="${esc(p.sticker||"ملصق")}" loading="lazy">`:p.sticker?`<div style="font-size:64px;line-height:1.1">${esc(p.sticker)}</div>`:""}
+      ${p.poll?pollHtml(ch,p):""}
+      ${p.text?`<div class="msg-text">${p.html||formatPostText(p.text)}</div>`:""}
+      ${p.linkPreview?`<div class="link-preview" data-post-link="1">${p.linkPreview.site?`<div class="lp-site">${esc(p.linkPreview.site)}</div>`:""}${p.linkPreview.title?`<div class="lp-title">${esc(p.linkPreview.title)}</div>`:""}${p.linkPreview.desc?`<div class="lp-desc">${esc(p.linkPreview.desc)}</div>`:""}${p.linkPreview.img&&okMedia(p.linkPreview.img)?`<img src="${esc(p.linkPreview.img)}" loading="lazy" alt="">`:""}</div>`:""}
+      ${p.inlineButtons&&p.inlineButtons.length?`<div class="inline-btns">${p.inlineButtons.map(b=>`<button type="button" class="inline-btn" data-inline-btn="${esc(b)}">${esc(b)}</button>`).join("")}</div>`:""}
       <div class="reactions" dir="ltr">${reactionPills(ch,p)}</div>
-      <div class="meta"><svg width="18" height="14" viewBox="0 0 24 18" fill="none" stroke="#8a9ba5" stroke-width="1.7"><path d="M1.5 9S5 2.8 12 2.8 22.5 9 22.5 9 19 15.2 12 15.2 1.5 9 1.5 9z"/><circle cx="12" cy="9" r="3"/></svg><span>${esc(p.views)}</span><span>${esc(fmtTime(p.time))}</span>${p.edited?`<span>معدلة</span>`:""}</div>
+      <div class="meta" data-meta="${p.id}" title="تفاصيل المنشور"><svg width="18" height="14" viewBox="0 0 24 18" fill="none" stroke="#8a9ba5" stroke-width="1.7"><path d="M1.5 9S5 2.8 12 2.8 22.5 9 22.5 9 19 15.2 12 15.2 1.5 9 1.5 9z"/><circle cx="12" cy="9" r="3"/></svg><span>${esc(p.views)}</span><span>${esc(fmtTime(p.time))}</span>${p.edited?`<span>معدلة</span>`:""}</div>
     </div><button class="share-btn" data-share="${p.id}" aria-label="مشاركة"><svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M3 11.5L21 3l-6.5 18-3.2-7.3L3 11.5zm8.9.6l1.9 4.3 3.7-10.2-5.6 5.9z"/></svg></button></div>`;
   }
   feed.innerHTML = h || `<div class="empty">لا توجد منشورات</div>`;
@@ -2314,6 +2472,7 @@ function renderFeed(keepScroll, restorePos){
     m.addEventListener("touchstart",e=>e.stopPropagation(),{passive:true});
   });
   bindBubbleGestures(feed);
+  bindRichContent(feed,ch);
   if(restorePos && readPos[current]){
     const pos = readPos[current];
     const row = pos.anchorId ? feed.querySelector(`[data-post-row="${pos.anchorId}"]`) : null;
@@ -2510,10 +2669,74 @@ function openChannel(username){
 }
 
 let suppressBubbleClickUntil=0;
+
+function pollHtml(ch,p){
+  const key=ch.username+"/"+p.id, voted=pollVotes[key];
+  const total=p.poll.options.reduce((n,o)=>n+(o.votes||0),0)+(voted!=null?1:0);
+  return `<div class="poll"><div class="poll-q">${esc(p.poll.question)}</div><div class="poll-sub">${p.poll.quiz?"اختبار":p.poll.multiple?"استطلاع • اختيارات متعددة":"استطلاع مجهول"}${total?" • "+total+" صوت":""}</div>`+
+    p.poll.options.map((o,i)=>{
+      const votes=(o.votes||0)+(voted===i?1:0);
+      const pct=total?Math.round(votes/total*100):0;
+      return `<button type="button" class="poll-opt${voted===i?" voted":""}" data-poll="${p.id}" data-poll-opt="${i}"><span class="poll-row"><span>${voted===i?"✓ ":""}${esc(o.text)}</span><span>${voted!=null||total?pct+"%":""}</span></span><span class="poll-bar" style="display:block"><span class="poll-fill" style="display:block;width:${voted!=null||total?pct:0}%"></span></span></button>`;
+    }).join("")+`</div>`;
+}
+function bindRichContent(feed,ch){
+  feed.querySelectorAll(".spoiler").forEach(el=>el.onclick=e=>{e.stopPropagation();el.classList.toggle("revealed");});
+  feed.querySelectorAll("[data-inline-btn]").forEach(b=>b.onclick=e=>{e.stopPropagation();shakePostLink(b);toast("لا تستطيع استخدام هذا الزر عبر الرابط");});
+  feed.querySelectorAll("[data-doc-url]").forEach(d=>{
+    const open=()=>{const a=document.createElement("a");a.href=d.dataset.docUrl;a.target="_blank";a.rel="noopener";a.download="";document.body.appendChild(a);a.click();a.remove();};
+    d.onclick=e=>{e.stopPropagation();open();};
+    d.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();open();}};
+  });
+  feed.querySelectorAll("[data-poll]").forEach(b=>b.onclick=e=>{
+    e.stopPropagation();
+    const key=ch.username+"/"+b.dataset.poll;
+    if(pollVotes[key]==null){ pollVotes[key]=+b.dataset.pollOpt; savePollVotes(); if(navigator.vibrate)navigator.vibrate(12); renderFeed(true); }
+    else toast("صوّتّ في هذا الاستطلاع على هذا الجهاز");
+  });
+  feed.querySelectorAll("[data-audio-play]").forEach(btn=>{
+    btn.onclick=e=>{
+      e.stopPropagation();
+      const card=btn.closest(".audio-card"), au=card&&card.querySelector("audio");
+      if(!au){ toast("الصوت غير متاح في المعاينة العامة"); return; }
+      document.querySelectorAll("#feed audio").forEach(x=>{if(x!==au)x.pause();});
+      if(au.paused) au.play().catch(()=>toast("تعذر تشغيل الصوت")); else au.pause();
+      au.onplay=()=>btn.textContent="⏸"; au.onpause=()=>btn.textContent="▶"; au.onended=()=>btn.textContent="▶";
+      au.ontimeupdate=()=>{const f=card.querySelector(".audio-fill"); if(f&&au.duration)f.style.width=(au.currentTime/au.duration*100)+"%";};
+    };
+  });
+  feed.querySelectorAll("[data-meta]").forEach(m=>m.onclick=e=>{
+    e.stopPropagation();
+    const p=ch.posts.find(x=>x.id===+m.dataset.meta); if(!p)return;
+    const d=new Date(p.time);
+    toast(isNaN(d)?"":new Intl.DateTimeFormat("ar",{dateStyle:"full",timeStyle:"medium",timeZone:"Asia/Riyadh"}).format(d)+(p.views?" • "+p.views+" مشاهدة":""));
+  });
+  feed.querySelectorAll(".date-pill").forEach((el,i)=>{ el.title="الانتقال إلى تاريخ"; el.style.cursor="pointer"; el.onclick=()=>jumpToDate(); });
+}
+function jumpToDate(){
+  const ch=channels[current]; if(!ch)return;
+  const val=prompt("اكتب التاريخ بصيغة YYYY-MM-DD"); if(!val)return;
+  const target=new Date(val+"T23:59:59+03:00"); if(isNaN(target)){toast("تاريخ غير صحيح");return;}
+  const candidates=ch.posts.filter(p=>new Date(p.time)<=target);
+  const p=candidates[candidates.length-1]||ch.posts[0];
+  if(p) highlightPost(p.id);
+}
 function bindBubbleGestures(feed){
   if(!feed || feed._gestureBound) return;
   feed._gestureBound=true;
-  const excluded=e=>e.target.closest && e.target.closest("button,video,.author,.msg-media,[data-post-link],[data-react],[data-share]");
+  const excluded=e=>e.target.closest && e.target.closest("button,video,.author,.msg-media,[data-post-link],[data-react],[data-share],.spoiler,.poll,.inline-btns,.audio-card,.doc-card");
+  feed.addEventListener("click",e=>{
+    const b=e.target.closest&&e.target.closest("[data-bubble]"); if(!b)return;
+    if(selectMode){ e.preventDefault(); e.stopPropagation();
+      const id=+b.dataset.bubble;
+      if(selectedPosts.has(id))selectedPosts.delete(id);else selectedPosts.add(id);
+      updateSelectBar(); return; }
+  },true);
+  feed.addEventListener("dblclick",e=>{
+    if(selectMode||excluded(e))return;
+    const b=e.target.closest&&e.target.closest("[data-bubble]"); if(!b)return;
+    e.preventDefault(); toggleReaction(+b.dataset.bubble,"❤",b);
+  });
   let timer=null,startX=0,startY=0,pressBubble=null;
   const clear=()=>{ if(timer) clearTimeout(timer); timer=null; pressBubble=null; };
   feed.addEventListener("pointerdown",e=>{
@@ -2763,6 +2986,14 @@ document.querySelectorAll("[data-post-menu]").forEach(btn=>{
     }else if(action==="copy-link"){
       hideBar();
       await copyTextToClipboard("https://t.me/"+ch.username+"/"+p.id,"تم نسخ الرابط");
+    }else if(action==="save"){
+      hideBar();
+      const key=ch.username+"/"+p.id;
+      if(savedPosts.some(x=>x.key===key)){ savedPosts=savedPosts.filter(x=>x.key!==key); toast("أزيل من المحفوظة"); }
+      else { savedPosts.unshift({key,username:ch.username,channelName:ch.name,id:p.id,text:p.text||"",time:p.time}); toast("تم الحفظ في الرسائل المحفوظة"); }
+      saveSaved();
+    }else if(action==="select"){
+      hideBar(); selectMode=true; selectedPosts.clear(); selectedPosts.add(p.id); updateSelectBar();
     }else if(action==="forward"){
       hideBar();
       const title=ch.name.replace(/^📹\s*/,""), txt=shareText(ch,p);
@@ -3230,6 +3461,31 @@ $("searchInput").addEventListener("keydown",e=>{
   else openSearchUsername(v);
 });
 
+
+function sanitizePostHtml(textEl){
+  const allowed={B:"b",STRONG:"strong",I:"i",EM:"em",U:"u",S:"s",STRIKE:"s",DEL:"s",CODE:"code",PRE:"pre",BLOCKQUOTE:"blockquote",BR:"br"};
+  function walk(node){
+    let out="";
+    node.childNodes.forEach(n=>{
+      if(n.nodeType===3){ out+=formatPostText(n.textContent); return; }
+      if(n.nodeType!==1) return;
+      const tag=n.tagName;
+      if(tag==="BR"){ out+="<br>"; return; }
+      if(tag==="A"){
+        const label=n.textContent||"";
+        out+=`<span class="post-link" role="link" tabindex="0" data-post-link="1">${esc(label)}</span>`;
+        return;
+      }
+      if((n.className||"").toString().includes("spoiler")){
+        out+=`<span class="spoiler" title="اضغط للإظهار">${walk(n)}</span>`; return;
+      }
+      if(allowed[tag]){ const t=allowed[tag]; out+=`<${t}>${walk(n)}</${t}>`; return; }
+      out+=walk(n);
+    });
+    return out;
+  }
+  return walk(textEl).replace(/(<br>\s*){3,}/g,"<br><br>");
+}
 function parseChannelHtml(username,htmlText){
   const doc=new DOMParser().parseFromString(htmlText,"text/html");
   const titleEl=doc.querySelector(".tgme_channel_info_header_title span");
@@ -3242,8 +3498,12 @@ function parseChannelHtml(username,htmlText){
     const id=parseInt((el.getAttribute("data-post")||"").split("/")[1],10);
     if(!id) return;
     const textEl=el.querySelector(".tgme_widget_message_text");
-    let text="";
-    if(textEl){ const clone=textEl.cloneNode(true); clone.querySelectorAll("br").forEach(br=>br.replaceWith("\n")); text=cleanText(clone.textContent||""); }
+    let text="", html="";
+    if(textEl){
+      const clone=textEl.cloneNode(true); clone.querySelectorAll("br").forEach(br=>br.replaceWith("\n")); text=cleanText(clone.textContent||"");
+      html=sanitizePostHtml(textEl);
+      if(cleanText(textEl.textContent||"")!==text) html=""; // footer stripped: plain text is exact
+    }
     const views=(el.querySelector(".tgme_widget_message_views")||{}).textContent||""; const edited=/edited/.test((el.querySelector(".tgme_widget_message_meta")||{}).textContent||"");
     const timeEl=el.querySelector("time[datetime]");
     const reactions=[];
@@ -3266,7 +3526,38 @@ function parseChannelHtml(username,htmlText){
     const docEl=el.querySelector(".tgme_widget_message_document_title,.tgme_widget_message_document_wrap");
     const audioEl=el.querySelector(".tgme_widget_message_voice,.tgme_widget_message_audio,.tgme_widget_message_roundvideo");
     const stickerEl=el.querySelector(".tgme_widget_message_sticker_wrap img,.tgme_widget_message_sticker");
-    posts.push({id,text,time:timeEl?timeEl.getAttribute("datetime"):"",views:views.trim(),edited,reactions,
+    const pollEl=el.querySelector(".tgme_widget_message_poll,.tgme_widget_message_quiz");
+    let poll=null;
+    if(pollEl){
+      const q=(pollEl.querySelector(".tgme_widget_message_poll_question,.poll_question")||{}).textContent||"استطلاع";
+      const opts=[...pollEl.querySelectorAll(".tgme_widget_message_poll_option,.poll_option")].map(o=>{
+        const pct=parseFloat(((o.querySelector(".tgme_widget_message_poll_option_percent,.poll_option_percent")||{}).textContent||"").replace("%",""))||0;
+        const label=cleanText(((o.querySelector(".tgme_widget_message_poll_option_text,.poll_option_text")||o).textContent||"").replace(/\d+%/g,""));
+        return {text:label,votes:Math.round(pct)};
+      }).filter(o=>o.text);
+      if(opts.length) poll={question:cleanText(q),options:opts,quiz:/quiz/i.test(pollEl.className),multiple:/multiple/i.test(pollEl.textContent||"")};
+    }
+    const lpEl=el.querySelector(".tgme_widget_message_link_preview");
+    let linkPreview=null;
+    if(lpEl){
+      const imgEl=lpEl.querySelector("img"); const bg=lpEl.querySelector(".link_preview_image,.tgme_widget_message_link_preview_image");
+      const bgm=bg?(bg.getAttribute("style")||"").match(/url\('([^']+)'\)/):null;
+      linkPreview={
+        site:cleanText((lpEl.querySelector(".link_preview_site_name,.tgme_widget_message_link_preview_site")||{}).textContent||""),
+        title:cleanText((lpEl.querySelector(".link_preview_title,.tgme_widget_message_link_preview_title")||{}).textContent||""),
+        desc:cleanText((lpEl.querySelector(".link_preview_description,.tgme_widget_message_link_preview_description")||{}).textContent||""),
+        img:(imgEl&&imgEl.getAttribute("src"))||(bgm&&bgm[1])||""
+      };
+      if(!linkPreview.site&&!linkPreview.title&&!linkPreview.desc) linkPreview=null;
+    }
+    const inlineButtons=[...el.querySelectorAll(".tgme_widget_message_inline_button,.tgme_widget_message_reply_markup button")].map(b=>cleanText(b.textContent||"")).filter(Boolean);
+    const audioSrcEl=el.querySelector("audio[src],.tgme_widget_message_voice audio,.tgme_widget_message_audio audio");
+    const docLink=el.querySelector("a.tgme_widget_message_document_wrap,a[href*='/file/']");
+    const docSize=cleanText((el.querySelector(".tgme_widget_message_document_extra,.document_extra")||{}).textContent||"");
+    const stickerImgEl=el.querySelector(".tgme_widget_message_sticker_wrap img,.tgme_widget_message_sticker img");
+    posts.push({id,text,html,poll,linkPreview,inlineButtons,
+      audioUrl:audioSrcEl?audioSrcEl.getAttribute("src"):"",docUrl:docLink?docLink.getAttribute("href"):"",docSize,
+      stickerImg:stickerImgEl?stickerImgEl.getAttribute("src"):"",time:timeEl?timeEl.getAttribute("datetime"):"",views:views.trim(),edited,reactions,
       forwardedFrom:fwd?cleanText(fwd.textContent||"").replace(/^Forwarded from\s*/i,""):"",
       replyText:reply?cleanText(reply.textContent||"").slice(0,180):"",
       document:docEl?cleanText(docEl.textContent||"").slice(0,120)||"ملف":"",
@@ -3279,7 +3570,8 @@ function parseChannelHtml(username,htmlText){
   const letters=name.replace(/[^\p{L} ]/gu,"").trim().split(/\s+/).slice(0,2).map(w=>w[0]).join("")||username.slice(0,2);
   const colors=["linear-gradient(180deg,#72d5fd,#2a9ef1)","linear-gradient(180deg,#b18cff,#7b5cff)","linear-gradient(180deg,#ffb86b,#f08c2e)","linear-gradient(180deg,#7ee2a8,#2eb872)","linear-gradient(180deg,#ff9db1,#e75480)"];
   let hash=0; for(const c of username) hash=(hash*31+c.charCodeAt(0))>>>0;
-  return {username,name,subs:counterEl?counterEl.textContent.trim():"",avatar:letters,avatarImg,
+  const verified=!!doc.querySelector(".tgme_channel_info_header_title .verified-icon,.verified-icon,[class*=verified]");
+  return {username,name,verified,subs:counterEl?counterEl.textContent.trim():"",avatar:letters,avatarImg,
     color:colors[hash%colors.length],desc:descEl?cleanText(descEl.textContent||""):"",
     bot:username.toUpperCase()==="ALYMENET"||username.toUpperCase()==="ALYEMENNET"?"ALYEMENNETbot":null,posts};
 }
@@ -3433,6 +3725,9 @@ async function poll(){
       if(screen==="list" && !searchActive && !$("searchInput").value.trim()) renderList();
       else if(screen==="channel" && current===key) syncUnreadUI();
     }
+    if(added && prevMax && uiPrefs.notify && !muted[key] && document.hidden && "Notification" in window && Notification.permission==="granted"){
+      try{ new Notification(ch.name,{body:added+" منشور جديد",tag:"alymenet-"+key}); }catch(e){}
+    }
     if(!added){
       if(screen==="channel" && current===key){
         for(const id of changed) updateReactionPills(id);
@@ -3484,24 +3779,29 @@ $("installClose").onclick = ()=>{
 /* ===== Telegram Android completeness pass: menus, folders, search,
    appearance, autoplay. Everything is local to this visitor/device;
    no account, identity, or extra outward link is introduced. ===== */
-let uiPrefs={dark:false,animations:true,autoplay:true,fontSize:17};
+let uiPrefs={dark:false,animations:true,autoplay:true,fontSize:17,wallpaper:"green",lang:"ar",notify:false,vibrate:true,dataSaver:false};
 try{ uiPrefs={...uiPrefs,...(JSON.parse(localStorage.getItem("uiPrefs")||"{}")||{})}; }catch(e){}
 uiPrefs.fontSize=Math.min(20,Math.max(14,+uiPrefs.fontSize||17));
 function saveUiPrefs(){ try{localStorage.setItem("uiPrefs",JSON.stringify(uiPrefs));}catch(e){} }
 function applyUiPrefs(){
   document.body.classList.toggle("dark",!!uiPrefs.dark);
   document.body.classList.toggle("no-anim",!uiPrefs.animations);
+  document.body.classList.remove("wall-blue","wall-pink","wall-sand");
+  if(uiPrefs.wallpaper&&uiPrefs.wallpaper!=="green") document.body.classList.add("wall-"+uiPrefs.wallpaper);
   document.documentElement.style.setProperty("--msg-font-size",uiPrefs.fontSize+"px");
+  document.body.classList.toggle("data-saver",!!uiPrefs.dataSaver);
+  if(navigator.vibrate && !navigator._vibrateOrig) navigator._vibrateOrig=navigator.vibrate.bind(navigator);
+  if(navigator._vibrateOrig) navigator.vibrate=(...a)=>uiPrefs.vibrate===false?false:navigator._vibrateOrig(...a);
   const meta=document.querySelector('meta[name="theme-color"]');
   if(meta) meta.setAttribute("content",uiPrefs.dark?"#17212b":"#ffffff");
 }
 let chatFolder="all";
 try{ chatFolder=localStorage.getItem("chatFolder")||"all"; }catch(e){}
-if(!["all","unread","channels"].includes(chatFolder)) chatFolder="all";
+if(!["all","unread","channels","archived"].includes(chatFolder)) chatFolder="all";
 function updateFolders(){
   const el=$("folders"); if(!el) return;
   const unreadTotal=PINNED_CHANNELS.reduce((n,k)=>n+(channels[k]?unreadCount(channels[k]):0),0);
-  const items=[["all","الكل",0],["unread","غير المقروءة",unreadTotal],["channels","القنوات",0]];
+  const items=[["all","الكل",0],["unread","غير المقروءة",unreadTotal],["channels","القنوات",0],["archived","المؤرشفة",PINNED_CHANNELS.filter(k=>chatPrefs[k]&&chatPrefs[k].archived).length]];
   el.innerHTML=items.map(([k,label,n])=>`<button type="button" class="folder${chatFolder===k?" on":""}" data-folder="${k}">${label}${n?`<span class="f-badge">${n}</span>`:""}</button>`).join("");
   el.querySelectorAll("[data-folder]").forEach(b=>b.onclick=()=>{
     chatFolder=b.dataset.folder;
@@ -3519,7 +3819,7 @@ function fmtListTime(iso){
   if(day===today) return fmtTime(iso);
   if(day===yest) return "أمس";
   const diff=(Date.now()-d.getTime())/864e5;
-  if(diff<7) return new Intl.DateTimeFormat("ar",{weekday:"short",timeZone:tz}).format(d);
+  if(diff<7) return new Intl.DateTimeFormat(uiPrefs.lang==="en"?"en-US":"ar",{weekday:"short",timeZone:tz}).format(d);
   return new Intl.DateTimeFormat("en-GB",{day:"2-digit",month:"2-digit",year:"2-digit",timeZone:tz}).format(d);
 }
 function postPreview(p){
@@ -3588,7 +3888,10 @@ function showRowMenu(username,anchor,isHistory){
     {label:muted[username]?"إلغاء كتم الصوت":"كتم الصوت",icon:"bell",fn:()=>toggleMute(username)},
     {label:"وضع علامة كمقروء",icon:"check",fn:()=>known?markChannelRead(username):toast("افتح القناة أولًا")},
     {label:"نسخ رابط القناة",icon:"link",fn:()=>copyTextToClipboard("https://t.me/"+username,"تم نسخ الرابط")},
-    {label:"مشاركة القناة",icon:"share",fn:()=>shareChannel(known||{username,name:username})}
+    {label:"مشاركة القناة",icon:"share",fn:()=>shareChannel(known||{username,name:username})},
+    {label:(chatPrefs[username]&&chatPrefs[username].pinned)?"إلغاء تثبيت المحادثة":"تثبيت المحادثة",icon:"check",fn:()=>{chatPrefs[username]={...(chatPrefs[username]||{}),pinned:!(chatPrefs[username]&&chatPrefs[username].pinned)};saveChatPrefs();renderList();}},
+    {label:(chatPrefs[username]&&chatPrefs[username].archived)?"إلغاء الأرشفة":"أرشفة المحادثة",icon:"trash",fn:()=>{chatPrefs[username]={...(chatPrefs[username]||{}),archived:!(chatPrefs[username]&&chatPrefs[username].archived)};saveChatPrefs();renderList();toast(chatPrefs[username].archived?"تمت الأرشفة":"تم إلغاء الأرشفة");}},
+    {label:"وضع علامة كغير مقروء",icon:"bell",fn:()=>{const ch=channels[username];if(ch&&ch.posts.length){const ids=ch.posts.map(p=>p.id);readPos[username]={...(readPos[username]||{}),lastSeenId:Math.max(...ids)-1,seenIds:[]};unreadMeta[username]={ids:[Math.max(...ids)],knownMax:Math.max(...ids)};saveUnreadMeta();persistReadPos();refreshUnread(username);renderList();}else toast("افتح القناة أولًا");}}
   ];
   if(isHistory) items.push({label:"حذف من سجل البحث",icon:"trash",danger:true,fn:()=>{deleteHistoryItem(username);toast("تم الحذف من سجل البحث");}});
   showAppMenu(anchor,items);
@@ -3696,7 +3999,7 @@ if(mvSpeedBtn) mvSpeedBtn.onclick=()=>{
 const feedVideoObserver=("IntersectionObserver" in window)?new IntersectionObserver(entries=>{
   entries.forEach(en=>{
     const v=en.target;
-    if(uiPrefs.autoplay && en.isIntersecting && screen==="channel"){ v.muted=true; v.loop=true; v.play().catch(()=>{}); }
+    if(uiPrefs.autoplay && !uiPrefs.dataSaver && en.isIntersecting && screen==="channel"){ v.muted=true; v.loop=true; v.play().catch(()=>{}); }
     else v.pause();
   });
 },{root:$("feed"),threshold:.55}):null;
@@ -3704,6 +4007,44 @@ if(feedVideoObserver){
   new MutationObserver(()=>{ document.querySelectorAll("#feed video").forEach(v=>feedVideoObserver.observe(v)); })
     .observe($("feed"),{childList:true});
 }
+
+/* Select bar, offline banner, floating date, pull-to-refresh, shortcuts. */
+(function(){
+  const sc=$("selectCancel"); if(sc) sc.onclick=exitSelect;
+  const cp=$("selectCopy"); if(cp) cp.onclick=async()=>{ if(!selectedPosts.size)return toast("حدد منشورًا أولًا"); await copyTextToClipboard(selectedText(),"تم نسخ المحدد"); exitSelect(); };
+  const fw=$("selectForward"); if(fw) fw.onclick=async()=>{
+    if(!selectedPosts.size)return toast("حدد منشورًا أولًا");
+    const txt=selectedText();
+    if(navigator.share){ try{await navigator.share({text:txt});exitSelect();return;}catch(e){if(e&&e.name==="AbortError")return;} }
+    await copyTextToClipboard(txt,"تم نسخ المحدد"); exitSelect();
+  };
+  const off=$("offlineBar");
+  const syncOff=()=>{ if(off) off.classList.toggle("show",!navigator.onLine); };
+  window.addEventListener("offline",syncOff); window.addEventListener("online",()=>{syncOff();toast("عاد الاتصال");}); syncOff();
+  const feed=$("feed"), fd=$("floatingDate"); let fdTimer=null;
+  if(feed&&fd) feed.addEventListener("scroll",()=>{
+    if(screen!=="channel")return;
+    const rows=feed.querySelectorAll("[data-post-row]"); const ch=channels[current]; if(!ch)return;
+    let label="";
+    for(const r of rows){ if(r.offsetTop<=feed.scrollTop+140){ const p=ch.posts.find(x=>x.id===+r.dataset.postRow); if(p)label=fmtDay(p.time); } else break; }
+    if(label){ fd.textContent=label; fd.classList.add("show"); clearTimeout(fdTimer); fdTimer=setTimeout(()=>fd.classList.remove("show"),900); }
+  },{passive:true});
+  let pullY=null;
+  const rowsEl=$("rows");
+  if(rowsEl){
+    rowsEl.addEventListener("touchstart",e=>{ pullY=rowsEl.scrollTop<=0?e.touches[0].clientY:null; },{passive:true});
+    rowsEl.addEventListener("touchmove",e=>{
+      if(pullY==null)return;
+      if(e.touches[0].clientY-pullY>80){ pullY=null; const pr=$("pullRefresh"); if(pr)pr.style.display="block";
+        Promise.resolve(poll()).finally(()=>{ if(pr)pr.style.display="none"; toast("تم التحديث"); }); }
+    },{passive:true});
+    rowsEl.addEventListener("touchend",()=>pullY=null,{passive:true});
+  }
+  document.addEventListener("keydown",e=>{
+    if(e.key==="Escape"&&selectMode) exitSelect();
+    if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){ e.preventDefault(); if(screen==="channel")openChannelSearch(); else {show("list");renderList();$("searchInput").focus();} }
+  });
+})();
 applyUiPrefs();
 
 updateInstallBanner();
