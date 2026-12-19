@@ -1,16 +1,20 @@
 /* قناة اليمن نت — service worker
-   Network-first for navigation/index.html so visitors always get the
-   latest page; cache-first for other same-origin assets so the
-   installed app opens instantly and works offline. Cross-origin
-   requests (channel data, media) always go to the network. */
-const CACHE = "alymenet-v15";
+   Instant updates: network-first (no-store) for EVERY same-origin GET,
+   so HTML/assets are never stale when online. Cache is only an
+   offline fallback. Cross-origin requests (channel data, media)
+   always go straight to the network. */
+const CACHE = "alymenet-v16";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg"];
 
 self.addEventListener("install", (event) => {
+  // Activate immediately; don't let precaching delay or block install.
+  self.skipWaiting();
   event.waitUntil(
-    caches.open(CACHE)
-      .then((cache) => cache.addAll(ASSETS.map((a) => new Request(a, { cache: "reload" }))))
-      .then(() => self.skipWaiting())
+    caches.open(CACHE).then((cache) =>
+      Promise.allSettled(
+        ASSETS.map((a) => cache.add(new Request(a, { cache: "no-store" })))
+      )
+    )
   );
 });
 
@@ -22,6 +26,11 @@ self.addEventListener("activate", (event) => {
   );
 });
 
+// Page can force-activate a waiting worker.
+self.addEventListener("message", (event) => {
+  if (event.data && event.data.type === "SKIP_WAITING") self.skipWaiting();
+});
+
 self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
   if (event.request.method !== "GET" || url.origin !== self.location.origin) return;
@@ -30,35 +39,24 @@ self.addEventListener("fetch", (event) => {
     || url.pathname.endsWith("/")
     || url.pathname.endsWith("/index.html");
 
-  if (isPage) {
-    // Network-first: fresh HTML when online, cached copy only offline.
-    event.respondWith(
-      fetch(event.request).then((response) => {
-        if (response && response.ok) {
-          const copy1 = response.clone();
-          const copy2 = response.clone();
-          caches.open(CACHE).then((cache) => {
-            cache.put(event.request, copy1);
-            cache.put("./index.html", copy2);
-          });
-        }
-        return response;
-      }).catch(() => caches.match(event.request, { ignoreSearch: true })
-        .then((cached) => cached || caches.match("./index.html")))
-    );
-    return;
-  }
-
+  // Network-first always, bypassing the HTTP cache (GitHub Pages sends
+  // max-age=600, which otherwise serves stale HTML for up to 10 min).
   event.respondWith(
-    caches.match(event.request, { ignoreSearch: true }).then((cached) => {
-      const network = fetch(event.request).then((response) => {
+    fetch(url.href, { cache: "no-store", credentials: "same-origin" })
+      .then((response) => {
         if (response && response.ok) {
           const copy = response.clone();
-          caches.open(CACHE).then((cache) => cache.put(event.request, copy));
+          const copy2 = isPage ? response.clone() : null;
+          caches.open(CACHE).then((cache) => {
+            cache.put(event.request, copy);
+            if (copy2) cache.put("./index.html", copy2);
+          }).catch(() => {});
         }
         return response;
-      }).catch(() => cached);
-      return cached || network;
-    })
+      })
+      .catch(() =>
+        caches.match(event.request, { ignoreSearch: true })
+          .then((cached) => cached || (isPage ? caches.match("./index.html") : Response.error()))
+      )
   );
 });
