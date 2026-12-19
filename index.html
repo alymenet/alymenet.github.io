@@ -108,11 +108,11 @@ body.searching .list-head,body.searching .install-banner,body.searching #bottomN
  .pill.sel{background:#3390EC;color:#fff}
 .pill.sel .cnt{color:#fff}
 /* Telegram reaction tap: pill pulses, emoji bounces, burst flies up */
-.pill.pop{animation:pillPulse .48s cubic-bezier(.34,1.56,.64,1);will-change:transform}
-.pill.pop .em{animation:emojiBounce .52s cubic-bezier(.34,1.56,.64,1);will-change:transform}
-.pill.pop .cnt{animation:cntPop .42s cubic-bezier(.34,1.56,.64,1)}
-@keyframes pillPulse{0%{transform:scale(.9);box-shadow:0 0 0 0 rgba(51,144,236,.45)}35%{transform:scale(1.14);box-shadow:0 0 0 7px rgba(51,144,236,.18)}55%{transform:scale(.97)}75%{transform:scale(1.05)}100%{transform:scale(1);box-shadow:0 0 0 0 rgba(51,144,236,0)}}
-@keyframes emojiBounce{0%{transform:translateY(0) scale(.6) rotate(0)}35%{transform:translateY(-7px) scale(1.45) rotate(-8deg)}60%{transform:translateY(1px) scale(.92) rotate(4deg)}80%{transform:translateY(-2px) scale(1.12) rotate(0)}100%{transform:translateY(0) scale(1)}}
+.pill.pop{animation:pillPulse .85s cubic-bezier(.22,1,.36,1);will-change:transform}
+.pill.pop .em{animation:emojiBounce .9s cubic-bezier(.22,1,.36,1);will-change:transform}
+.pill.pop .cnt{animation:cntPop .7s cubic-bezier(.22,1,.36,1)}
+@keyframes pillPulse{0%{transform:scale(.9);box-shadow:0 0 0 0 rgba(51,144,236,.45)}35%{transform:scale(1.08);box-shadow:0 0 0 5px rgba(51,144,236,.18)}55%{transform:scale(.985)}75%{transform:scale(1.03)}100%{transform:scale(1);box-shadow:0 0 0 0 rgba(51,144,236,0)}}
+@keyframes emojiBounce{0%{transform:translateY(0) scale(.6) rotate(0)}35%{transform:translateY(-5px) scale(1.25) rotate(-5deg)}60%{transform:translateY(1px) scale(.96) rotate(3deg)}80%{transform:translateY(-1px) scale(1.07) rotate(0)}100%{transform:translateY(0) scale(1)}}
 @keyframes cntPop{0%{transform:scale(.6)}50%{transform:scale(1.35)}100%{transform:scale(1)}}
 .fly-emoji{position:fixed;z-index:300;pointer-events:none;display:flex;align-items:center;justify-content:center;will-change:transform,opacity;filter:drop-shadow(0 3px 6px rgba(0,0,0,.25))}
 .fly-emoji img{width:100%;height:100%;display:block}
@@ -2321,15 +2321,15 @@ function flyEmoji(emoji,rect,added){
   const main=spawn(46);
   const anim=main.animate(added ? [
     {transform:"translate3d(0,0,0) scale(.55) rotate(0deg)",opacity:1,offset:0},
-    {transform:"translate3d(0,-20px,0) scale(1.5) rotate(-7deg)",opacity:1,offset:.35},
-    {transform:"translate3d(0,-42px,0) scale(1.12) rotate(4deg)",opacity:1,offset:.62},
+    {transform:"translate3d(0,-20px,0) scale(1.32) rotate(-5deg)",opacity:1,offset:.35},
+    {transform:"translate3d(0,-42px,0) scale(1.08) rotate(3deg)",opacity:1,offset:.62},
     {transform:"translate3d(0,-78px,0) scale(.9) rotate(0deg)",opacity:0,offset:1}
   ] : [
     {transform:"translate3d(0,0,0) scale(1.25)",opacity:1,offset:0},
     {transform:"translate3d(0,10px,0) scale(.55)",opacity:0,offset:1}
-  ],{duration:added?720:380,easing:"cubic-bezier(.22,1,.36,1)",fill:"forwards"});
+  ],{duration:added?1100:600,easing:"cubic-bezier(.22,1,.36,1)",fill:"forwards"});
   const done=()=>main.remove();
-  if(anim && anim.finished) anim.finished.then(done).catch(done); else setTimeout(done,760);
+  if(anim && anim.finished) anim.finished.then(done).catch(done); else setTimeout(done,1150);
   if(!added) return;
   for(let i=0;i<8;i++){
     const size=15+Math.random()*9, el=spawn(size);
@@ -2341,9 +2341,9 @@ function flyEmoji(emoji,rect,added){
       {transform:"translate3d(0,0,0) scale(.4) rotate(0deg)",opacity:1,offset:0},
       {transform:`translate3d(${dx*.65}px,${dy*.75-12}px,0) scale(1.15) rotate(${rot*.6}deg)`,opacity:1,offset:.55},
       {transform:`translate3d(${dx}px,${dy}px,0) scale(.7) rotate(${rot}deg)`,opacity:0,offset:1}
-    ],{duration:620+Math.random()*240,delay:30+i*18,easing:"cubic-bezier(.17,.67,.35,1)",fill:"forwards"});
+    ],{duration:900+Math.random()*180,delay:40+i*22,easing:"cubic-bezier(.17,.67,.35,1)",fill:"forwards"});
     const rm=()=>el.remove();
-    if(a && a.finished) a.finished.then(rm).catch(rm); else setTimeout(rm,920);
+    if(a && a.finished) a.finished.then(rm).catch(rm); else setTimeout(rm,1200);
   }
 }
 function pulsePill(postId,emoji){
@@ -2354,7 +2354,7 @@ function pulsePill(postId,emoji){
   if(!pill) return;
   pill.classList.remove("pop"); void pill.offsetWidth;
   pill.classList.add("pop");
-  setTimeout(()=>pill.classList.remove("pop"),560);
+  setTimeout(()=>pill.classList.remove("pop"),920);
 }
 function toggleReaction(postId,emoji,source){
   if(!current || !postId || !emoji) return;
