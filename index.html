@@ -464,13 +464,14 @@ function directoryMatches(rawQ){
   const raw=String(rawQ||"").trim();
   const bare=normArabic(raw).split(" ").filter(w=>w&&w!=="قناه").join(" ");
   if(!raw || (!bare && !normLatin(raw)))
-    return DIRECTORY.filter(e=>!order.some(k=>k.toLowerCase()===e[1].toLowerCase()));
+    return DIRECTORY.slice(); // include ALYMENET/ALYEMENNET (first entries) in suggestions
   const qAr=normArabic(raw).split(" ").filter(w=>w&&w!=="قناه").join(" ");
   const qEn=normLatin(cleanUsername(raw).replace(/_/g," "))||normLatin(raw);
   const scored=[];
   for(const entry of DIRECTORY){
     const [name,username,alias,enName]=entry;
-    if(order.some(k=>k.toLowerCase()===username.toLowerCase())) continue;
+    // Channels already in the chat list (incl. ALYMENET/ALYEMENNET) must
+    // still appear in search results; renderList dedupes the two sections.
     const hayAr=normArabic(name+" "+(alias||"")).split(" ").filter(w=>w&&w!=="قناه").join(" ");
     const hayEn=normLatin((enName||"")+" "+username.replace(/_/g," "));
     let score=Math.max(qAr?fuzzyScore(qAr,hayAr):0, qEn?fuzzyScore(qEn,hayEn):0);
@@ -502,9 +503,13 @@ function renderList(){
   const showOpenRow = /^[A-Za-z0-9_]{3,}$/.test(uname) && !order.some(k=>k.toLowerCase()===uname.toLowerCase());
   const searching = document.activeElement===$("searchInput") || !!rawQ;
   const dirMatches = searching ? directoryMatches(rawQ) : [];
+  // A channel shown as a directory result must not also render as a chat-list
+  // row (Yemen Net channels are in both); keep the single directory row.
+  const dirUsernames = new Set(dirMatches.map(([,u])=>u.toLowerCase()));
+  const visibleList = searching ? list.filter(ch=>!dirUsernames.has(ch.username.toLowerCase())) : list;
   const banner=$("installBanner"); if(banner){ if(searching) banner.style.display="none"; else if(typeof updateInstallBanner==="function") updateInstallBanner(); }
-  if(!list.length && !showOpenRow && !dirMatches.length){ $("rows").innerHTML = `<div class="empty">لا توجد نتائج<br><small>اكتب اسم قناة بالعربي أو اسم مستخدم قناة عامة</small></div>`; return; }
-  let h = list.map(ch=>{
+  if(!visibleList.length && !showOpenRow && !dirMatches.length){ $("rows").innerHTML = `<div class="empty">لا توجد نتائج<br><small>اكتب اسم قناة بالعربي أو اسم مستخدم قناة عامة</small></div>`; return; }
+  let h = visibleList.map(ch=>{
     const p = lastPost(ch);
     return `<div class="row" data-open="${esc(ch.username)}">
       ${avatarHtml(ch.avatarImg||dirAvatar(ch.username),ch.avatar,ch.color)}
@@ -514,12 +519,18 @@ function renderList(){
         ${unreadCount(ch)?`<div class="badge${muted[ch.username]?"":" new"}">${unreadCount(ch)}</div>`:""}</div>
       </div></div>`;
   }).join("");
-  h += dirMatches.map(([name,username,alias,enName,avatarImg])=>`<div class="row" data-search-open="${esc(username)}">
-      ${avatarHtml(avatarImg,name.replace(/^قناة\s+/,"").slice(0,2))}
+  h += dirMatches.map(([name,username,alias,enName,avatarImg])=>{
+      const knownKey = order.find(k=>k.toLowerCase()===username.toLowerCase());
+      const known = knownKey ? channels[knownKey] : null;
+      const img = (known && known.avatarImg) || avatarImg;
+      const letters = known ? known.avatar : name.replace(/^قناة\s+/,"").slice(0,2);
+      const color = known ? known.color : undefined;
+      return `<div class="row" data-search-open="${esc(username)}">
+      ${avatarHtml(img,letters,color)}
       <div class="row-main">
         <div class="row-top"><div class="row-name">${esc(name)}</div></div>
         <div class="row-bot"><div class="row-prev">@${esc(username)}${enName?" • "+esc(enName):""}</div></div>
-      </div></div>`).join("");
+      </div></div>`;}).join("");
   if(showOpenRow && !dirMatches.some(([,u])=>u.toLowerCase()===uname.toLowerCase())){
     h += `<div class="row" data-search-open="${esc(uname)}">
       <div class="avatar" style="background:linear-gradient(180deg,#72d5fd,#2a9ef1)">@</div>
