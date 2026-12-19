@@ -43,10 +43,17 @@ html,body{margin:0;height:100%;font-family:Roboto,-apple-system,"Segoe UI","Noto
 .nav-item .ic{font-size:22px;display:block;line-height:1.2}
 .nav-item.on{color:#3390ec}
 .empty{padding:40px 20px;text-align:center;color:#707579;font-size:16px}
+/* install banner */
+.install-banner{display:none;align-items:center;gap:10px;margin:0 12px 10px;padding:9px 12px;background:#eaf2fb;border-radius:14px}
+.install-icon{width:40px;height:40px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;font-weight:600;background:linear-gradient(180deg,#72d5fd,#2a9ef1)}
+.install-txt{flex:1;min-width:0;font-size:15px;font-weight:600;line-height:1.3}
+.install-sub{font-size:13px;font-weight:400;color:#707579;line-height:1.3}
+.install-btn{background:#3390ec;color:#fff;border:0;border-radius:18px;padding:8px 16px;font-size:15px;font-weight:600;font-family:inherit;cursor:pointer;flex:none}
+.install-close{background:none;border:0;color:#8a8a8e;font-size:18px;cursor:pointer;flex:none;padding:2px 4px;line-height:1}
 .simple{flex:1;display:flex;align-items:center;justify-content:center;color:#707579;font-size:17px;padding:20px;text-align:center}
 /* channel */
-#channelScreen{background:linear-gradient(180deg,#d7e8cb 0%,#c9e0be 45%,#bcd6ab 100%)}
-#channelScreen::before{content:"";position:absolute;inset:0;opacity:.13;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cg fill='none' stroke='%235a7a4a' stroke-width='1.6'%3E%3Ccircle cx='30' cy='34' r='13'/%3E%3Cpath d='M30 24v10l7 5'/%3E%3Cpath d='M120 22l4 10 10 1-8 7 2 10-8-6-9 6 3-10-8-7 10-1z'/%3E%3Crect x='24' y='104' width='30' height='22' rx='4'/%3E%3Ccircle cx='39' cy='115' r='6'/%3E%3Cpath d='M112 108c8-10 24-8 26 3 1 9-8 15-15 12l-11 6 3-11c-6-3-7-6-3-10z'/%3E%3Cpath d='M84 66l14 8-14 8z'/%3E%3Ccircle cx='152' cy='150' r='10'/%3E%3Cpath d='M64 150h26M64 160h18'/%3E%3C/g%3E%3C/svg%3E");background-size:150px}
+#channelScreen{background:linear-gradient(135deg,#C5CD91 0%,#B2C6A1 55%,#91B587 100%)}
+#channelScreen::before{content:"";position:absolute;inset:0;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27140%27%20height%3D%27140%27%20viewBox%3D%270%200%20140%20140%27%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27rgba%2890%2C120%2C70%2C.18%29%27%20stroke-width%3D%271.4%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M18%208l2.2%204.8%205.3.6-3.9%203.6%201%205.2-4.6-2.6-4.6%202.6%201-5.2-3.9-3.6%205.3-.6z%27%2F%3E%3Cpath%20d%3D%27M46%2016h13l-1.6%2011h-9.8z%27%2F%3E%3Cpath%20d%3D%27M59%2019c4-1%206%202%204.6%205-1%202.2-3.6%202.6-5.4%202%27%2F%3E%3Cpath%20d%3D%27M50%2012c0-2%202-2%202-4M55%2012c0-2%202-2%202-4%27%2F%3E%3Crect%20x%3D%2784%27%20y%3D%2714%27%20width%3D%2718%27%20height%3D%2713%27%20rx%3D%273%27%2F%3E%3Ccircle%20cx%3D%2793%27%20cy%3D%2720.5%27%20r%3D%273.6%27%2F%3E%3Cpath%20d%3D%27M89%2014l1.6-3h4.8L97%2014%27%2F%3E%3Cpath%20d%3D%27M124%208c4%203.4%205.4%208.4%204.6%2014l-9.2.4c-.6-5.8%201-10.8%204.6-14z%27%2F%3E%3Ccircle%20cx%3D%27124%27%20cy%3D%2716%27%20r%3D%272.4%27%2F%3E%3Cpath%20d%3D%27M119.6%2021l-3.6%204.4%204.4-.8M128.4%2021.6l3.4%204.2-4.2-1%27%2F%3E%3Cpath%20d%3D%27M122%2025c.4%202.4%201.2%204%202.4%205.4%201-1.6%201.6-3.2%201.8-5.2%27%2F%3E%3Cpath%20d%3D%27M24%2052c-4.6-3.4-7-6.2-7-9.4%200-2.6%202-4.4%204.4-4.4%201.8%200%203.2%201%204%202.4.8-1.4%202.2-2.4%204-2.4%202.4%200%204.4%201.8%204.4%204.4%200%203.2-2.4%206-7%209.4l-1.4%201z%27%2F%3E%3Cpath%20d%3D%27M54%2040l18%204-11%2015z%27%2F%3E%3Cpath%20d%3D%27M54%2040c5.6-2.4%2012.4-1.8%2018%204%27%2F%3E%3Ccircle%20cx%3D%2763%27%20cy%3D%2747%27%20r%3D%271.6%27%2F%3E%3Ccircle%20cx%3D%2760%27%20cy%3D%2752%27%20r%3D%271.3%27%2F%3E%3Cpath%20d%3D%27M92%2052a11%2011%200%200%201%2022%200c-2.4-1.8-5-1.8-7.4%200-2.2-1.8-5-1.8-7.2%200-2.4-1.8-5-1.8-7.4%200z%27%2F%3E%3Cpath%20d%3D%27M103%2041v17a3.4%203.4%200%200%200%206.8%200%27%2F%3E%3Ccircle%20cx%3D%2720%27%20cy%3D%2784%27%20r%3D%279%27%2F%3E%3Cpath%20d%3D%27M20%2079v5l3.6%202.4%27%2F%3E%3Cpath%20d%3D%27M46%2092l20-8-6%2016-4.4-6.4z%27%2F%3E%3Cpath%20d%3D%27M55.6%2093.6L66%2084%27%2F%3E%3Cpath%20d%3D%27M92%2096V82l11-2.6V94%27%2F%3E%3Ccircle%20cx%3D%2788.6%27%20cy%3D%2796%27%20r%3D%273.4%27%2F%3E%3Ccircle%20cx%3D%2799.6%27%20cy%3D%2794%27%20r%3D%273.4%27%2F%3E%3Crect%20x%3D%27118%27%20y%3D%2784%27%20width%3D%2715%27%20height%3D%2713%27%20rx%3D%271.6%27%2F%3E%3Cpath%20d%3D%27M118%2089h15M125.5%2084v13%27%2F%3E%3Cpath%20d%3D%27M125.5%2084c-4%200-6-2-5.4-4.2.6-2.2%204-2%205.4%201.4%201.4-3.4%204.8-3.6%205.4-1.4.6%202.2-1.4%204.2-5.4%204.2z%27%2F%3E%3Cellipse%20cx%3D%2724%27%20cy%3D%27118%27%20rx%3D%277%27%20ry%3D%278.6%27%2F%3E%3Cpath%20d%3D%27M24%20126.6l-1.6%202.4h3.2zM24%20129c-1%202.4%201.4%203.4.4%206%27%2F%3E%3Cpath%20d%3D%27M56%20128c0-8%205-13%2013-14-.6%208.4-5%2013.4-13%2014z%27%2F%3E%3Cpath%20d%3D%27M56%20128c2.6-4.6%206-8.4%2010.4-11%27%2F%3E%3Ccircle%20cx%3D%27104%27%20cy%3D%27122%27%20r%3D%276%27%2F%3E%3Cpath%20d%3D%27M104%20111v3M104%20130v3M93%20122h3M112%20122h3M96.4%20114.4l2%202M109.6%20127.6l2%202M111.6%20114.4l-2%202M98.4%20127.6l-2%202%27%2F%3E%3Cpath%20d%3D%27M40%2066l1%202.6%202.6%201-2.6%201-1%202.6-1-2.6-2.6-1%202.6-1z%27%2F%3E%3Cpath%20d%3D%27M78%2066l.9%202.2%202.2.9-2.2.9-.9%202.2-.9-2.2-2.2-.9%202.2-.9z%27%2F%3E%3Ccircle%20cx%3D%27132%27%20cy%3D%2762%27%20r%3D%271.4%27%2F%3E%3Ccircle%20cx%3D%278%27%20cy%3D%27104%27%20r%3D%271.4%27%2F%3E%3Ccircle%20cx%3D%2776%27%20cy%3D%2730%27%20r%3D%271.4%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");background-size:140px 140px}
 .chan-head{position:relative;z-index:3;display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 10px 6px}
 .circle-btn{width:52px;height:52px;border-radius:50%;background:#fff;border:0;box-shadow:0 1px 4px rgba(0,0,0,.18);font-size:24px;cursor:pointer;flex:none;display:flex;align-items:center;justify-content:center;color:#000}
 .head-pill{flex:1;background:rgba(255,255,255,.97);border-radius:27px;box-shadow:0 1px 3px rgba(0,0,0,.16);display:flex;align-items:center;gap:9px;padding:5px 14px 5px 7px;cursor:pointer;min-width:0;height:54px}
@@ -63,7 +70,7 @@ html,body{margin:0;height:100%;font-family:Roboto,-apple-system,"Segoe UI","Noto
 .msg-row{display:flex;align-items:flex-end;gap:6px;margin:6px 0;direction:ltr}
 .bubble{background:#fff;border-radius:18px 18px 18px 5px;box-shadow:0 1px 2px rgba(0,0,0,.13);padding:8px 11px;max-width:min(92%,calc(100% - 52px));width:fit-content;min-width:180px;direction:rtl;position:relative}
 .author{color:#3390EC;font-size:15px;font-weight:600;line-height:1.3;text-align:left;direction:ltr;margin-bottom:1px;cursor:pointer}
-.msg-text{font-size:17px;line-height:1.35;letter-spacing:0;white-space:pre-wrap;word-break:break-word}
+.msg-text{color:#111;font-weight:400;font-size:17px;line-height:1.35;letter-spacing:0;white-space:pre-wrap;word-break:break-word}
 .msg-media{margin:2px -4px 6px;border-radius:12px;overflow:hidden;position:relative;background:#000}
 .msg-media img,.msg-media video{display:block;width:100%;max-height:420px;object-fit:cover}
 .vid-dur{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.55);color:#fff;border-radius:10px;padding:1px 8px;font-size:13px;direction:ltr}
@@ -74,11 +81,9 @@ html,body{margin:0;height:100%;font-family:Roboto,-apple-system,"Segoe UI","Noto
 #reactionBar button img{width:28px;height:28px;display:block}
 #reactionGrid button img{width:26px;height:26px;display:block;margin:auto}
 .pill .cnt{font-size:15px;line-height:1;color:#3390EC;font-weight:500}
-.pill.star{background:#F7ECD2;padding:0 11px;position:relative;overflow:visible}
+.pill.star{background:#F7ECD2;padding:0 8px;position:relative;overflow:visible}
 .pill.star::before{content:"✦";position:absolute;top:-7px;right:2px;font-size:9px;color:#E8B93C;line-height:1}
 .pill.star::after{content:"✦";position:absolute;bottom:-6px;left:3px;font-size:8px;color:#E8B93C;line-height:1}
-.pill.sel{background:#3390EC;color:#fff}
-.pill.sel .cnt{color:#fff}
 .meta{display:flex;justify-content:flex-end;align-items:center;gap:4px;color:#8A9BA5;font-size:13px;line-height:1.2;margin-top:3px;direction:ltr}
 .meta svg{flex:none;display:block}
 .share-btn{width:44px;height:44px;border-radius:50%;border:0;background:#6dbe45;color:#fff;font-size:20px;cursor:pointer;flex:none;box-shadow:0 1px 3px rgba(0,0,0,.2)}
@@ -117,6 +122,12 @@ html,body{margin:0;height:100%;font-family:Roboto,-apple-system,"Segoe UI","Noto
     <div class="search">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8a8a8e" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
       <input id="searchInput" placeholder="البحث في المحادثات" autocomplete="off">
+    </div>
+    <div class="install-banner" id="installBanner">
+      <div class="install-icon">قا</div>
+      <div class="install-txt">ثبّت التطبيق على شاشتك<div class="install-sub">يفتح مثل تيليجرام، بدون شريط المتصفح</div></div>
+      <button class="install-btn" id="installBtn">تثبيت</button>
+      <button class="install-close" id="installClose" aria-label="إغلاق">✕</button>
     </div>
     <div class="rows" id="rows"></div>
     <nav class="bottom-nav" id="bottomNav"></nav>
@@ -254,12 +265,30 @@ function renderNav(active){
     else { if(screen!=="simple") pushNav({screen:"simple", nav:b.dataset.nav, label:b.textContent.trim()}); else { const t=navStack[navStack.length-1]; if(t&&t.screen==="simple"){ t.nav=b.dataset.nav; t.label=b.textContent.trim(); } } $("rows").innerHTML = `<div class="simple">${b.textContent.trim()}</div>`; renderNav(b.dataset.nav); show("simple"); }
   });
 }
+function cleanUsername(raw){
+  return (raw||"").trim().replace(/\s+/g,"").replace(/^@+/,"").replace(/^https?:\/\/t\.me\/(s\/)?/i,"").replace(/^t\.me\/(s\/)?/i,"").split("/")[0].replace(/^@+/,"");
+}
+async function openSearchUsername(raw){
+  const username = cleanUsername(raw);
+  if(!username) return;
+  const found = order.find(k=>k.toLowerCase()===username.toLowerCase());
+  if(found){ $("searchInput").value=""; openChannel(found); return; }
+  toast("جارٍ البحث…");
+  const ch = await fetchChannel(username);
+  if(ch && ch.posts.length){
+    channels[ch.username]=ch; if(!order.includes(ch.username)) order.push(ch.username);
+    unread[ch.username]=0; $("searchInput").value=""; openChannel(ch.username);
+  } else toast("لا توجد نتائج");
+}
 function renderList(){
   renderNav("chats");
-  const q = $("searchInput").value.trim().toLowerCase();
-  const list = order.map(k=>channels[k]).filter(ch=>!q || ch.name.toLowerCase().includes(q) || ch.username.toLowerCase().includes(q.replace("@","")));
-  if(!list.length){ $("rows").innerHTML = `<div class="empty">لا توجد نتائج<br><small>اكتب اسم مستخدم قناة عامة واضغط إدخال لفتحها</small></div>`; return; }
-  $("rows").innerHTML = list.map(ch=>{
+  const rawQ = $("searchInput").value.trim();
+  const q = rawQ.toLowerCase();
+  const uname = cleanUsername(rawQ);
+  const list = order.map(k=>channels[k]).filter(ch=>!q || ch.name.toLowerCase().includes(q) || ch.username.toLowerCase().includes(uname.toLowerCase()));
+  const showOpenRow = /^[A-Za-z0-9_]{3,}$/.test(uname) && !order.some(k=>k.toLowerCase()===uname.toLowerCase());
+  if(!list.length && !showOpenRow){ $("rows").innerHTML = `<div class="empty">لا توجد نتائج<br><small>اكتب اسم مستخدم قناة عامة واضغط إدخال لفتحها</small></div>`; return; }
+  let h = list.map(ch=>{
     const p = lastPost(ch);
     return `<div class="row" data-open="${esc(ch.username)}">
       <div class="avatar" style="background:${esc(ch.color)}">${esc(ch.avatar)}</div>
@@ -269,18 +298,26 @@ function renderList(){
         ${unread[ch.username]?`<div class="badge ${unread[ch.username]>0?"new":""}">${unread[ch.username]}</div>`:""}</div>
       </div></div>`;
   }).join("");
+  if(showOpenRow){
+    h += `<div class="row" data-search-open="${esc(uname)}">
+      <div class="avatar" style="background:linear-gradient(180deg,#72d5fd,#2a9ef1)">@</div>
+      <div class="row-main">
+        <div class="row-top"><div class="row-name">فتح @${esc(uname)}</div></div>
+        <div class="row-bot"><div class="row-prev">قناة عامة في تيليجرام</div></div>
+      </div></div>`;
+  }
+  $("rows").innerHTML = h;
   document.querySelectorAll("[data-open]").forEach(r=>r.onclick=()=>openChannel(r.dataset.open));
+  document.querySelectorAll("[data-search-open]").forEach(r=>r.onclick=()=>openSearchUsername(r.dataset.searchOpen));
 }
 function reactionPills(ch,p){
   // Exactly the channel's own reactions: same emoji, order and counts as
   // parsed from Telegram. Nothing added, removed, reordered or incremented;
   // a star pill appears only if Telegram itself lists a star reaction.
-  const mine = myReactions[ch.username+"/"+p.id] || [];
   let h = "";
   for(const r of (p.reactions||[])){
-    const sel = mine.includes(r.e);
     const star = (r.e==="⭐"||r.e==="🌟") ? " star" : "";
-    h += `<button class="pill${star} ${sel?"sel":""}" data-react="${p.id}" data-emoji="${esc(r.e)}"><span class="em">${emojiImg(r.e)}</span>${r.c?`<span class="cnt">${esc(r.c)}</span>`:""}</button>`;
+    h += `<button class="pill${star}" data-react="${p.id}" data-emoji="${esc(r.e)}"><span class="em">${emojiImg(r.e)}</span>${r.c?`<span class="cnt">${esc(r.c)}</span>`:""}</button>`;
   }
   return h;
 }
@@ -431,18 +468,10 @@ $("feed").addEventListener("scroll",()=>{
 },{passive:true});
 $("newPill").onclick=()=>{ const f=$("feed"); f.scrollTo({top:f.scrollHeight,behavior:"smooth"}); $("newPill").style.display="none"; };
 $("searchInput").addEventListener("input",renderList);
-$("searchInput").addEventListener("keydown",async e=>{
+$("searchInput").addEventListener("keydown",e=>{
   if(e.key!=="Enter") return;
-  const raw=$("searchInput").value.trim().replace(/^@/,"").replace(/^https?:\/\/t\.me\/(s\/)?/,"").split("/")[0];
-  if(!raw) return;
-  const found=order.find(k=>k.toLowerCase()===raw.toLowerCase());
-  if(found){ openChannel(found); return; }
-  toast("جارٍ البحث…");
-  const ch=await fetchChannel(raw);
-  if(ch && ch.posts.length){
-    channels[ch.username]=ch; if(!order.includes(ch.username)) order.push(ch.username);
-    unread[ch.username]=0; $("searchInput").value=""; openChannel(ch.username);
-  } else toast("لا توجد نتائج");
+  e.preventDefault();
+  openSearchUsername($("searchInput").value);
 });
 
 function parseChannelHtml(username,htmlText){
@@ -527,6 +556,45 @@ async function poll(){
     else if(screen==="list") renderList();
   }
 }
+/* Install help: capture the browser install prompt and offer it from a
+   small banner on the chat list. Without a prompt (e.g. in-app browser),
+   the button explains the manual "add to home screen" route instead.
+   Hidden when already installed/standalone or once dismissed. */
+let deferredInstall = null;
+function isStandalone(){
+  return (window.matchMedia && (matchMedia("(display-mode: standalone)").matches || matchMedia("(display-mode: fullscreen)").matches))
+    || navigator.standalone === true;
+}
+function installDismissed(){ try{ return localStorage.getItem("installBannerDismissed")==="1"; }catch(e){ return false; } }
+function updateInstallBanner(){
+  const b = $("installBanner"); if(!b) return;
+  b.style.display = (!isStandalone() && !installDismissed()) ? "flex" : "none";
+}
+window.addEventListener("beforeinstallprompt", e=>{
+  e.preventDefault();
+  deferredInstall = e;
+  updateInstallBanner();
+});
+window.addEventListener("appinstalled", ()=>{
+  deferredInstall = null;
+  try{ localStorage.setItem("installBannerDismissed","1"); }catch(e){}
+  updateInstallBanner();
+});
+$("installBtn").onclick = async ()=>{
+  if(deferredInstall){
+    deferredInstall.prompt();
+    try{ await deferredInstall.userChoice; }catch(e){}
+    deferredInstall = null;
+    updateInstallBanner();
+  } else {
+    toast("من قائمة المتصفح اختر: إضافة إلى الشاشة الرئيسية");
+  }
+};
+$("installClose").onclick = ()=>{
+  try{ localStorage.setItem("installBannerDismissed","1"); }catch(e){}
+  updateInstallBanner();
+};
+updateInstallBanner();
 try{ history.replaceState({depth:0},""); }catch(e){}
 renderList();
 setInterval(poll,25000);
