@@ -139,6 +139,28 @@ body.searching .list-head,body.searching .install-banner,body.searching #bottomN
 .media-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;padding:2px}
 .media-grid img,.media-grid video{width:100%;aspect-ratio:1;object-fit:cover;display:block;background:#000}
 .links-list{padding:14px 22px;font-size:15px;line-height:2;color:#3390ec;direction:ltr;text-align:left;word-break:break-all}
+/* gift picker */
+#giftOverlay{position:absolute;inset:0;z-index:65;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center}
+#giftOverlay.open{display:flex;animation:giftFade .18s ease}
+@keyframes giftFade{from{opacity:0}to{opacity:1}}
+.gift-sheet{background:#fff;width:100%;max-height:82%;overflow-y:auto;-webkit-overflow-scrolling:touch;border-radius:22px 22px 0 0;padding:10px 16px calc(18px + env(safe-area-inset-bottom));animation:giftUp .22s ease;box-shadow:0 -4px 24px rgba(0,0,0,.25)}
+@keyframes giftUp{from{transform:translateY(48px);opacity:.5}to{transform:none;opacity:1}}
+.gift-grab{width:42px;height:5px;border-radius:3px;background:#d9d9dc;margin:2px auto 10px}
+.gift-head{display:flex;align-items:flex-start;gap:10px}
+.gift-head-txt{flex:1;min-width:0}
+.gift-title{font-size:20px;font-weight:700;line-height:1.3}
+.gift-sub{font-size:14.5px;color:#707579;line-height:1.4;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gift-close{flex:none;width:36px;height:36px;border-radius:50%;border:0;background:#f1f1f2;color:#707579;font-size:17px;line-height:1;cursor:pointer;font-family:inherit}
+.gift-notice{display:none;margin:12px 0 2px;background:#fff4e0;color:#8a5a00;border:1px solid #f2d49b;border-radius:14px;padding:11px 14px;font-size:15.5px;font-weight:600;line-height:1.45;text-align:center}
+.gift-notice.show{display:block;animation:giftFade .18s ease}
+.gift-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+.gift-item{border:0;background:#f7f8fa;border-radius:18px;padding:14px 4px 11px;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:7px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .12s ease,background .12s ease}
+.gift-item:active{transform:scale(.94);background:#eaf2fb}
+.gift-item .g-em{font-size:44px;line-height:1;display:flex}
+.gift-item .g-em img{width:48px;height:48px;display:block;pointer-events:none}
+.gift-price{display:inline-flex;align-items:center;gap:4px;background:#fff;border-radius:12px;padding:2px 9px;font-size:13.5px;font-weight:700;color:#333;box-shadow:0 1px 3px rgba(0,0,0,.08);direction:ltr}
+.gift-price .g-star{color:#f5a623;font-size:13px}
+@media (max-width:360px){.gift-grid{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
 <body class="notranslate">
@@ -196,6 +218,20 @@ body.searching .list-head,body.searching .install-banner,body.searching #bottomN
   <div id="reactionGrid"></div>
   <div id="toast"></div>
   <div id="photoViewer" role="dialog" aria-label="صورة القناة"><button id="photoClose" aria-label="إغلاق">✕</button><div id="photoViewerBody" style="display:contents"></div><div class="pv-name" id="photoViewerName"></div></div>
+  <div id="giftOverlay" role="dialog" aria-modal="true" aria-label="إرسال هدية">
+    <div class="gift-sheet" id="giftSheet">
+      <div class="gift-grab"></div>
+      <div class="gift-head">
+        <div class="gift-head-txt">
+          <div class="gift-title">إرسال هدية</div>
+          <div class="gift-sub" id="giftSub"></div>
+        </div>
+        <button class="gift-close" id="giftClose" aria-label="إغلاق">✕</button>
+      </div>
+      <div class="gift-notice" id="giftNotice" role="alert">لا تستطيع تحويل هدايا عبر الرابط</div>
+      <div class="gift-grid" id="giftGrid"></div>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -293,7 +329,7 @@ function show(name){
 /* Phone/browser back handling: history entries mirror in-app screens.
    Back inside channel/info/reaction-bar steps back in-app; back at the
    chat list has no guard entry left, so it exits the page normally. */
-let navDepth = 0, suppressPop = 0, barEntry = false, photoEntry = false, lastBackAt = 0;
+let navDepth = 0, suppressPop = 0, barEntry = false, photoEntry = false, giftEntry = false, lastBackAt = 0;
 const navStack = [{screen:"list"}];
 function pushNav(entry){
   navStack.push(entry); navDepth++;
@@ -311,6 +347,7 @@ function stepBack(){
   if(!top) return;
   if(top.bar){ barEntry = false; hideBarUI(); return; }
   if(top.photo){ photoEntry = false; hidePhotoUI(); return; }
+  if(top.gift){ giftEntry = false; hideGiftUI(); return; }
   applyNav(navStack[navStack.length-1] || {screen:"list"});
 }
 function goBack(){
@@ -927,14 +964,46 @@ function closePhotoViewer(){
 }
 $("photoViewer").onclick=closePhotoViewer;
 $("photoClose").onclick=e=>{ e.stopPropagation(); closePhotoViewer(); };
-document.addEventListener("keydown",e=>{ if(e.key==="Escape") closePhotoViewer(); });
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"){ closePhotoViewer(); closeGiftPicker(); } });
 $("backBtn").onclick=goBack;
 $("infoBtn").onclick=openInfo;
 $("headPill").onclick=openInfo;
 $("infoBackBtn").onclick=goBack;
 $("pinnedBar").onclick=()=>{ const f=$("feed"); f.scrollTop=0; };
 $("muteBtn").onclick=()=>{ if(!current) return; if(muted[current]) delete muted[current]; else muted[current]=true; saveMuted(); renderFeed(true); renderList(); toast(muted[current]?"تم كتم الصوت":"تم إلغاء كتم الصوت"); };
-$("giftBtn").onclick=()=>toast("🎁");
+/* Gift picker: Telegram-like sheet; gifts cannot actually be sent
+   through this link, so tapping one only shows the notice. */
+const GIFTS=[["🧸",15],["🎁",25],["🌹",25],["🎂",50],["💐",50],["🚀",50],["🍾",50],["🏆",100],["💎",100],["💍",100],["👑",250],["🎄",50]];
+function hideGiftUI(){ $("giftOverlay").classList.remove("open"); $("giftNotice").classList.remove("show"); }
+function openGiftPicker(){
+  const ch=channels[current];
+  $("giftSub").textContent = ch ? ("إلى " + ch.name) : "";
+  $("giftNotice").classList.remove("show");
+  $("giftGrid").innerHTML = GIFTS.map(([e,price]) =>
+    `<button type="button" class="gift-item" data-gift="${esc(e)}" aria-label="هدية ${esc(e)} بسعر ${price} نجمة"><span class="g-em">${emojiImg(e)}</span><span class="gift-price"><span class="g-star">★</span>${price}</span></button>`).join("");
+  document.querySelectorAll("[data-gift]").forEach(b=>b.onclick=()=>{
+    const n=$("giftNotice");
+    n.classList.remove("show"); void n.offsetWidth; n.classList.add("show");
+    $("giftSheet").scrollTop=0;
+    if(navigator.vibrate) try{ navigator.vibrate(15); }catch(e){}
+  });
+  $("giftOverlay").classList.add("open");
+  if(!giftEntry){ giftEntry=true; pushNav({gift:true}); }
+}
+function closeGiftPicker(){
+  if(!$("giftOverlay").classList.contains("open") && !giftEntry) return;
+  hideGiftUI();
+  if(giftEntry){
+    giftEntry=false;
+    if(navStack.length && navStack[navStack.length-1].gift) navStack.pop();
+    navDepth=Math.max(0,navDepth-1);
+    suppressPop++;
+    try{ history.back(); }catch(e){ suppressPop--; }
+  }
+}
+$("giftBtn").onclick=openGiftPicker;
+$("giftClose").onclick=closeGiftPicker;
+$("giftOverlay").addEventListener("click",e=>{ if(e.target===$("giftOverlay")) closeGiftPicker(); });
 $("chanSearchBtn").onclick=()=>{
   const q=prompt("البحث في القناة");
   filterText=(q||"").trim(); renderFeed(false);
