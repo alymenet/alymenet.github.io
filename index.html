@@ -410,6 +410,35 @@ try{ localStorage.setItem("myReactions",JSON.stringify(myReactions)); }catch(e){
 try { muted = JSON.parse(localStorage.getItem("channelMuted") || "{}") || {}; } catch(e) { muted = {}; }
 if(typeof muted!=="object" || Array.isArray(muted)) muted = {};
 function saveMuted(){ try { localStorage.setItem("channelMuted", JSON.stringify(muted)); } catch(e) {} }
+/* Visitor counter (anonymous, no account/name sent): Abacus, the
+   CountAPI successor. Each browser increments once ever (localStorage
+   flag), later visits only read the total. Shown discreetly in
+   Settings only. */
+let visitorCount = null;
+try{ const vc=Number(localStorage.getItem("visitorCount")); if(Number.isFinite(vc)&&vc>0) visitorCount=vc; }catch(e){}
+function visitorCountText(){ return visitorCount==null ? "جارٍ العدّ…" : visitorCount.toLocaleString("en-US")+" زائر"; }
+async function initVisitorCounter(){
+  let counted=false;
+  try{ counted=localStorage.getItem("visitorCounted")==="1"; }catch(e){}
+  const url="https://abacus.jasoncameron.dev/"+(counted?"get/":"hit/")+"alymenet-site-visitors/visitors";
+  try{
+    const ctrl=("AbortController" in window)?new AbortController():null;
+    const timer=ctrl?setTimeout(()=>ctrl.abort(),8000):null;
+    const res=await fetch(url,{cache:"no-store",signal:ctrl?ctrl.signal:undefined});
+    if(timer) clearTimeout(timer);
+    if(!res.ok) return;
+    const data=await res.json();
+    const value=Number(data&&data.value);
+    if(!Number.isFinite(value)||value<0) return;
+    visitorCount=value;
+    try{
+      localStorage.setItem("visitorCount",String(value));
+      if(!counted) localStorage.setItem("visitorCounted","1");
+    }catch(e){}
+    const el=document.getElementById("visitorCountSub");
+    if(el) el.textContent=visitorCountText();
+  }catch(e){}
+}
 function bellIcon(isMuted){
   const bell = '<path d="M12 3a5 5 0 0 0-5 5v3.2L5.6 15a1 1 0 0 0 .9 1.5h11a1 1 0 0 0 .9-1.5L17 11.2V8a5 5 0 0 0-5-5z"/><path d="M10 19a2.2 2.2 0 0 0 4 0"/>';
   const slash = isMuted ? '<path d="M4 4l16 16" stroke-linecap="round"/>' : '';
@@ -684,6 +713,7 @@ function renderSimple(nav){
       <div class="set-row" id="setClearHist"><div style="flex:1">مسح سجل البحث<div class="set-sub">${searchHistory.length} قناة في السجل</div></div><span>›</span></div>
       <div class="set-row" id="setClearReact"><div style="flex:1">مسح تفاعلاتي<div class="set-sub">التفاعلات محلية على هذا الجهاز</div></div><span>›</span></div>
       <div class="set-row" id="setUnmute"><div style="flex:1">إلغاء كتم كل القنوات<div class="set-sub">إشعارات القنوات المثبتة</div></div><span>›</span></div>
+      <div class="set-row"><div style="flex:1">عدد الزوار<div class="set-sub" id="visitorCountSub">${visitorCountText()}</div></div></div>
       <div class="set-row"><div style="flex:1">حول<div class="set-sub">قناة اليمن نت — نسخة ويب</div></div></div>
     </div>`;
     const si=$("setInstall"); if(si) si.onclick=()=>{ const b=$("installBtn"); if(b) b.click(); else toast("من قائمة المتصفح اختر: إضافة إلى الشاشة الرئيسية"); };
@@ -3238,6 +3268,7 @@ try{ history.replaceState({depth:0},""); }catch(e){}
 renderList();
 if(window.requestIdleCallback) requestIdleCallback(()=>buildBarOnce(),{timeout:2000});
 else setTimeout(buildBarOnce,800);
+initVisitorCounter();
 setInterval(poll,15000);
 setTimeout(poll,300);
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden) poll(); });
